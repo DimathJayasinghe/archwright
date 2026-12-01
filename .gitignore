@@ -1,0 +1,20 @@
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Local scratch and research dumps. Never commit third-party course text.
+scratch/
+research-dumps/
+*.local.md
+
+# Python / Node tooling that skill scripts may create
+__pycache__/
+*.pyc
+node_modules/
+.venv/
+
+# Local agent state
+.claude/settings.local.json
+graphify-out/
