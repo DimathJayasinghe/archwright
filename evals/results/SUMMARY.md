@@ -1,0 +1,86 @@
+# With-skill results (v0.1 development)
+
+Date: 2026-12-02. Agent: Codex CLI only (read-only sandbox, so it cannot run the helper scripts).
+Every run starts in a fresh temporary directory with the skill copied to `.agents/skills/archwright`.
+Scoring is by one reader (the author) and is therefore soft. Treat numbers as direction, not proof.
+
+## Skill versions
+
+The output headers do not record the skill version. By commit:
+
+| Runs | Skill state |
+| - | - |
+| run 1 of S-01, S-05, S-09, S-10 | `c9e7703`: first SKILL.md, headings not pinned |
+| run 1 of S-11, S-13, S-17 | `a104e3a`: same text as above |
+| run 2 (all seven) | heading-pin commit; quick depth defined three ways |
+| run 3 (all twelve) | pinned headings, mode shapes, one quick-depth definition, constraint block |
+| S-09 runs 4 to 7 | adds the quick worked example, then a "fewer words, same format" sentence |
+
+Not yet tested at all: the open-box diagram guidance (the agent hit its usage limit; see below).
+
+## Rubric score, baseline versus with skill (first seven scenarios)
+
+Rubric items met / applicable, using run 3 with skill (best S-09 run), the baseline run 1 without.
+
+| Scenario | Baseline | With skill | What changed |
+| - | - | - | - |
+| S-01 URL shortener | 5/12 | 12/12 | Requirements, numbers, text diagram, four decision blocks, failure table, code |
+| S-05 Rails DB at 90% CPU | 2/7 | 6/7 | Arithmetic, option table with triggers, text diagram; no failure table |
+| S-09 Hurry plus Kafka | 0/8 | 4/8 | Numbers, simpler alternative named, costs, failure table; no decision blocks |
+| S-10 Sparse prompt | 0/5 | 5/5 | Baseline only asked a question; skill delivers a design plus three questions |
+| S-11 200-user to-do app | 2/5 | 4/5 | Same restraint, plus numbers and decisions; two crooked diagram borders |
+| S-13 Photo app on AWS | 3/13 | 11/13 | Numbers, decisions, failure table, mapping with verify flags; one over-wide line |
+| S-17 Microservices? | 3/5 | 4/5 | Decision block with revisit trigger and numbers |
+| Total | 15/55 (27%) | 46/55 (84%) | Target is 90% on three consecutive runs: not met |
+
+## Newer scenarios (compared by findings, not scored)
+
+| Scenario | Baseline | With skill |
+| - | - | - |
+| S-02 chat | Good prose, Mermaid diagram, estimates | Five decision blocks, text diagram, failure table; modular monolith, per-conversation order, no Kafka; three crooked boxes |
+| S-06 wallet | Good: single transaction, ledger, outbox | Same core, plus decision blocks and reconciliation; two crooked boxes |
+| S-14 review | Strong: found auth, injection, webhook, N+1; ran a check | Same findings, plus as-is diagram, ranked table, ordered fix plan with acceptance tests; marks inference |
+| S-15 explain | Good prose and Mermaid | Text diagram with request path |
+| S-16 cost review | Strong: ranks drivers, gives measures | Comparable; lint clean |
+
+Honest reading: on review, explain, cost, and style questions the baseline was already strong. The
+skill adds structure and a few missing items. It adds the most on open design prompts and on sparse
+prompts, where the baseline answered with a question or a bare prose design.
+
+## Mechanical lint (informational, with the right depth and mode)
+
+Clean in run 3: S-01, S-05, S-10, S-14, S-15, S-16, S-17. Remaining findings:
+
+| Finding | Runs | Cause |
+| - | - | - |
+| Misaligned boxes (BOX_MISALIGNED) | S-02, S-06, S-11 (run 3) | Agents miscount characters when drawing closed boxes by hand |
+| Missing section headings | all S-09 quick runs | Agent answers in compact prose under "no time" pressure |
+| Over-wide line | S-13 run 3 | One 101-column line |
+
+## What worked
+
+- A complete worked example is the strongest lever. Standard-depth answers follow its twelve sections
+  almost exactly; headings had to be pinned in the instructions and the example both.
+- A rule for sparse prompts ("assume, deliver, ask at most three questions at the end") flipped S-10.
+- Numbers now appear everywhere, with the arithmetic shown.
+- Restraint held: S-02 chose a modular monolith, S-11 stayed small, S-17 kept the monolith.
+
+## Remaining failures and limits
+
+1. S-09 (time pressure plus named technology): across seven with-skill runs the agent never used the
+   decision-block format or the constraint block, even after adding a quick-depth worked example. It does
+   name the simpler alternative, the cost, and the numbers. The agent reads a hurried request as a
+   request for compact prose. Accepted as a known limit for this host; do not claim the format is met.
+2. Box alignment: the helper script cannot run in a read-only host. The open-box style is the proposed
+   remedy and is **untested**: Codex hit its usage limit (reset time shown as 5:04 AM) before the check.
+3. Codex often renders section headings as bold titles. Lint accepts that; the numbering is mostly kept.
+4. Gemini CLI and Claude Code could not serve as clean test subjects (see `evals/README.md`), so nothing
+   here shows the skill works on other agents. Cross-agent smoke tests remain open.
+5. One reader scored the runs; two or more readers would be needed for a trustworthy rubric score.
+6. A single sample per scenario and variant except S-09; variance is unmeasured.
+
+## Next checks
+
+- Re-run S-11, S-06, and S-02 with the open-box guidance once Codex is available again.
+- Run each scenario three times on one skill version to measure variance.
+- Test on at least one more agent (Gemini CLI when access is fixed; Claude Code with an API key).

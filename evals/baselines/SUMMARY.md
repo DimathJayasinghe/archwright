@@ -67,3 +67,13 @@ at standard depth, or the quick-depth set under time pressure. Diagnostic and de
 S-17) should stay short but still show numbers, a text diagram or option table with triggers, and
 named costs. If with-skill output for those two prompts is forced into twelve sections, the skill
 over-applies the contract and must be fixed.
+
+## Later baselines (added 2026-12-02)
+
+S-02, S-06, S-14, S-15, S-16 were run once each without the skill. They were strong: the agent
+inspected the fixture before answering (S-14, S-15), found the planted authorization, injection,
+webhook, and N+1 problems, ran a quick check of its own on the fixture, ranked its cost drivers with
+measures (S-16), and chose a single-database, outbox-backed design for the wallet (S-06). Weaknesses
+repeat the earlier pattern: Mermaid-only diagrams, no decision records with revisit triggers, no
+failure-mode table, no code skeleton, and little arithmetic outside S-02. See `evals/results/SUMMARY.md`
+for the comparison.
