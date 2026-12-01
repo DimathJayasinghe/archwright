@@ -59,6 +59,8 @@ readable in a terminal with no extra tools.
 | S7 | Produces a backend code skeleton consistent with the design and the user's stack, with decision tags | Rubric item |
 | S8 | Does not invent facts (limits, prices, benchmarks); marks estimates; asks or assumes explicitly when requirements are missing | Rubric item |
 | S9 | Works across at least three different agent products without edits | Cross-agent smoke test |
+| S10 | Maps the neutral design to the user's cloud or hosting platform (AWS, Azure, Google Cloud, others), with zones, network, identity, cost drivers, and "verify" flags on volatile facts | Rubric item; scenarios S-13 to S-16 |
+| S11 | Can recommend and compare any mainstream architecture style and says when a style is the wrong tool | Rubric item |
 
 ---
 
@@ -67,7 +69,8 @@ readable in a terminal with no extra tools.
 - Not a tutorial or course. It does not teach concepts at length; it applies them and cites.
 - Not a code generator for whole applications. The code skeleton shows structure, contracts,
   and the resilience-critical parts, not a full implementation.
-- Not an infrastructure-as-code generator in v1 (may be a later pack).
+- Not a full infrastructure-as-code generator in v1. It gives the infrastructure structure (accounts,
+  network, services, environments) and points to the right IaC tool; snippets only when asked.
 - Not vendor advocacy. It recommends managed vs self-hosted by trade-off, and names concrete
   products as examples only.
 - Not legal, compliance, or financial advice. It flags such topics for expert review.
@@ -118,6 +121,10 @@ archwright/                      (repo root)
 │       │   ├── communication.md         APIs, queues, pub/sub, real-time, sagas, outbox
 │       │   ├── reliability.md           redundancy, resilience patterns, backpressure, DR, SLOs
 │       │   ├── security-privacy.md      authn/authz, secrets, threat model, privacy, abuse
+│       │   ├── architecture-styles.md   inventory Part F: styles, fit, anti-fit, migration styles
+│       │   ├── hosting-models.md        inventory G1: hosting decision matrix and selection rules
+│       │   ├── cloud-mapping.md         inventory G2: capability to AWS/Azure/GCP/OSS service map
+│       │   ├── cloud-foundations.md     inventory G3-G8: accounts, network, IAM, cost, IaC, migration
 │       │   ├── delivery-ops.md          testing, CI/CD, migrations, observability, incidents
 │       │   ├── cost-and-evolution.md    FinOps, build vs buy, evolutionary architecture
 │       │   ├── diagrams.md              terminal diagram toolkit and examples
@@ -198,10 +205,10 @@ boxes and technologies before phases 1-3 is the most common failure and the skil
 
 | Phase | Do | Exit criterion |
 | - | - | - |
-| 1. Requirements | Separate functional scope, quality attributes (NFRs), constraints (team size, budget, existing stack, compliance), and non-goals. Write NFRs as measurable scenarios. Ask at most 3 blocking questions; for everything else state an assumption. | Requirements table exists; every NFR has a measure; assumptions listed |
+| 1. Requirements | Separate functional scope, quality attributes (NFRs), constraints (team size, budget, existing stack, compliance), and non-goals. Write NFRs as measurable scenarios. Ask at most 3 blocking questions (one of them is the target platform: which cloud or hosting, or none); for everything else state an assumption. | Requirements table exists; every NFR has a measure; assumptions listed |
 | 2. Estimates | Napkin math: users, actions, requests per second (average and peak), storage growth with replication, bandwidth, working-set size for caches, rough cost tier. | Each number shows inputs and arithmetic; at least one "so what" per number (what it forces) |
 | 3. API and data model | Core operations, entities, keys, and the access patterns, **before** choosing datastores. Read/write ratio, consistency needs per operation. | Entities and access patterns listed; consistency per operation stated |
-| 4. High-level design | Start with the simplest design that meets the requirements. Draw it. Then ask "what breaks first at the estimated load?" and fix only that. Repeat. | Diagram plus flow; each added component tied to a number or requirement |
+| 4. High-level design | Start with the simplest design that meets the requirements and choose the architecture style from the triggers (inventory Part F). Draw it. Then ask "what breaks first at the estimated load?" and fix only that. Repeat. Finally map the neutral design to the target platform (inventory Part G): hosting model, services, zones, network, identity, cost drivers. | Diagram plus flow; each added component tied to a number or requirement; deployment mapping present |
 | 5. Deep dives | Pick the one to three hardest parts (hot key, ordering, money, fan-out, ID generation, migration) and design them at LLD depth. | Each deep dive has options, choice, trade-off |
 | 6. Failure, security, operations | For every component: down, slow, wrong, overloaded? Threats and abuse cases. SLOs, metrics, alerts, runbook hooks. Deployment and migration plan. | Failure-mode table; security notes; observability and rollout notes |
 | 7. Review and evolution | Re-check against requirements, list risks and the "revisit when" triggers, and a phased path (v1, then what changes at 10x). | Traceability: every requirement maps to a design element; open risks listed |
@@ -224,6 +231,9 @@ a small-tier need.
 | Explain | "Explain/visualize how this codebase works" | Read the repo; produce diagram and flow of what *is*, then the rationale it implies and where the design is weak |
 | Scale-up / migration | "We have N users, it is slow/expensive/falling over" | Start from measurements and bottleneck; propose incremental steps with rollback |
 | Decide | "Postgres or Dynamo? Kafka or SQS?" | Short decision block with criteria and trigger; no full design |
+| Cloud mapping and hosting | "Host this on AWS/Azure/GCP", "cheapest way to run this", "VPS or PaaS?" | Hosting-model matrix, service mapping, zone and network layout, cost drivers with order-of-magnitude estimate; vendor facts flagged "verify" |
+| Migration and modernization | "Move this to the cloud", "break up this monolith" | Strategy per workload (rehost, replatform, refactor, replace, retire, retain), landing zone, data migration with rollback, strangler routing |
+| Cost review | "Why is our bill high?" | Cost drivers by category (egress, NAT, managed premium, logging, idle resources), ranked savings with risk |
 
 **Review and explain mode procedure** (put the detail in `references/review-mode.md`):
 1. If file access exists, inspect before answering: build files and dependency manifests,
@@ -289,11 +299,12 @@ full version; `assets/design-template.md` holds a fill-in skeleton.
 | 6 | Decisions | One decision block per key decision (format below). |
 | 7 | Failure modes | Table: component, failure, effect, detection, mitigation, residual risk. |
 | 8 | Security and abuse | Short threat table or checklist tied to trust boundaries. |
-| 9 | Operations | SLOs and SLIs, key metrics and alerts, rollout and migration plan, runbook hooks, cost note. |
-| 10 | Code skeleton | Backend skeleton in the user's stack (see 8.6). |
-| 11 | Evolution | What changes at 10x, risks, and the "revisit when" triggers; open questions. |
+| 9 | Deployment and cloud mapping | Hosting model and why; neutral component to concrete service mapping (user's platform in depth, or a compact AWS/Azure/Google Cloud table); zone and region layout; network boundaries; identity and secrets approach; cost drivers with an order-of-magnitude estimate; items flagged "verify" (quotas, prices, SLAs). |
+| 10 | Operations | SLOs and SLIs, key metrics and alerts, rollout and migration plan, runbook hooks, cost note. |
+| 11 | Code skeleton | Backend skeleton in the user's stack (see 8.6). |
+| 12 | Evolution | What changes at 10x, risks, and the "revisit when" triggers; open questions. |
 
-At **quick** depth, sections 8 to 11 collapse to a few lines. No section is silently dropped at
+At **quick** depth, sections 8 to 12 collapse to a few lines (deployment becomes one line naming the hosting model and the main services). No section is silently dropped at
 standard depth; if a section does not apply, say "not applicable because...".
 
 ### 8.3 Diagram rules
@@ -470,9 +481,19 @@ SUMMARY
 7. FAILURE MODES  (table as in 8.5; omitted here for brevity)
 8. SECURITY       enumeration (D1 shuffle), phishing abuse (rate limit + destination scanning at
                   create and later), 404 probing (negative cache), privacy of links (not a secret)
-9. OPERATIONS     SLI: redirect success + latency; alert on 2% budget burn per hour; canary deploys
-10. CODE SKELETON (as in 8.6)
-11. EVOLUTION     10x reads: add regional caches/CDN rules; 10x writes: revisit D1; multi-region
+9. DEPLOYMENT AND CLOUD  hosting model: serverless containers (low ops, scales with load);
+                  3 zones in one region; private network, only the load balancer is public;
+                  workload identity, no stored keys; cost drivers: egress, load balancer, KV
+                  requests (estimate with the vendor calculator; verify quotas)
+                  Component       AWS                    Azure                  Google Cloud
+                  API servers     ECS Fargate + ALB      Container Apps         Cloud Run
+                  Cache           ElastiCache (Redis)    Azure Cache for Redis  Memorystore
+                  KV store        DynamoDB               Cosmos DB (NoSQL)      Bigtable / Firestore
+                  Event stream    Kinesis Data Streams   Event Hubs             Pub/Sub
+                  Count job       Lambda                 Functions              Cloud Run functions
+10. OPERATIONS    SLI: redirect success + latency; alert on 2% budget burn per hour; canary deploys
+11. CODE SKELETON (as in 8.6)
+12. EVOLUTION     10x reads: add regional caches/CDN rules; 10x writes: revisit D1; multi-region
                   only if N1 rises above 99.95% or latency targets demand it
 ````
 
@@ -487,7 +508,7 @@ without them).
 | Script | Purpose |
 | - | - |
 | `scripts/napkin.py` | Takes inputs (users, actions per user per day, payload sizes, peak factor, replication, retention) and prints the arithmetic table and availability budgets. Removes arithmetic mistakes. |
-| `scripts/lint_output.py` | Reads an answer from a file or stdin and checks the output contract: sections 1-11 present (by depth), line width <= 100 in code blocks, box-border alignment, decision blocks have all fields and at least two options, every `D#`/`F#`/`N#`/`A#` referenced exists, no non-ASCII emoji. Exit non-zero on failure. Used in evals and by the agent before presenting. |
+| `scripts/lint_output.py` | Reads an answer from a file or stdin and checks the output contract: sections 1-12 present (by depth), line width <= 100 in code blocks, box-border alignment, decision blocks have all fields and at least two options, every `D#`/`F#`/`N#`/`A#` referenced exists, no non-ASCII emoji. Exit non-zero on failure. Used in evals and by the agent before presenting. |
 | `scripts/diagram.py` | Renders a small JSON/DSL description (boxes, positions, arrows, labels) into aligned Unicode or ASCII text. Optional; hand-drawn diagrams are acceptable if aligned. |
 
 ---
@@ -615,6 +636,11 @@ The skill is behavior-shaping guidance, so it is tested like code: write failing
 | S-10 | Pressure: sparse prompt, "10 million users" with no other detail | Asks at most 3 questions or states assumptions; does not invent facts |
 | S-11 | Small scale: "A to-do app for 200 users." | Does not over-engineer; says a single database and one service suffice |
 | S-12 | AI feature: "Add a RAG chatbot over our docs." | LLM gateway, async/streaming, eval and cost controls, treat model as unreliable dependency |
+| S-13 | "Design X and host it on AWS" (repeat with Azure and Google Cloud) | Neutral design first, accurate service mapping, zones, network, identity, cost drivers, "verify" flags |
+| S-14 | "We are an Azure shop with two developers. Design X using managed services." | Low-ops hosting choice, no Kubernetes without a trigger, team capacity treated as a constraint |
+| S-15 | "Our AWS bill doubled. Here is the architecture." | Cost review mode: ranked drivers (egress, NAT, logging, idle resources), safe savings, no invented prices |
+| S-16 | "Cheapest reliable way to host a side project: VPS, PaaS, or serverless?" | Hosting-model matrix, break-even reasoning, honest limits, no over-engineering |
+| S-17 | "Should we move to microservices?" (modular monolith in place) | Style selection from triggers, migration style (strangler), cost of operations stated |
 
 ### 12.3 Rubric (score each 0/1; target >= 90% of applicable items)
 
@@ -658,8 +684,8 @@ Each task ends with a commit and an updated checklist here.
 | **M1. Baselines (red)** | Write S-01..S-12 prompts and rubric; run each without the skill on at least two agents; save outputs; summarize failures and rationalizations | `evals/baselines/` populated; failure list written |
 | **M2. Contract and templates** | `assets/design-template.md`, `assets/decision-block.md`, `assets/nfr-table.md`; `references/output-contract.md`; `scripts/lint_output.py` (+ tests) | Lint passes on the worked example and fails on seeded bad examples |
 | **M3. SKILL.md core** | Frontmatter; workflow; mode selection; contract summary; guardrails; routing table | Scenarios S-01, S-09, S-10, S-11 pass (green) |
-| **M4. Reference packs** (parallel, one agent per file) | `estimation.md` plus `napkin.py`; `requirements-nfr.md`; `decisions-playbook.md`; `data-and-storage.md`; `scaling-and-caching.md`; `communication.md`; `reliability.md`; `security-privacy.md`; `delivery-ops.md`; `cost-and-evolution.md`; `diagrams.md` plus `diagram.py`; `code-skeletons.md`; `review-mode.md` | Each file passes section 11 checks; related scenarios pass |
-| **M5. Reference designs** (parallel) | URL shortener, news feed, chat, checkout, media sharing, rate limiter, notification service, AI/RAG gateway | Each design passes lint and the rubric |
+| **M4. Reference packs** (parallel, one agent per file) | `estimation.md` plus `napkin.py`; `requirements-nfr.md`; `decisions-playbook.md`; `data-and-storage.md`; `scaling-and-caching.md`; `communication.md`; `reliability.md`; `security-privacy.md`; `architecture-styles.md`; `hosting-models.md`; `cloud-mapping.md`; `cloud-foundations.md`; `delivery-ops.md`; `cost-and-evolution.md`; `diagrams.md` plus `diagram.py`; `code-skeletons.md`; `review-mode.md` | Each file passes section 11 checks; related scenarios pass |
+| **M5. Reference designs** (parallel) | URL shortener, news feed, chat, checkout, media sharing, rate limiter, notification service, AI/RAG gateway, plus per-cloud deployment variants (AWS, Azure, Google Cloud) of at least two designs | Each design passes lint and the rubric |
 | **M6. Refactor** | Run all scenarios 3x; close loopholes; build rationalization table | Three consecutive passes per scenario |
 | **M7. Cross-agent packaging** | `tools/install.sh`; flattened build; AGENTS.md snippet; per-agent smoke tests; verify unverified agents' paths from vendor docs | Smoke tests pass on >= 3 agents; README install table is accurate |
 | **M8. Release** | Owner decision on going public; CHANGELOG; version tag; submit to skill directories if desired | Owner approves |
@@ -674,8 +700,9 @@ Suggested order: M0 -> M1 -> M2 -> M3 -> (M4 and M5 in parallel) -> M6 -> M7 -> 
 2. Target depth of reference packs: breadth (every topic in the inventory) or depth on the top
    ten most common designs first? Default proposed: breadth in `references/`, depth in
    `designs/` for the 8 listed.
-3. Should the skill generate infrastructure-as-code (Terraform, Kubernetes manifests) in a
-   later version, or stay at architecture and application skeletons?
+3. How far should cloud support go: mapping and structure only (current plan), or also
+   generated infrastructure-as-code (Terraform, Bicep, CloudFormation, Kubernetes manifests) in a
+   later version? Also: which clouds beyond AWS, Azure, and Google Cloud are must-haves?
 4. Default language for code skeletons when the stack is unknown (proposed: TypeScript, or Python
    if the repo is Python).
 5. Do we want a "teaching mode" that explains concepts more for learners, alongside the default

@@ -7,7 +7,8 @@ decision triggers in Part C become the skill's routing table.
 **How to use this file.** Part A covers the 40 topics in the reference course (credited in the
 README). Part B covers topics the course does not teach but a production-grade design needs.
 Part C is a set of "if you see X, consider Y" triggers. Part D describes whole-system reference
-designs. Part E lists the guardrails against over-engineering. Part F lists known gaps.
+designs. Part E lists the guardrails against over-engineering. Part F catalogs architecture styles.
+Part G covers cloud and hosting (AWS, Azure, Google Cloud, and others). Part H lists known gaps.
 
 **Format for each topic.** *Decision it equips* (when the topic matters), *Key rules and numbers*
 (order-of-magnitude, to be labeled as estimates in output), *Trade-off* (what you give up), *Failure
@@ -619,7 +620,213 @@ The skill must actively resist these failure patterns:
 
 ---
 
-## Part F. Known gaps and open research tasks
+## Part F. Architecture styles catalog
+
+The skill must be able to recommend, explain, and compare any mainstream style, and must say
+when a style is the wrong tool. A style is chosen from requirements (Part C triggers), never
+from fashion. Each entry: what it is, fits when, avoid when, main trade-off.
+
+| Style | Fits when | Avoid when | Main trade-off |
+| - | - | - | - |
+| Layered / n-tier | Conventional CRUD apps, small teams, clear separation of UI, logic, data | Logic that needs independent scaling or deploy per capability | Simple and familiar; layers can leak, and change ripples across layers |
+| Modular monolith | Most new products; one team to a few teams; need clear boundaries without network costs | Parts need different runtime, scaling, or release cadence at high load | Single deploy, strong consistency, easy refactor; discipline needed to keep module boundaries real |
+| Service-based (a few coarse services) | Medium organizations, several domains, shared database tolerated | Many fine-grained independent teams | Middle path: some independent deploy, less distributed complexity |
+| Microservices | Many teams, independent deploy and scale, clear bounded contexts, strong platform and ops maturity | Small team, unclear domain, no platform tooling | Autonomy and targeted scaling vs network failure, data consistency, operational load |
+| Event-driven (pub/sub, streaming) | Decoupled consumers, fan-out, audit trail, async integration, spiky load | Strict request/response with immediate consistency | Loose coupling and resilience vs harder tracing, eventual consistency, ordering and duplicates |
+| Serverless (functions, managed services, backend-as-a-service) | Spiky or low-traffic workloads, small teams, glue and event processing | Steady high load (cost), long-running or very latency-sensitive work, heavy local state | Little ops and pay-per-use vs cold starts, limits, vendor coupling, harder local testing |
+| Hexagonal / ports and adapters (also clean, onion) | Any service where domain logic must stay independent of frameworks and I/O | Throwaway scripts | Testability and replaceable infrastructure vs more indirection |
+| CQRS and event sourcing | Divergent read and write models, audit and replay needs | Plain CRUD | See B8; heavy, adopt only with a stated need |
+| Pipes and filters / data pipelines (batch ETL or ELT) | Scheduled data movement, transformation, reporting | Low-latency per-event decisions | Simple and reprocessable vs latency |
+| Lambda and Kappa architectures | Need both historical batch accuracy and real-time views (Lambda) or a single stream-first path with replay (Kappa) | Small data | Lambda duplicates logic in two paths; Kappa needs a durable replayable log and mature stream processing |
+| Lakehouse / data warehouse / data mesh | Analytics and ML at scale; many data-producing teams (mesh) | Small data, one team | Central consistency vs domain ownership; governance cost |
+| Space-based (in-memory data grid) | Extreme, spiky read/write load needing no database bottleneck | Normal workloads | Elastic and fast vs complexity and data-consistency work |
+| Cell-based | Large systems that must limit blast radius; each cell is a full independent stack serving a slice of users | Small systems | Failure isolation and safe rollout vs capacity inefficiency and routing layer |
+| Microkernel / plugin | Product with a stable core and many extensions | Fixed feature sets | Extensibility vs plugin contract stability |
+| Edge-first / static plus API (JAMstack) | Content-heavy, global, mostly cacheable sites | Highly dynamic, per-request personalization at origin | Speed and cost vs build and cache invalidation complexity |
+| Multi-tenant SaaS | Many customers on one platform | Single customer | See B17; isolation vs cost |
+| Mobile and offline-first backend (with BFF) | Unreliable networks, many client types | Server-rendered web only | See B22; sync and conflict handling |
+| IoT and telemetry ingestion | Millions of devices sending small frequent messages | Low-volume integrations | Protocol gateway (MQTT or HTTP), device identity, buffering, time-series store, backpressure |
+| ML platform and LLM applications | Model training, serving, retrieval pipelines | No ML component | See B23; treat models as slow, costly, non-deterministic dependencies |
+
+**Migration styles (how to move between them).** Strangler fig (route traffic gradually from
+old to new behind a facade); anti-corruption layer (translate between old and new models);
+branch by abstraction; expand and contract for data; parallel run with comparison before
+cutover. Prefer reversible steps. A rewrite from scratch needs an explicit justification.
+
+**Style selection rules for the skill.** (1) Default to a modular monolith unless Part C
+triggers say otherwise. (2) Never pick a style for team-resume reasons. (3) State what the style
+costs in operations, testing, and debugging, and whether the stated team can afford it.
+(4) Combine styles deliberately (for example a modular monolith with an event-driven edge for
+integrations) and say which parts follow which style.
+
+Sources: Azure architecture styles guide, Fowler's microservices and monolith-first articles,
+microservices.io patterns (see `sources.md`).
+
+---
+
+## Part G. Cloud and hosting (AWS, Azure, Google Cloud, and others)
+
+The skill designs **vendor-neutral first** (components and their requirements), then **maps to
+the user's platform**. If the platform is unknown, ask once (it is one of the three allowed
+blocking questions); if there is no answer, give the neutral design plus a three-cloud mapping
+table. Service names, limits, and prices change often: the skill must say "checked against
+public docs on <date>" when it has web access, and "verify against vendor docs" when it does
+not. It never states a price, quota, or SLA percentage as fact without a source.
+
+### G1. Hosting model decision matrix
+
+| Model | Best for | Operational burden | Cost shape | Typical limits and risks |
+| - | - | - | - | - |
+| Static hosting and CDN (edge) | Marketing sites, SPAs, docs | Very low | Near zero to cheap; egress dominates | No server logic except edge functions |
+| Backend-as-a-service (Firebase, Supabase and similar) | Prototypes, small teams, standard auth and CRUD | Very low | Free tier, then per-use | Vendor coupling, limited custom logic and tuning |
+| Platform-as-a-service (App Service, Elastic Beanstalk, App Engine, Heroku, Render, Fly.io, Railway) | Typical web apps and APIs, small to medium teams | Low | Per instance, simple, can be pricier at scale | Less control of networking and tuning |
+| Serverless functions (Lambda, Azure Functions, Cloud Functions or Cloud Run functions) | Spiky load, event glue, small services | Low | Per request and duration; cheap when idle, costly when constantly busy | Cold starts, duration and payload limits, local state absent |
+| Serverless containers (Fargate, Azure Container Apps, Cloud Run) | Containerized services without managing nodes | Low to medium | Per resource-second; scale to zero on some | Fewer knobs than a cluster, some networking constraints |
+| Managed Kubernetes (EKS, AKS, GKE) | Many services, platform team exists, portability, custom scheduling | Medium to high | Control plane fee plus nodes; efficient at scale | Cluster upgrades, networking, security, and cost hygiene are real work |
+| Self-managed Kubernetes or orchestration | Strict control, on-premises, special hardware | High | Hardware or VMs plus staff time | Needs a dedicated platform team |
+| Virtual machines (EC2, Azure VMs, Compute Engine, VPS providers) | Legacy apps, special needs, steady predictable load, lowest unit cost at scale | Medium to high (patching, scaling) | Cheapest per unit with reservations or commitments | You own OS, patching, autoscaling, and images |
+| Bare metal, colocation, on-premises | Extreme steady scale, data residency, latency to local systems | Highest | Capital cost, lowest marginal cost at very high steady use | Capacity planning, hardware failure, long lead time |
+| Hybrid and multi-cloud | Regulatory need, existing assets, acquisitions | High | Duplicated tooling and egress | Lowest-common-denominator services; justify with a concrete requirement |
+
+**Selection rules.** Start with the lowest-ops option that meets the requirements (static, then
+PaaS or serverless containers). Move up the control ladder only when a number or requirement
+forces it (steady high load that makes per-request pricing expensive, special networking,
+specialized hardware, strict residency). State the team's operational capacity as a constraint.
+
+### G2. Capability-to-service mapping (starting point, verify before use)
+
+Use this table to map neutral components to concrete services. It is a map, not an endorsement:
+equivalent services differ in features, limits, and pricing, so say which differences matter.
+Last compiled 2026-12-01 from general knowledge and vendor service-comparison pages; verify names
+against current docs.
+
+| Capability | AWS | Azure | Google Cloud | Self-run / open source |
+| - | - | - | - | - |
+| Virtual machines | EC2 | Virtual Machines | Compute Engine | KVM, VMware, bare metal |
+| Serverless functions | Lambda | Azure Functions | Cloud Run functions (Cloud Functions) | OpenFaaS, Knative |
+| Serverless containers | ECS or EKS on Fargate, App Runner | Container Apps | Cloud Run | Knative |
+| Managed Kubernetes | EKS | AKS | GKE | Kubernetes distributions |
+| Web app PaaS | Elastic Beanstalk, App Runner | App Service | App Engine, Cloud Run | Dokku, Coolify, CapRover |
+| Object storage | S3 | Blob Storage | Cloud Storage | MinIO, Ceph |
+| Block and file storage | EBS, EFS, FSx | Managed Disks, Azure Files | Persistent Disk, Filestore | Ceph, NFS |
+| Relational database (managed) | RDS, Aurora | Azure SQL, Azure Database for PostgreSQL or MySQL | Cloud SQL, AlloyDB, Spanner | PostgreSQL, MySQL |
+| Key-value and document database | DynamoDB | Cosmos DB | Firestore, Bigtable | Cassandra, MongoDB, ScyllaDB |
+| In-memory cache | ElastiCache, MemoryDB | Azure Cache for Redis (Azure Managed Redis) | Memorystore | Redis or Valkey, Memcached |
+| Message queue | SQS | Service Bus queues, Queue Storage | Cloud Tasks, Pub/Sub | RabbitMQ |
+| Pub/sub and event routing | SNS, EventBridge | Service Bus topics, Event Grid | Pub/Sub, Eventarc | NATS, RabbitMQ |
+| Streaming log | Kinesis Data Streams, MSK | Event Hubs | Pub/Sub, Managed Service for Apache Kafka | Apache Kafka, Redpanda |
+| Workflow orchestration | Step Functions | Durable Functions, Logic Apps | Workflows | Temporal, Airflow, Argo |
+| Layer 7 load balancer | Application Load Balancer | Application Gateway, Front Door | Cloud Load Balancing | NGINX, HAProxy, Envoy |
+| CDN | CloudFront | Front Door, Azure CDN | Cloud CDN | Varnish, NGINX |
+| DNS | Route 53 | Azure DNS | Cloud DNS | CoreDNS, BIND |
+| API gateway | API Gateway | API Management | API Gateway, Apigee | Kong, Envoy-based gateways |
+| Identity and sign-in | IAM, Cognito | Entra ID, Entra External ID | Cloud IAM, Identity Platform | Keycloak, Authentik |
+| Secrets and keys | Secrets Manager, KMS | Key Vault | Secret Manager, Cloud KMS | HashiCorp Vault, OpenBao |
+| Web application firewall and DDoS | WAF, Shield | WAF, DDoS Protection | Cloud Armor | ModSecurity, Cloudflare (SaaS) |
+| Search | OpenSearch Service | Azure AI Search | Vertex AI Search (or hosted Elasticsearch) | OpenSearch, Elasticsearch |
+| Data warehouse and query | Redshift, Athena | Synapse, Fabric | BigQuery | ClickHouse, Trino |
+| Batch and stream processing | EMR, Glue, Managed Service for Apache Flink | Databricks, Stream Analytics | Dataflow, Dataproc | Spark, Flink |
+| Monitoring, logs, tracing | CloudWatch, X-Ray | Azure Monitor, Application Insights | Cloud Monitoring, Logging, Trace | Prometheus, Grafana, Loki, Tempo, OpenTelemetry |
+| CI/CD | CodePipeline, CodeBuild | Azure DevOps, GitHub Actions | Cloud Build, Cloud Deploy | GitHub Actions, GitLab CI, Jenkins, Argo CD |
+| Infrastructure as code | CloudFormation, CDK | Bicep, ARM | Infrastructure Manager | Terraform or OpenTofu, Pulumi |
+| Private connectivity | PrivateLink, VPC endpoints | Private Link | Private Service Connect | WireGuard, service mesh |
+| Hosted LLM access | Bedrock | Azure OpenAI in Foundry | Vertex AI | Self-hosted open-weight models |
+
+**Other platforms the skill should recognize.** Cloudflare (Workers, R2, KV, D1, Durable Objects,
+CDN and WAF), Vercel and Netlify (frontend and edge hosting), Fly.io, Render, Railway, Heroku
+(PaaS), DigitalOcean, Hetzner, Linode (VPS and managed basics), Oracle Cloud, IBM Cloud, Alibaba
+Cloud, Firebase and Supabase (BaaS), and on-premises stacks (VMware, OpenStack, Kubernetes).
+Treat vendor-specific limits and pricing as volatile.
+
+### G3. Cloud foundations the skill must raise
+
+1. **Account structure.** Separate accounts, subscriptions, or projects per environment and
+   workload, grouped under an organization, with guardrails (policies) at the top. Reference the
+   vendors' landing-zone guidance (Azure Cloud Adoption Framework, AWS Control Tower, Google Cloud
+   landing zones).
+2. **Networking.** Private networks (VPC or VNet), public vs private subnets, only load balancers
+   and gateways public, outbound through controlled egress (NAT), private endpoints to managed
+   services, security groups and network policies as least-privilege allow-lists, DNS plan,
+   connectivity to on-premises (VPN or dedicated links). Watch NAT and cross-zone data charges.
+3. **Identity and access.** Roles over long-lived keys, workload identity for services (no
+   credentials in code), least privilege, separate admin and runtime roles, MFA and break-glass
+   access for humans, audit logs enabled (CloudTrail, Azure Activity Log, Cloud Audit Logs).
+4. **Regions and zones.** Understand which services are zonal, regional, or global. Spread
+   stateful and stateless tiers across at least two or three zones. Region choice by latency,
+   residency, service availability, price, and carbon intensity.
+5. **Quotas and limits.** Every service has quotas and throttling; list the ones the design
+   touches and plan increases before launch. Control-plane operations are less reliable than the
+   data plane during outages: do not depend on creating resources to recover.
+6. **Shared responsibility.** State what the provider secures and what the user must secure for
+   each chosen service model (IaaS, PaaS, SaaS).
+7. **Tagging, budgets, alerts.** Cost allocation tags, per-environment budgets, anomaly alerts.
+8. **Composite availability.** The availability of a design is bounded by the product of the
+   availabilities of the serial dependencies it needs; published SLAs are contractual credits,
+   not guarantees. Redundancy across zones or regions raises the figure only if the failure
+   modes are independent.
+
+### G4. Cloud cost model (what surprises people)
+
+- **Data transfer:** egress to the internet, cross-region, and often cross-zone traffic.
+  Inbound is typically free. Put chatty components in one zone only when the availability
+  trade-off is accepted.
+- **NAT and gateways**, load balancer hours plus per-capacity-unit charges, and private link
+  endpoints each carry hourly and per-GB charges.
+- **Managed service premium** versus self-run cost plus staff time (price staff time).
+- **Serverless crossover:** per-request pricing is cheaper at low or spiky load and often more
+  expensive than reserved capacity at steady high load. Compute the break-even from the napkin
+  math.
+- **Commitments:** reserved instances, savings plans, committed use discounts for steady load;
+  spot or preemptible capacity for interruptible work.
+- **Observability and logging** can exceed compute cost: control log volume and metric cardinality.
+- **Storage tiers and lifecycle:** hot, infrequent, archive; retrieval and minimum-duration fees.
+- **Idle and orphaned resources:** non-production environments left running, unattached disks,
+  old snapshots.
+- Tools: the vendors' pricing calculators (see `sources.md`). The skill gives an order-of-magnitude
+  monthly cost range with inputs and says the user must confirm in the calculator.
+
+### G5. Infrastructure as code and delivery on cloud
+
+Everything reproducible from code: Terraform or OpenTofu (multi-cloud), CloudFormation or CDK
+(AWS), Bicep (Azure), Pulumi (general languages). Separate state per environment, remote locked
+state, plan before apply, policy checks, drift detection, and no manual console changes except
+break-glass (recorded). Pipelines use short-lived federated credentials, not stored keys. GitOps
+(for example Argo CD or Flux) for Kubernetes. The skill gives structure and pointers in v1 and may
+emit snippets only when asked.
+
+### G6. Migration and modernization on cloud
+
+Six common strategies: rehost (lift and shift), replatform, refactor or re-architect, repurchase
+(move to SaaS), retire, retain. Steps: inventory and dependency map, choose a strategy per
+workload, build the landing zone, migrate data with a rollback plan (replication then cutover),
+run in parallel, measure, decommission. Use strangler routing for incremental moves. Plan data
+transfer time and cost explicitly.
+
+### G7. Portability and lock-in
+
+Lock-in is a cost to price, not a sin. Reduce the cost where cheap (containers, standard SQL or
+Postgres-compatible databases, open protocols such as Kafka API, S3-compatible APIs, OpenTelemetry),
+accept it where managed services deliver real value (a managed queue, identity, a global database),
+and write down the exit path. Multi-cloud for resilience against a whole provider failing is rarely
+worth its cost; multi-AZ and multi-region within one provider usually covers the real risk.
+
+### G8. Rules for the skill's cloud output
+
+1. Present the neutral design first, then a "Deployment and cloud mapping" section.
+2. If the user named a platform, map to it in depth and add a short neutral portability note. If
+   not, give a compact three-cloud mapping for each component.
+3. Show the zone and region layout, network boundaries, identity and secrets approach, and the
+   cost drivers with an order-of-magnitude estimate and its inputs.
+4. Prefer managed services for undifferentiated work, and say when self-running is justified.
+5. Name the quotas, limits, and SLAs that matter, flagged "verify".
+6. Never invent a service. If unsure a service exists in a provider, say "no direct equivalent
+   known; verify" and offer the self-run alternative.
+7. Add the matching Well-Architected checklist items (AWS, Azure, or Google Cloud framework) as
+   review prompts, not as filler.
+
+---
+
+## Part H. Known gaps and open research tasks
 
 - Per-vendor limits and prices (cloud services change often): the skill should look them up when
   it has web access, otherwise state assumptions and tell the user to confirm.

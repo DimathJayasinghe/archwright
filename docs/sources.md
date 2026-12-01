@@ -121,10 +121,33 @@ Checked on **2026-12-01**.
 | [High Scalability](https://highscalability.com/) | Case studies of real systems. Dates vary; check before relying on a number. |
 | [Reference course: System Design (Dilum Sanjaya)](https://designed-to-scale.vercel.app/#/) | The coverage baseline the user pointed to. 40 lessons in 9 modules. Credited, not copied. The Practice, Design Lab and Cheatsheets tabs in its navigation were inactive placeholders on the check date. |
 
+## 8b. Cloud and hosting
+
+All reachable on 2026-12-01 (HTTP 200); not read end to end. Service names, limits and prices on
+these pages change often: re-check before the skill states them as fact.
+
+| Source | Use in archwright |
+| - | - |
+| [Azure: Azure for AWS professionals, service comparison](https://learn.microsoft.com/en-us/azure/architecture/aws-professional/services) | Cross-check of the AWS-to-Azure rows in inventory G2. |
+| [Azure: Azure for Google Cloud professionals, service comparison](https://learn.microsoft.com/en-us/azure/architecture/gcp-professional/services) | Cross-check of the Google Cloud rows. |
+| [Google Cloud: compare AWS, Azure and Google Cloud services](https://cloud.google.com/docs/get-started/aws-azure-gcp-service-comparison) | Third-party-neutral view from Google; cross-check. |
+| [AWS Architecture Center](https://aws.amazon.com/architecture/), [AWS decision guides](https://aws.amazon.com/getting-started/decision-guides/), [AWS Architecture Blog](https://aws.amazon.com/blogs/architecture/) | Reference architectures and service-choice guides. |
+| [Azure Architecture Center](https://learn.microsoft.com/en-us/azure/architecture/browse/), [architecture styles](https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/), [event-driven style](https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/event-driven), [compute decision tree](https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/compute-decision-tree) | Style catalog and hosting selection guide. |
+| [Google Cloud Architecture Center](https://cloud.google.com/architecture), [Google Cloud architecture blog](https://cloud.google.com/blog/products/architecture) | Reference architectures. |
+| [AWS reliability pillar](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html), [Azure reliability](https://learn.microsoft.com/en-us/azure/well-architected/reliability/), [Google Cloud reliability](https://cloud.google.com/architecture/framework/reliability) | Per-cloud reliability checklists used as review prompts. |
+| [Azure landing zones](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/), [AWS Control Tower](https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html), [Google Cloud landing zones](https://cloud.google.com/architecture/landing-zones) | Account and organization structure guidance. |
+| [AWS pricing calculator](https://calculator.aws/), [Azure pricing calculator](https://azure.microsoft.com/en-us/pricing/calculator/), [Google Cloud pricing calculator](https://cloud.google.com/products/calculator) | Where the user confirms cost estimates. The skill never states a price as fact. |
+| [Cloudflare developer docs](https://developers.cloudflare.com/) | Edge platform (Workers, R2, and others). |
+| [Kubernetes concepts](https://kubernetes.io/docs/concepts/overview/), [CNCF landscape](https://landscape.cncf.io/) | Orchestration and cloud-native tooling map. |
+| [Terraform](https://developer.hashicorp.com/terraform), [OpenTofu](https://opentofu.org/) | Multi-cloud infrastructure as code. |
+| [Fowler: Serverless](https://martinfowler.com/bliki/Serverless.html) | Definition and trade-offs of serverless. |
+
 ## 9. Open verification tasks
 
 - Confirm skill directory conventions for GitHub Copilot, Cursor, and other agents from their own
   documentation before the README claims support (see build guide, section 10).
 - Confirm which agents read `AGENTS.md` natively, from each vendor's docs rather than from blogs.
+- Cross-check every row of the service map (inventory G2) against the three vendor comparison pages above
+  before the skill ships it; mark rows with no direct equivalent as such.
 - Re-check every number in `docs/knowledge-inventory.md` marked "rule of thumb" against a primary
   source or label it as an estimate in the skill's output.

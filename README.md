@@ -20,8 +20,14 @@ Given a requirement, a scope, or an existing codebase, an agent with this skill 
    and the trigger that would reverse it.
 4. **Draw it in the terminal**: a plain-text architecture diagram, request-flow sequences, a
    failure-mode table, and a backend code skeleton that matches the design. No image tools needed.
-5. **Review** an existing system or repo the same way (explain the architecture as it is, then
+5. **Map to the platform**: AWS, Azure, Google Cloud, edge and PaaS hosts, VPS, or on-premises:
+   hosting model, services, zones, network, identity, and cost drivers, with vendor facts flagged
+   for verification.
+6. **Review** an existing system or repo the same way (explain the architecture as it is, then
    find the risks).
+
+It covers the mainstream architecture styles (modular monolith, microservices, event-driven,
+serverless, CQRS, cell-based, data pipelines, and more) and says when each is the wrong tool.
 
 It is meant to work on every frontier coding agent that supports the open
 [Agent Skills](https://agentskills.io/specification) format (`SKILL.md` plus optional `references/`,
