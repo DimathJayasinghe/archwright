@@ -22,6 +22,9 @@ terminal, or converting a diagram to an ASCII-only or Mermaid form.
 - Show caches, queues, data stores, and external systems as distinct boxes. Mark trust boundaries with
   a labeled dashed line when security matters.
 - Never mix Unicode and ASCII characters in one diagram.
+- Stack boxes vertically with one box per row. Put at most three boxes side by side; drawing a row
+  of four or more is the most common cause of crooked borders. Use a labeled list under the box
+  instead of a wide row of services.
 
 ## 2. Character set
 
@@ -98,6 +101,19 @@ Offer Mermaid after the text diagram, never instead of it, and never assume a re
 ```
 
 ## 7. Alignment checklist
+
+Build every box with this procedure instead of typing it freehand:
+
+1. Choose the label lines. Width W = the longest label line + 2.
+2. Pad every label line with trailing spaces to exactly W characters.
+3. Top border = corner + W horizontal characters + corner. Content rows = vertical bar + padded line
+   + vertical bar. Bottom border mirrors the top.
+4. For a side-by-side row, build each box this way, then join the rows line by line with a fixed gap
+   of spaces. Every joined row must have the same length.
+5. Re-count the finished rows. If any row is a different length, fix it before sending.
+
+Then check:
+
 
 1. Count every box row's characters: all rows of one box must have equal length.
 2. The right border character sits in the same column on every row of the box.

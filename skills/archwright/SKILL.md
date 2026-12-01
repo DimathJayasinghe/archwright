@@ -38,29 +38,53 @@ Name the mode in the first line of the answer. Read `references/workflow.md` for
 
 Depth: quick, standard (default), or deep, as the user asks. Quick is shorter, never skipped.
 
-## 2. The answer is these twelve sections, in this order
+## 2. Shape of the answer
 
-Fill in `assets/design-template.md`. Imitate the shape and depth of `assets/worked-example.md`, which is
-a complete standard-depth answer. Details and rules: `references/output-contract.md`.
+Greenfield design answers use the twelve sections below. Other modes use a smaller shape (table
+after the sections). Fill in `assets/design-template.md`. Imitate the shape and
+depth of `assets/worked-example.md`, a complete standard-depth answer. Rules and details:
+`references/output-contract.md`.
 
-0. Header and a three-line summary
-1. REQUIREMENTS AND NFRS: measurable targets, non-goals, labeled assumptions (F1, N1, A1)
-2. NAPKIN MATH: inputs, arithmetic, and what each number forces (`references/estimation.md`)
-3. ARCHITECTURE: text diagram with numbered, labeled arrows (`references/diagrams.md`)
-4. DATA MODEL AND API: entities, keys, access patterns, consistency per operation
-5. REQUEST FLOWS: text sequence diagrams for the main paths
-6. DECISIONS: one block per key decision (section 3 below)
-7. FAILURE MODES: table covering down, slow, and wrong
-8. SECURITY AND ABUSE: threats and controls
-9. DEPLOYMENT AND CLOUD MAPPING: hosting model, services, zones, network, identity, cost drivers
-10. OPERATIONS: SLIs and SLOs, alerts, rollout, runbook hooks
-11. CODE SKELETON: the user's stack, tagged with decision IDs
-12. EVOLUTION: what changes at 10x, revisit triggers, open questions
+Write each section as a markdown heading with exactly this text, in this order, so readers and the
+lint script can find them:
+
+```text
+## 1. REQUIREMENTS AND NFRS      measurable targets, non-goals, labeled assumptions (F1, N1, A1)
+## 2. NAPKIN MATH                inputs, arithmetic, what each number forces (estimation.md)
+## 3. ARCHITECTURE               text diagram, numbered and labeled arrows (diagrams.md)
+## 4. DATA MODEL AND API         entities, keys, access patterns, consistency per operation
+## 5. REQUEST FLOWS              text sequence diagrams for the main paths
+## 6. DECISIONS                  one block per key decision (section 3 below)
+## 7. FAILURE MODES              table covering down, slow, and wrong
+## 8. SECURITY AND ABUSE         threats and controls
+## 9. DEPLOYMENT AND CLOUD MAPPING   hosting model, services, zones, network, identity, costs
+## 10. OPERATIONS                SLIs and SLOs, alerts, rollout, runbook hooks
+## 11. CODE SKELETON             the user's stack, tagged with decision IDs
+## 12. EVOLUTION                 what changes at 10x, revisit triggers, open questions
+```
+
+Put the mode, depth, and a three-line summary above section 1. Leave the descriptions out of the
+headings.
+
+| Mode | Shape |
+| - | - |
+| Greenfield design | All twelve sections (quick depth: sections 1 to 3, 6, 7, and a one-line 9) |
+| Scale-up or migration | Symptoms and measurements to take first; NAPKIN MATH; as-is and target text diagram; ordered steps as decision blocks, each with its rollback; FAILURE MODES of the steps; OPERATIONS checks; EVOLUTION |
+| Decide | Context, numbers that matter, one decision block, revisit trigger. Nothing else. |
+| Review, explain | `references/review-mode.md`: as-is diagram, flows, risk table, ordered fixes |
+| Cost review | Cost drivers ranked, savings with risk, verify list |
+| Cloud mapping | Neutral design, then sections 3, 9, and 10 in full |
+
+A diagnostic question ("our database is at 90% CPU") is the scale-up shape: what to measure first,
+the arithmetic, a small text diagram or option table with triggers, then the ordered steps with
+their costs. Do not stretch it to twelve sections.
 
 Formatting rules that never bend: plain monospace; diagrams and tables in code fences at most 100
 columns; no meaning carried by color or emoji; Unicode box characters (ASCII on request); a text
 diagram is always present. Mermaid, if offered, comes after the text diagram and is never the only
 diagram.
+Draw boxes one per row, pad every label to the same width, and re-count each row so right borders
+line up (procedure in `references/diagrams.md`).
 
 ## 3. Every key decision is a block
 
@@ -74,8 +98,10 @@ D3  <title>
     Revisit if: <observable condition -> new choice>
 ```
 
-At least two real options. "Best practice" and "scalable" are not reasons. "Revisit if" can be
-measured. Choose the technique from the triggers in `references/decisions-playbook.md`; a technique
+At least two real options, written as (a) and (b). "Because" contains an ID or a number: "A1 gives
+580 requests/s, one database handles it" is a reason; "simplifies operations" alone is not. "Best
+practice" and "scalable" are never reasons. "Revisit if" can be measured. Quick depth uses the same
+six-field blocks, three or four of them, never bullet summaries. Choose the technique from the triggers in `references/decisions-playbook.md`; a technique
 with no trigger is not recommended. Choose the architecture style with `references/architecture-styles.md`;
 the default is a modular monolith.
 

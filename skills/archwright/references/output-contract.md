@@ -30,6 +30,10 @@ imitate in shape and depth.
 
 ## 2. Required sections in order
 
+This is the shape for greenfield design. Other modes use the smaller shapes listed in `SKILL.md`
+section 2. Write each section as a markdown heading, for example `## 2. NAPKIN MATH`, using the exact
+words in the second column.
+
 | # | Section | Contents |
 | - | - | - |
 | 0 | Header and summary | Title, mode, depth, scale tier, platform. Three-line summary. |
