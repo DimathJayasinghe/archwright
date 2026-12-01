@@ -3,9 +3,17 @@
 > An agent skill that turns a vague product idea into a durable, reliable, industry-ready backend
 > architecture, and shows its reasoning in the terminal.
 
-**Status: v0.1 core (pre-release, private).** The skill is installable and tested by its own
-scripts; topic deep-dive packs and per-cloud reference designs come next (see the plan in
-`docs/superpowers/plans/`). Evaluation results are in `evals/`.
+**Status: v0.1 (pre-release, private).** The skill is installable and its helper scripts are tested
+(`python3 -m unittest discover -s tools/tests`). It ships a core `SKILL.md`, seventeen reference files
+(workflow, output contract, estimation, decisions, diagrams, architecture styles, hosting, three cloud
+files, review mode, seven topic packs), two worked examples, and three helper scripts.
+
+Evidence so far: on Codex CLI only, the skill raised the author's rubric score from about 27% to about
+84% across seven scenarios (`evals/results/SUMMARY.md`). That is a soft, single-reader number from one
+agent. It has **not** been verified on Gemini CLI, Claude Code, or any other agent, and one failure
+(hurried prompts with a named technology) is unresolved. Do not read this as "works on all agents".
+Per-cloud deep dives, reference designs, and cross-agent smoke tests come next
+(`docs/superpowers/plans/`).
 
 ## What archwright will do
 

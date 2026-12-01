@@ -692,6 +692,15 @@ Each task ends with a commit and an updated checklist here.
 
 Suggested order: M0 -> M1 -> M2 -> M3 -> (M4 and M5 in parallel) -> M6 -> M7 -> M8.
 
+**Progress on 2026-12-02:** M0 done. M1 partly done: twelve scenarios and a rubric exist, baselines ran on
+one agent only (Codex CLI). M2 done (lint, templates, contract, two worked examples). M3 done for the
+core; S-09 is not green. M4 partly done: `estimation`, `decisions-playbook`, `architecture-styles`,
+`hosting-models`, `cloud-mapping`, `cloud-foundations`, `diagrams` plus `diagram.py`, `review-mode`, and
+seven topic packs exist (the file names differ from the list above; `requirements-nfr`, `code-skeletons`,
+and per-topic cost and evolution content are folded into other files or still open). M5 not started.
+M6 not met: no scenario has three consecutive passes. M7 partly done: `tools/install.sh` exists; smoke
+tests exist for Codex only. M8 not started; it needs the owner.
+
 ---
 
 ## 14. Open questions for the owner
