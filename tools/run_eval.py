@@ -80,6 +80,9 @@ def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int) -> 
             with open(last_file, encoding="utf-8") as handle:
                 answer = handle.read()
         elapsed = time.time() - started
+    if code != 0 or not answer.strip():
+        raise RuntimeError(f"{agent} failed for {scenario} (exit {code}); nothing saved. "
+                           f"stderr tail: {stderr.strip()[-300:]}")
     header = (
         f"<!-- scenario: {scenario} | agent: {agent} | variant: {variant} | run: {run}\n"
         f"     date: {datetime.date.today().isoformat()} | exit: {code} | seconds: {elapsed:.0f}\n"
@@ -87,8 +90,6 @@ def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int) -> 
     )
     with open(out_path, "w", encoding="utf-8") as handle:
         handle.write(header + answer.strip() + "\n")
-        if code != 0:
-            handle.write(f"\n<!-- stderr (tail): {stderr.strip()[-600:]} -->\n")
     return f"{os.path.relpath(out_path, ROOT)} (exit {code}, {elapsed:.0f}s, {len(answer)} chars)"
 
 
