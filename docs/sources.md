@@ -147,7 +147,9 @@ these pages change often: re-check before the skill states them as fact.
 - Confirm skill directory conventions for GitHub Copilot, Cursor, and other agents from their own
   documentation before the README claims support (see build guide, section 10).
 - Confirm which agents read `AGENTS.md` natively, from each vendor's docs rather than from blogs.
-- Cross-check every row of the service map (inventory G2) against the three vendor comparison pages above
-  before the skill ships it; mark rows with no direct equivalent as such.
+- Service map cross-check (done 2026-12-01 by text search of the three comparison pages): all names
+  found except AWS MemoryDB, MSK, OpenSearch Service; Azure Cache for Redis, Durable Functions,
+  Azure CDN; Google Cloud Infrastructure Manager. Those stay flagged "verify" in `cloud-mapping.md`.
+  Equivalence quality (features, limits) was not assessed.
 - Re-check every number in `docs/knowledge-inventory.md` marked "rule of thumb" against a primary
   source or label it as an estimate in the skill's output.

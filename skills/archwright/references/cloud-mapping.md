@@ -17,6 +17,11 @@ comparing equivalent services across providers.
 - Compiled 2026-12-01 from general knowledge, to be cross-checked against the vendors' own service
   comparison pages listed in the repository's `docs/sources.md`.
 
+Cross-check on 2026-12-01: almost every service name below appears on the vendors' own comparison
+pages. These names did not appear there and must be verified individually before the answer relies on
+them: AWS MemoryDB, MSK, OpenSearch Service; Azure Cache for Redis (may be renamed), Durable
+Functions, Azure CDN; Google Cloud Infrastructure Manager.
+
 ## Map
 
 | Capability | AWS | Azure | Google Cloud | Self-run or open source |
