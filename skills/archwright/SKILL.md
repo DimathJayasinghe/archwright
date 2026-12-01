@@ -1,13 +1,11 @@
 ---
 name: archwright
 description: >-
-  Designs and reviews backend system architecture and hosting. Use when asked to design, scale,
-  review, explain, migrate, or cost-check a system, service, API, or data pipeline; to choose
-  databases, caching, queues, consistency, architecture style, hosting model, or an AWS, Azure,
-  or Google Cloud setup; or to explain how an existing codebase is built. Turns requirements into
-  measurable targets and napkin-math capacity, picks the simplest robust design, and shows its
-  reasoning in the terminal: text architecture diagram, request flows, decision records with
-  rejected options, failure-mode table, cloud service mapping, and a backend code skeleton.
+  Use when asked to design, scale, review, explain, migrate, or cost-check a backend system, service,
+  API, or data pipeline; to do system design, high-level design, capacity planning, or an architecture
+  review; to choose a database, cache, queue, consistency model, architecture style, hosting model, or
+  an AWS, Azure, or Google Cloud setup; or to explain how an existing codebase is built. Produces
+  terminal-readable architecture: text diagrams, decision records, failure modes, and a code skeleton.
 license: MIT
 metadata:
   version: "0.1"
