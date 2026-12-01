@@ -63,6 +63,9 @@ class InstallTests(unittest.TestCase):
         os.makedirs(proj)
         r = run("--agent", "claude", "--scope", "project", "--dry-run", cwd=proj, home=home)
         self.assertIn(os.path.join(proj, ".claude", "skills", "archwright"), r.stdout)
+        r = run("--agent", "opencode", "--scope", "project", "--dry-run", cwd=proj, home=home)
+        self.assertIn(os.path.join(proj, ".agents", "skills", "archwright"), r.stdout)
+        self.assertEqual(run("--agent", "opencode", "--scope", "user", "--dry-run", home=home).returncode, 2)
 
     def test_bad_arguments_exit_2(self):
         self.assertEqual(run("--agent", "nope").returncode, 2)

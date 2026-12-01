@@ -2,13 +2,14 @@
 # Install the archwright skill into an agent's skills directory.
 #
 # Usage:
-#   bash tools/install.sh --agent claude|codex|gemini|generic [--scope user|project]
+#   bash tools/install.sh --agent claude|codex|gemini|opencode|generic [--scope user|project]
 #                         [--dest DIR] [--dry-run] [--force]
 #
 # Locations (verified from vendor docs on 2026-12-01 unless noted):
 #   claude  user: ~/.claude/skills        project: ./.claude/skills
 #   codex   user: ~/.agents/skills        project: ./.agents/skills
 #   gemini  user: ~/.agents/skills (alias of ~/.gemini/skills)   project: ./.agents/skills
+#   opencode project: ./.agents/skills (user scope unverified: use generic with --dest)
 #   generic requires --dest (the directory that will contain the "archwright" folder)
 # Never overwrites an existing install unless --force is given.
 set -euo pipefail
@@ -45,9 +46,10 @@ if [ -z "$DEST" ]; then
     claude:user) DEST="$HOME/.claude/skills" ;;
     claude:project) DEST="$PWD/.claude/skills" ;;
     codex:user|gemini:user) DEST="$HOME/.agents/skills" ;;
-    codex:project|gemini:project) DEST="$PWD/.agents/skills" ;;
+    codex:project|gemini:project|opencode:project) DEST="$PWD/.agents/skills" ;;
+    opencode:user) die "opencode user-scope path is unverified; use --agent generic --dest DIR" ;;
     generic:*) die "--agent generic requires --dest" ;;
-    *) die "unknown agent: $AGENT (use claude, codex, gemini, or generic)" ;;
+    *) die "unknown agent: $AGENT (use claude, codex, gemini, opencode, or generic)" ;;
   esac
 fi
 
