@@ -1,0 +1,35 @@
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import run_eval  # noqa: E402
+
+
+class CleanOpencodeOutputTests(unittest.TestCase):
+    def test_strips_banner_and_escapes(self):
+        raw = "\x1b[0m\n> build · some-model\nHello\n\nWorld\n"
+        model, answer = run_eval.clean_opencode_output(raw)
+        self.assertEqual(model, "some-model")
+        self.assertEqual(answer, "Hello\n\nWorld")
+
+    def test_no_banner_keeps_text(self):
+        model, answer = run_eval.clean_opencode_output("Just text\n")
+        self.assertEqual(model, "unknown")
+        self.assertEqual(answer, "Just text")
+
+    def test_empty_input(self):
+        self.assertEqual(run_eval.clean_opencode_output(""), ("unknown", ""))
+
+    def test_unknown_agent_rejected(self):
+        with self.assertRaises(ValueError):
+            run_eval.build_command("nope", "p", "/tmp", "/tmp/x")
+
+    def test_opencode_command_has_prompt_last(self):
+        cmd = run_eval.build_command("opencode", "hello", "/tmp", "/tmp/x")
+        self.assertEqual(cmd[0], "opencode")
+        self.assertEqual(cmd[-1], "hello")
+
+
+if __name__ == "__main__":
+    unittest.main()

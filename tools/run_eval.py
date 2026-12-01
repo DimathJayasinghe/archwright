@@ -2,11 +2,11 @@
 """Run eval scenarios against installed agent CLIs and save the raw outputs.
 
 Usage:
-    python3 tools/run_eval.py --variant baseline|skill --agents codex,gemini \
+    python3 tools/run_eval.py --variant baseline|skill --agents codex,opencode \
         --scenarios S-01,S-05 [--run 1] [--jobs 4] [--timeout 900]
 
 Each run uses a fresh empty temporary directory. With --variant skill, skills/archwright is
-copied to <tmp>/.agents/skills/archwright (scanned by Codex and Gemini CLI as a workspace skill).
+copied to <tmp>/.agents/skills/archwright (scanned by Codex, Gemini CLI, and opencode as a workspace skill).
 Outputs go to evals/baselines/ or evals/results/ as <scenario>-<agent>-run<N>.md.
 Dev tool only: it sends the scenario prompt to the agent CLI, which uses the user's own account.
 """
@@ -50,7 +50,30 @@ def build_command(agent: str, prompt: str, workdir: str, last_message_file: str)
                 "-o", last_message_file, prompt]
     if agent == "gemini":
         return ["gemini", "-p", prompt, "--approval-mode", "plan"]
+    if agent == "opencode":
+        return ["opencode", "run", "--standalone", "--archived", prompt]
     raise ValueError(f"unsupported agent: {agent}")
+
+
+ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
+
+
+def clean_opencode_output(text: str):
+    """Strip terminal escapes and the leading '> agent . model' banner.
+
+    Returns (model_name, answer). model_name is "unknown" when no banner is found.
+    """
+    text = ANSI_RE.sub("", text).replace("\r", "")
+    lines = text.split("\n")
+    model = "unknown"
+    while lines and not lines[0].strip():
+        lines.pop(0)
+    if lines and lines[0].startswith(">"):
+        parts = lines[0].split("\u00b7")
+        if len(parts) > 1:
+            model = parts[-1].strip() or "unknown"
+        lines.pop(0)
+    return model, "\n".join(lines).strip()
 
 
 def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int) -> str:
@@ -76,6 +99,9 @@ def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int) -> 
         except subprocess.TimeoutExpired as exc:
             code, stdout, stderr = 124, (exc.stdout or b"").decode("utf-8", "replace") if isinstance(exc.stdout, bytes) else (exc.stdout or ""), "timeout"
         answer = stdout
+        model = ""
+        if agent == "opencode":
+            model, answer = clean_opencode_output(stdout)
         if agent == "codex" and os.path.exists(last_file):
             with open(last_file, encoding="utf-8") as handle:
                 answer = handle.read()
@@ -85,7 +111,8 @@ def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int) -> 
                            f"stderr tail: {stderr.strip()[-300:]}")
     header = (
         f"<!-- scenario: {scenario} | agent: {agent} | variant: {variant} | run: {run}\n"
-        f"     date: {datetime.date.today().isoformat()} | exit: {code} | seconds: {elapsed:.0f}\n"
+        f"     date: {datetime.date.today().isoformat()} | exit: {code} | seconds: {elapsed:.0f}"
+        f"{' | model: ' + model if model else ''}\n"
         f"     prompt: {prompt} -->\n\n"
     )
     with open(out_path, "w", encoding="utf-8") as handle:
@@ -96,7 +123,7 @@ def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int) -> 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--variant", choices=["baseline", "skill"], required=True)
-    parser.add_argument("--agents", default="codex,gemini")
+    parser.add_argument("--agents", default="codex", help="comma list: codex, gemini, opencode")
     parser.add_argument("--scenarios", required=True)
     parser.add_argument("--run", type=int, default=1)
     parser.add_argument("--jobs", type=int, default=4)
