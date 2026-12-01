@@ -10,7 +10,8 @@ terminal, or converting a diagram to an ASCII-only or Mermaid form.
 4. Sequence pattern
 5. ASCII-only fallback
 6. Optional Mermaid
-7. Alignment checklist
+7. Open-box style (when you cannot run the helper)
+8. Alignment checklist
 
 ## 1. Rules
 
@@ -100,7 +101,32 @@ Offer Mermaid after the text diagram, never instead of it, and never assume a re
    api -.->|3 click event| stream[[Event stream]]
 ```
 
-## 7. Alignment checklist
+## 7. Open-box style (when you cannot run the helper)
+
+Counting characters by hand is where crooked right borders come from. When no shell is available, draw
+each box open on the right: a top line, a left bar, a bottom line. There is no right border to
+misalign, and the text stays readable. Only the arrow column needs to line up with the box above it.
+
+```text
+┌ API gateway ──────────
+│ auth, rate limits
+└──────┬────────────────
+       │ 1 HTTPS (sync)
+       ▼
+┌ Order service ────────
+│ seat hold, purchase
+└──────┬────────────────
+       │ 2 SQL transaction (sync)
+       ▼
+┌ Order database ───────
+│ seats, holds, orders, outbox
+└───────────────────────
+```
+
+Use closed boxes only when you can generate them with the helper or when every label is short and you
+have re-counted each row.
+
+## 8. Alignment checklist
 
 If a shell is available, let the helper draw vertical stacks of boxes. Each input line is a box
 (`Title | detail | detail`) or an arrow (`-> label`); all boxes share one width, so borders cannot

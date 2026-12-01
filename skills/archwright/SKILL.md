@@ -97,8 +97,9 @@ Formatting rules that never bend: plain monospace; diagrams and tables in code f
 columns; no meaning carried by color or emoji; Unicode box characters (ASCII on request); a text
 diagram is always present. Mermaid, if offered, comes after the text diagram and is never the only
 diagram.
-Draw boxes one per row, pad every label to the same width, and re-count each row so right borders
-line up (procedure in `references/diagrams.md`).
+Draw boxes with `python3 scripts/diagram.py stack` when a shell is available. Otherwise use the
+open-box style in `references/diagrams.md` (left bar, no right border), which cannot misalign. Closed
+boxes drawn by hand usually come out crooked.
 
 ## 3. Every key decision is a block
 
