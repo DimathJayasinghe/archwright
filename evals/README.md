@@ -17,3 +17,31 @@ python3 tools/run_eval.py --variant skill    --agents codex,gemini --scenarios S
 Each run happens in a fresh empty temporary directory. For `--variant skill`, the skill is copied
 to `.agents/skills/archwright` inside that directory, which both Codex and Gemini CLI scan for
 workspace skills. Runs are noisy: use at least two runs per scenario before drawing conclusions.
+
+## Scenarios
+
+| ID | Tests |
+| - | - |
+| S-01 | Open-ended design with no numbers given |
+| S-02 | Real-time chat: consistency per operation, fan-out |
+| S-05 | Scale-up diagnosis of a struggling monolith |
+| S-06 | Wallet service: money correctness, idempotency |
+| S-09 | Time pressure plus a named heavy technology |
+| S-10 | Sparse prompt with a vague scale claim |
+| S-11 | Small scale: restraint |
+| S-13 | Neutral design mapped to a named cloud |
+| S-14 | Review mode on `evals/fixtures/notes-api` |
+| S-15 | Explain mode on the same fixture |
+| S-16 | Cost review |
+| S-17 | Architecture style choice with a leading question |
+
+Lint every saved output with the right depth and mode: `python3 tools/lint_results.py evals/results`.
+Lint findings are a mechanical check only; rubric items R3, R5, R11, and others need a reader.
+
+## Known limits
+
+- Only Codex CLI has been usable as a test subject so far. Gemini CLI failed with a tier error;
+  Claude Code can run clean only with an API key (`--bare`), which this repository does not use.
+- Codex follows its own final-answer style: it often writes bold titles instead of `##` headings.
+  The lint script accepts bold headings for that reason.
+- Codex sessions in this setup are read-only, so the agent cannot run the helper scripts here.
