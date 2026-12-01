@@ -3,8 +3,9 @@
 > An agent skill that turns a vague product idea into a durable, reliable, industry-ready backend
 > architecture, and shows its reasoning in the terminal.
 
-**Status: documentation phase.** The skill itself is not built yet. This repository currently holds
-the research and the build guide that agents will follow to build it.
+**Status: v0.1 core (pre-release, private).** The skill is installable and tested by its own
+scripts; topic deep-dive packs and per-cloud reference designs come next (see the plan in
+`docs/superpowers/plans/`). Evaluation results are in `evals/`.
 
 ## What archwright will do
 
@@ -32,6 +33,29 @@ serverless, CQRS, cell-based, data pipelines, and more) and says when each is th
 It is meant to work on every frontier coding agent that supports the open
 [Agent Skills](https://agentskills.io/specification) format (`SKILL.md` plus optional `references/`,
 `scripts/`, `assets/`), not just one vendor's.
+
+## Install (v0.1)
+
+```bash
+bash tools/install.sh --agent claude --scope user      # ~/.claude/skills/archwright
+bash tools/install.sh --agent codex  --scope user      # ~/.agents/skills/archwright
+bash tools/install.sh --agent gemini --scope user      # ~/.agents/skills/archwright (alias)
+bash tools/install.sh --agent generic --dest /path/to/skills
+```
+
+Add `--dry-run` to preview and `--scope project` to install into the current project. Skill
+locations for Claude Code, Codex, and Gemini CLI are documented by their vendors; other agents are
+unverified (see `docs/skill-build-guide.md`, section 10). Start a new session and ask a system design
+question to activate the skill.
+
+Helper scripts (stdlib-only Python, run through `python3`):
+
+```bash
+python3 skills/archwright/scripts/napkin.py avail 99.95          # capacity and availability math
+python3 skills/archwright/scripts/lint_output.py answer.md       # check an answer against the contract
+python3 -m unittest discover -s tools/tests -v                   # repository tests
+python3 tools/validate_skill.py skills/archwright                # skill format check
+```
 
 ## Read in this order
 
