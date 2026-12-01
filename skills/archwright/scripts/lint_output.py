@@ -135,7 +135,7 @@ def check_sections(text: str, depth: str) -> list[Finding]:
         stem = re.escape(keyword[:-1] if keyword.endswith("S") else keyword)
         if keyword == "FLOW":
             stem = r"(?:REQUEST\s+)?FLOW"
-        pattern = r"^\s*(?:#{1,6}\s*)?(?:\d+\.\s*)?" + stem + r"S?\b"
+        pattern = r"^\s*(?:#{1,6}\s*)?(?:\*\*|__)?\s*(?:\d+\.\s*)?" + stem + r"S?(?![A-Za-z])"
         if not re.search(pattern, body, re.IGNORECASE | re.MULTILINE):
             found.append(Finding("MISSING_SECTION", 1, f"missing section: {keyword}"))
     return found
@@ -189,7 +189,7 @@ def check_decisions(text: str) -> list[Finding]:
 
 def check_references(text: str) -> list[Finding]:
     body = _normalize(text)
-    defined = set(re.findall(r"^\s*((?:F|N|D)\d+)\s{2,}\S", body, re.MULTILINE))
+    defined = set(re.findall(r"^\s*(?:[-*]\s+|\|\s*)?(?:\*\*|__)?((?:F|N|D)\d+)(?:\*\*|__)?\s*(?:[:|.\-]|\s{2,})\s*\S", body, re.MULTILINE))
     found, seen = [], set()
     for number, line in enumerate(body.split("\n"), start=1):
         for ref in re.findall(r"\b(?:F|N|D)\d+\b", line):

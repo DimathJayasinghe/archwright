@@ -42,6 +42,30 @@ class LintOutputTests(unittest.TestCase):
     def test_whitespace_only_input_does_not_crash(self):
         self.assertTrue(L.lint("   \n\n\t\n"))
 
+    def test_bold_numbered_headings_count_as_sections(self):
+        text = "\n".join([
+            "**1. Requirements and assumptions**",
+            "**2. NAPKIN MATH**",
+            "__3. Architecture__",
+            "**6. Decisions.**",
+            "**7. Failure modes**",
+        ])
+        self.assertEqual(L.check_sections(text, "quick"), [])
+
+    def test_ids_defined_as_bullets_or_table_rows_count(self):
+        text = "\n".join([
+            "- **F1:** Upload photos.",
+            "* N1: p95 under 300 ms.",
+            "| F2 | Follow users |",
+            "- **F3** - Report abuse.",
+            "See F1, F2, F3 and N1.",
+        ])
+        self.assertEqual(L.check_references(text), [])
+
+    def test_still_flags_truly_undefined_ids(self):
+        refs = L.check_references("- **F1:** Upload.\nCovers F1 and F9.")
+        self.assertEqual([f.message for f in refs], ["reference to undefined F9"])
+
     def test_quick_depth_needs_five_sections(self):
         text = "1. REQUIREMENTS\n2. NAPKIN MATH\n3. ARCHITECTURE\n6. DECISIONS\n7. FAILURE MODES\n"
         self.assertEqual(L.check_sections(text, "quick"), [])
