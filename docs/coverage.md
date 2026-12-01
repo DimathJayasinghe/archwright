@@ -44,14 +44,16 @@ thin. Checked 2026-12-02. "Thin" means the topic is named and routed but has no 
 | A37 HLD and LLD | `workflow.md`, `output-contract.md` | Covered as process |
 | A38 URL shortener design | `assets/worked-example.md` | Covered |
 | A39 News feed design | `designs/news-feed.md` | Covered |
-| A40 Chat design | none yet | Gap: no reference design (the eval runs show the model handles it) |
+| A40 Chat design | `designs/chat.md` | Covered |
 
 Beyond the baseline: cloud and hosting (`hosting-models.md`, `cloud-mapping.md`, `cloud-foundations.md`,
 `cloud-aws.md`, `cloud-azure.md`, `cloud-gcp.md`), AI systems (`topic-ai-systems.md`), data pipelines
 (`topic-data-pipelines.md`), reviews of existing systems (`review-mode.md`), architecture styles
 (`architecture-styles.md`).
 
-Known gaps to fill next: a chat reference design; deeper real-time (WebSocket gateway, presence);
+Beyond the baseline there is also `designs/wallet.md` for money movement.
+
+Known gaps to fill next: deeper real-time (WebSocket gateway, presence);
 testing strategy for distributed systems (contract tests, load tests, failure injection); multi-region
 active-active data design; IoT ingestion; mobile and offline sync; infrastructure-as-code snippets;
 privacy and compliance regimes (ask the user rather than assume).
