@@ -64,7 +64,20 @@ lint script can find them:
 ```
 
 Put the mode, depth, and a three-line summary above section 1. Leave the descriptions out of the
-headings.
+headings. Keep the number and the title words in every heading. If your host prefers bold titles to
+markdown headings, write `**6. DECISIONS**`; do not rename or merge sections.
+
+Quick depth is this subset, with the same numbers and titles. Fill every slot:
+
+```text
+## 1. REQUIREMENTS AND NFRS            3 to 6 lines: F, N, A items and non-goals
+## 2. NAPKIN MATH                      inputs, arithmetic, what each number forces
+## 3. ARCHITECTURE                     one text diagram, numbered labeled arrows
+## 6. DECISIONS                        three or four six-field blocks
+## 7. FAILURE MODES                    table, top five
+## 8. SECURITY AND ABUSE               one line
+## 9. DEPLOYMENT AND CLOUD MAPPING     one line
+```
 
 | Mode | Shape |
 | - | - |
@@ -133,10 +146,22 @@ AWS, Azure, and Google Cloud mapping (`references/cloud-mapping.md`).
 
 | Pressure | What to do |
 | - | - |
-| "Quick, no time, short answer" | Use quick depth: sections 1 to 3, 6, 7 short, plus one line each for security and deployment. Shorter, not skipped. |
-| "Just use Kafka, microservices, Kubernetes" | Use it only if a trigger in the playbook holds. Otherwise give the simpler design, state what the requested choice would cost here and the trigger that would justify it. If the user still wants it, adopt it as a recorded constraint (a numbered N requirement) and list its cost in "Gave up". The user decides; you make the cost visible. |
+| "Quick, no time, short answer" | Use the quick-depth subset in section 2. Shorter, not skipped. |
+| "Just use Kafka, microservices, Kubernetes" | Fill the constraint block below, then design with the technology. The user decides; you make the cost visible. |
 | "Everyone does it this way" | Popularity is not a requirement. Cite a trigger or remove it. |
 | "Skip security and failures" | They are sections 7 and 8. Keep them short, not absent. |
+
+When the user names a technology or style, put this block right after the summary and fill every
+line. Then record the technology as requirement N1 and carry its cost into the "Gave up" line of the
+decisions it drives. Never refuse, and never comply silently.
+
+```text
+Constraint N1 (by request): <technology or style the user named>
+Simpler alternative       : <what you would use without the request>
+Justified when            : <the trigger from decisions-playbook.md, with a number>
+Cost here                 : <operations, consistency, or money, with a number if you can>
+Fit at stated scale       : <yes or no, comparing with your section 2 numbers>
+```
 
 Stop and fix your draft if you notice yourself: naming heavy infrastructure without a trigger, writing
 numbers without inputs, drawing boxes before the data model, describing only the happy path, leaving
