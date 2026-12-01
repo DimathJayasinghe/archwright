@@ -191,6 +191,7 @@ facts about an existing system "(inferred)".
 | AWS, Azure, Google Cloud, or self-run services | `references/cloud-mapping.md` |
 | Depth on one provider: structure, network, compute, data, cost pitfalls | `references/cloud-aws.md`, `cloud-azure.md`, `cloud-gcp.md` |
 | Accounts, network, identity, cost, infrastructure as code, migration | `references/cloud-foundations.md` |
+| Request path, latency, scaling basics, load balancing, gateways, storage engines, consistent hashing | `references/topic-foundations-and-scaling.md` |
 | Choosing a database, indexes, replication, sharding, schema changes | `references/topic-data-stores.md` |
 | Caches, CDN, media delivery, invalidation, stampedes | `references/topic-caching-and-delivery.md` |
 | Queues, streams, retries, idempotency, outbox, sagas | `references/topic-messaging-and-async.md` |
