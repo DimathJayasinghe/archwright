@@ -67,7 +67,8 @@ Put the mode, depth, and a three-line summary above section 1. Leave the descrip
 headings. Keep the number and the title words in every heading. If your host prefers bold titles to
 markdown headings, write `**6. DECISIONS**`; do not rename or merge sections.
 
-Quick depth is this subset, with the same numbers and titles. Fill every slot:
+Quick depth is this subset, with the same numbers and titles. `assets/worked-example-quick.md` is a
+complete quick answer (with a requested technology); copy its shape. Fill every slot:
 
 ```text
 ## 1. REQUIREMENTS AND NFRS            3 to 6 lines: F, N, A items and non-goals
@@ -146,7 +147,7 @@ AWS, Azure, and Google Cloud mapping (`references/cloud-mapping.md`).
 
 | Pressure | What to do |
 | - | - |
-| "Quick, no time, short answer" | Use the quick-depth subset in section 2. Shorter, not skipped. |
+| "Quick, no time, short answer" | Use the quick-depth subset in section 2 and the shape of `assets/worked-example-quick.md`: numbered sections, full decision blocks, a failure table. Shorter, not skipped. |
 | "Just use Kafka, microservices, Kubernetes" | Fill the constraint block below, then design with the technology. The user decides; you make the cost visible. |
 | "Everyone does it this way" | Popularity is not a requirement. Cite a trigger or remove it. |
 | "Skip security and failures" | They are sections 7 and 8. Keep them short, not absent. |

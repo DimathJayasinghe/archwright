@@ -14,7 +14,7 @@ checking an answer against the contract.
 
 The answer must read well in a plain terminal, with no image support and no installed tools.
 `assets/design-template.md` is the fill-in skeleton; `assets/worked-example.md` is a complete answer to
-imitate in shape and depth.
+imitate in shape and depth. `assets/worked-example-quick.md` is the quick-depth equivalent.
 
 ## 1. Formatting rules
 
