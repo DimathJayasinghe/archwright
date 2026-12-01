@@ -10,13 +10,13 @@ How archwright is tested (see `docs/skill-build-guide.md`, section 12).
 Run a batch (dev tool; calls the installed agent CLIs, which use your own accounts):
 
 ```bash
-python3 tools/run_eval.py --variant baseline --agents codex,gemini --scenarios S-01,S-05 --run 1
-python3 tools/run_eval.py --variant skill    --agents codex,gemini --scenarios S-01,S-05 --run 1
+python3 tools/run_eval.py --variant baseline --agents codex,opencode --scenarios S-01,S-05 --run 1
+python3 tools/run_eval.py --variant skill    --agents codex,opencode --scenarios S-01,S-05 --run 1
 ```
 
 Each run happens in a fresh empty temporary directory. For `--variant skill`, the skill is copied
-to `.agents/skills/archwright` inside that directory, which both Codex and Gemini CLI scan for
-workspace skills. Runs are noisy: use at least two runs per scenario before drawing conclusions.
+to `.agents/skills/archwright` inside that directory, which Codex scans for
+workspace skills (Gemini CLI documents the same alias; opencode was seen to find the skill there). Runs are noisy: use at least two runs per scenario before drawing conclusions.
 
 ## Scenarios
 
@@ -40,8 +40,11 @@ Lint findings are a mechanical check only; rubric items R3, R5, R11, and others 
 
 ## Known limits
 
-- Only Codex CLI has been usable as a test subject so far. Gemini CLI failed with a tier error;
-  Claude Code can run clean only with an API key (`--bare`), which this repository does not use.
+- Usable test subjects so far: Codex CLI and opencode (checked 2026-12-02). Gemini CLI failed with a tier
+  error; Antigravity (`agy`) failed to start a conversation; Cursor's agent needs a login; Claude Code can
+  run clean only with an API key (`--bare`), which this repository does not use.
+- opencode runs a free hosted model here (named in each output header). It is not a frontier model and may
+  read the author's global instruction files, so read its results as a robustness check, not a benchmark.
 - Codex follows its own final-answer style: it often writes bold titles instead of `##` headings.
   The lint script accepts bold headings for that reason.
 - Codex sessions in this setup are read-only, so the agent cannot run the helper scripts here.
