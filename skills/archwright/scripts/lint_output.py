@@ -5,7 +5,7 @@ Usage:
     python3 lint_output.py [--depth quick|standard|deep] [--mode MODE] [--max-width N] [FILE]
 
 MODE is greenfield (default), scaleup, decide, review, cost, or cloud. Section headings are
-required for greenfield (by depth), scaleup, and cloud; decide requires one decision block.
+required for greenfield (by depth) and cloud; decide requires one decision block.
 
 Reads FILE (or stdin when FILE is omitted or "-"), prints one line per problem as
 "LINT <code> line <n>: <message>", and exits 1 when there are problems, else 0.
@@ -29,7 +29,7 @@ DEPTHS = {"quick": QUICK_SECTIONS, "standard": STANDARD_SECTIONS, "deep": STANDA
 # None means "use the depth table"; an empty list means no section headings are required.
 MODE_SECTIONS = {
     "greenfield": None,
-    "scaleup": ["NAPKIN", "ARCHITECTURE", "DECISIONS", "FAILURE", "OPERATIONS", "EVOLUTION"],
+    "scaleup": [],
     "decide": [],
     "review": [],
     "cost": [],
@@ -207,6 +207,7 @@ def check_decisions(text: str) -> list[Finding]:
 def check_references(text: str) -> list[Finding]:
     body = _normalize(text)
     defined = set(re.findall(r"^\s*(?:[-*]\s+|\|\s*)?(?:\*\*|__)?((?:F|N|D)\d+)(?:\*\*|__)?\s*(?:[:|.\-]|\s{2,})\s*\S", body, re.MULTILINE))
+    defined |= set(re.findall(r"\b((?:F|N|D)\d+)(?:\*\*|__)?:", body))
     found, seen = [], set()
     for number, line in enumerate(body.split("\n"), start=1):
         for ref in re.findall(r"\b(?:F|N|D)\d+\b", line):
@@ -252,7 +253,7 @@ def main(argv=None) -> int:
     parser.add_argument("--depth", choices=sorted(DEPTHS), default="standard")
     parser.add_argument("--max-width", type=int, default=100)
     parser.add_argument("--mode", choices=sorted(MODE_SECTIONS), default="greenfield",
-                        help="answer shape; only greenfield and scaleup demand section headings")
+                        help="answer shape; only greenfield and cloud demand section headings")
     args = parser.parse_args(argv)
     try:
         if args.file == "-":

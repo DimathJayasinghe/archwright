@@ -83,7 +83,7 @@ complete quick answer (with a requested technology); copy its shape. Fill every 
 | Mode | Shape |
 | - | - |
 | Greenfield design | All twelve sections. Quick depth: sections 1 to 3, 6, 7 in short form and one line each for 8 and 9 |
-| Scale-up or migration | Symptoms and measurements to take first; NAPKIN MATH; as-is and target text diagram; ordered steps as decision blocks, each with its rollback; FAILURE MODES of the steps; OPERATIONS checks; EVOLUTION |
+| Scale-up or migration | Headings optional. Symptoms and measurements to take first; the arithmetic; an as-is and target text diagram or an option table with triggers; ordered steps, each with its cost and rollback; what could fail in each step; what to measure after |
 | Decide | Context, numbers that matter, one decision block, revisit trigger. Nothing else. |
 | Review, explain | `references/review-mode.md`: as-is diagram, flows, risk table, ordered fixes |
 | Cost review | Cost drivers ranked, savings with risk, verify list |
@@ -147,7 +147,7 @@ AWS, Azure, and Google Cloud mapping (`references/cloud-mapping.md`).
 
 | Pressure | What to do |
 | - | - |
-| "Quick, no time, short answer" | Use the quick-depth subset in section 2 and the shape of `assets/worked-example-quick.md`: numbered sections, full decision blocks, a failure table. Shorter, not skipped. |
+| "Quick, no time, short answer" | Use the quick-depth subset in section 2 and the shape of `assets/worked-example-quick.md`: numbered sections, full decision blocks, a failure table. A hurried user wants fewer words, not a different format: shorten each block, keep the numbered sections, the six-field decision blocks, and the failure table. Shorter, not skipped. |
 | "Just use Kafka, microservices, Kubernetes" | Fill the constraint block below, then design with the technology. The user decides; you make the cost visible. |
 | "Everyone does it this way" | Popularity is not a requirement. Cite a trigger or remove it. |
 | "Skip security and failures" | They are sections 7 and 8. Keep them short, not absent. |

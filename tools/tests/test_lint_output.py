@@ -64,6 +64,10 @@ class LintOutputTests(unittest.TestCase):
         ])
         self.assertEqual(L.check_references(text), [])
 
+    def test_inline_definition_with_colon_counts(self):
+        text = "Provisional target **N1:** keep p95 under 300 ms.\nWe track N1 weekly."
+        self.assertEqual(L.check_references(text), [])
+
     def test_still_flags_truly_undefined_ids(self):
         refs = L.check_references("- **F1:** Upload.\nCovers F1 and F9.")
         self.assertEqual([f.message for f in refs], ["reference to undefined F9"])
@@ -79,14 +83,11 @@ class LintOutputTests(unittest.TestCase):
         self.assertEqual([f.message for f in L.check_sections(text, "quick")], ["missing section: SECURITY"])
 
     def test_non_greenfield_modes_do_not_demand_twelve_sections(self):
-        for mode in ("review", "cost", "decide"):
+        for mode in ("review", "cost", "decide", "scaleup"):
             self.assertEqual(L.check_sections("just prose\n", "standard", mode=mode), [], mode)
 
-    def test_scaleup_mode_needs_its_own_sections(self):
-        text = "\n".join(["## 2. NAPKIN MATH", "## 3. ARCHITECTURE", "## 6. DECISIONS",
-                          "## 7. FAILURE MODES", "## 10. OPERATIONS", "## 12. EVOLUTION"])
-        self.assertEqual(L.check_sections(text, "standard", mode="scaleup"), [])
-        self.assertEqual(len(L.check_sections("prose\n", "standard", mode="scaleup")), 6)
+    def test_scaleup_mode_does_not_require_headings(self):
+        self.assertEqual(L.check_sections("prose with numbers\n", "standard", mode="scaleup"), [])
 
     def test_cloud_mode_needs_three_sections(self):
         text = "## 3. ARCHITECTURE\n## 9. DEPLOYMENT AND CLOUD MAPPING\n## 10. OPERATIONS\n"
