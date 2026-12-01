@@ -189,6 +189,7 @@ facts about an existing system "(inferred)".
 | Monolith, microservices, event-driven, serverless, CQRS, cells | `references/architecture-styles.md` |
 | Where it runs: PaaS, serverless, containers, VMs, hybrid | `references/hosting-models.md` |
 | AWS, Azure, Google Cloud, or self-run services | `references/cloud-mapping.md` |
+| Depth on one provider: structure, network, compute, data, cost pitfalls | `references/cloud-aws.md`, `cloud-azure.md`, `cloud-gcp.md` |
 | Accounts, network, identity, cost, infrastructure as code, migration | `references/cloud-foundations.md` |
 | Choosing a database, indexes, replication, sharding, schema changes | `references/topic-data-stores.md` |
 | Caches, CDN, media delivery, invalidation, stampedes | `references/topic-caching-and-delivery.md` |
