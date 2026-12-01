@@ -197,6 +197,8 @@ facts about an existing system "(inferred)".
 | Authentication, authorization, secrets, tenancy, abuse | `references/topic-security.md` |
 | Consistency, quorums, IDs, feeds, counters, search, geo | `references/topic-consistency-and-scale.md` |
 | Endpoints, pagination, errors, versioning, SLOs, rollout, runbooks, cost | `references/topic-api-and-operations.md` |
+| Language models, retrieval over documents, embeddings, inference serving | `references/topic-ai-systems.md` |
+| Analytics, ETL or ELT, streaming ingestion, warehouses and lakes, telemetry | `references/topic-data-pipelines.md` |
 
 Open only the files the task needs.
 
