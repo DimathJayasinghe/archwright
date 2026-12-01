@@ -443,8 +443,8 @@ These are required for "robust, durable, industry-ready" and are absent from the
 **B10. Threat modeling**
 - Draw data flows and trust boundaries, then walk STRIDE categories per element. Prioritize by
   impact; map each mitigation to a control (authn, authz, validation, encryption, rate limit,
-  audit). Cover abuse cases, not only attacks (the URL shortener's real first incident is
-  usually abuse, not load). Include supply chain and secrets. Sources: OWASP, Microsoft STRIDE.
+  audit). Cover abuse cases, not only attacks (public link and upload services often
+  suffer from misuse before they suffer from load). Include supply chain and secrets. Sources: OWASP, Microsoft STRIDE.
 
 **B11. Privacy, compliance and data lifecycle**
 - Classify data (PII, financial, health). Minimize collection, define retention and deletion
@@ -572,8 +572,8 @@ Minimum set for v1 (chosen to exercise most Part A and B topics):
    with unique-constraint retry; reject truncated hash because of collisions), 301 vs 302
    (permanent lets browsers cache and hides clicks; temporary keeps control and analytics), cache
    plus negative caching, key-value store partitioned by hashed code, click analytics off the
-   critical path via a stream, abuse defenses (rate limits, destination scanning, expiry). Lesson:
-   the first real incident is abuse, not load.
+   critical path via a stream, abuse defenses (rate limits, destination scanning, expiry). Design
+   for misuse (phishing links, scraping) alongside traffic.
 2. **News feed / timeline.** Decision: fan-out on write (precompute feeds; fast reads, costly for
    celebrity accounts) vs fan-out on read (cheap writes, slow reads) vs hybrid (push for normal
    accounts, pull for celebrities). Ranking, pagination by cursor, cache of recent feeds,

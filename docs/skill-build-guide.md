@@ -89,10 +89,12 @@ Source: <https://agentskills.io/specification> (read in full on 2026-12-01).
   `allowed-tools` (experimental; avoid, support varies).
 - Optional directories: `scripts/`, `references/`, `assets/`.
 - Progressive disclosure: metadata always loaded, `SKILL.md` body loaded on activation,
-  everything else loaded on demand. Keep `SKILL.md` under 500 lines, and tell the agent exactly when
-  to open each reference file.
-- Validate with the reference validator if available (`skills-ref validate`, mentioned on the spec
-  site) and with our own lint (section 12).
+  everything else loaded on demand. The spec asks for `SKILL.md` under 500 lines (recommended body
+  under about 5,000 tokens) and file references one level deep from `SKILL.md`. Tell the agent
+  exactly when to open each reference file.
+- Validate with the spec's reference library
+  ([`skills-ref validate ./archwright`](https://github.com/agentskills/agentskills/tree/main/skills-ref))
+  and with our own lint (section 12).
 
 ---
 
@@ -410,7 +412,7 @@ SUMMARY
 
 ```text
  Client (browser / app)
-    │  GET /x7Kp2Qa  ·  POST /links
+    │  GET /Qm4tB8z  ·  POST /links
     ▼
  ┌──────────────────────────────────┐
  │ Load balancer (2+ instances)     │
@@ -439,7 +441,7 @@ SUMMARY
 
 ```text
  Client              API              Cache           KV store           Stream
-    │─ GET /x7Kp2Qa ─▶│                 │                 │                 │
+    │─ GET /Qm4tB8z ─▶│                 │                 │                 │
     │                 │─── get code ───▶│                 │                 │
     │                 │◀╌ url  (hit) ╌╌╌│                 │                 │
     │                 │──── get code  (only on miss) ────▶│                 │

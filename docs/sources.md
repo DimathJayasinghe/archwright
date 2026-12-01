@@ -21,6 +21,7 @@ Checked on **2026-12-01**.
 | [Agent Skills specification](https://agentskills.io/specification) | Authoritative `SKILL.md` format: required `name` (max 64 chars, lowercase letters, digits, single hyphens, must match the directory) and `description` (max 1024 chars); optional `license`, `compatibility` (max 500), `metadata`, `allowed-tools` (experimental). Optional dirs `scripts/`, `references/`, `assets/`. | Read in full |
 | [What are skills](https://agentskills.io/what-are-skills) | Concept and progressive disclosure. | Reachable |
 | [agentskills.io index (llms.txt)](https://agentskills.io/llms.txt) | Page index for the spec site. | Reachable |
+| [skills-ref validator](https://github.com/agentskills/agentskills/tree/main/skills-ref) | Reference library the spec points to for `skills-ref validate`. | Linked from the spec; not fetched |
 | [anthropics/skills](https://github.com/anthropics/skills) | Reference skills and examples. | Reachable |
 | [Claude skill authoring best practices](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/best-practices) | Vendor guidance on writing skills. | Reachable (page is large and was not read in full) |
 | [Codex skills](https://developers.openai.com/codex/skills) | Codex scans `.agents/skills` from the working directory up to the repo root, and `$HOME/.agents/skills` for user skills. | Read (path sections) |
