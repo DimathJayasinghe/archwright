@@ -197,6 +197,7 @@ facts about an existing system "(inferred)".
 | Authentication, authorization, secrets, tenancy, abuse | `references/topic-security.md` |
 | Consistency, quorums, IDs, feeds, counters, search, geo | `references/topic-consistency-and-scale.md` |
 | Endpoints, pagination, errors, versioning, SLOs, rollout, runbooks, cost | `references/topic-api-and-operations.md` |
+| Test plan, contract tests, load tests, failure injection, migration checks | `references/topic-testing.md` |
 | Language models, retrieval over documents, embeddings, inference serving | `references/topic-ai-systems.md` |
 | A close design to compare against: rate limiter, notification service, social feed, chat, money movement | `references/designs/` files: `rate-limiter`, `notification-service`, `news-feed`, `chat`, `wallet` |
 | Analytics, ETL or ELT, streaming ingestion, warehouses and lakes, telemetry | `references/topic-data-pipelines.md` |

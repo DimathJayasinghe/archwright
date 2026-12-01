@@ -39,7 +39,7 @@ thin. Checked 2026-12-02. "Thin" means the topic is named and routed but has no 
 | A32 Authentication | `topic-security.md` | Covered |
 | A33 Authorization | `topic-security.md` | Covered |
 | A34 Encryption and secrets | `topic-security.md` | Covered |
-| A35 Testing | `topic-api-and-operations.md` | Thin: test pyramid only |
+| A35 Testing | `topic-testing.md` | Covered |
 | A36 CI/CD and deployments | `topic-api-and-operations.md` | Covered |
 | A37 HLD and LLD | `workflow.md`, `output-contract.md` | Covered as process |
 | A38 URL shortener design | `assets/worked-example.md` | Covered |
@@ -54,6 +54,6 @@ Beyond the baseline: cloud and hosting (`hosting-models.md`, `cloud-mapping.md`,
 Beyond the baseline there is also `designs/wallet.md` for money movement.
 
 Known gaps to fill next: deeper real-time (WebSocket gateway, presence);
-testing strategy for distributed systems (contract tests, load tests, failure injection); multi-region
+multi-region
 active-active data design; IoT ingestion; mobile and offline sync; infrastructure-as-code snippets;
 privacy and compliance regimes (ask the user rather than assume).
