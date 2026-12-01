@@ -188,6 +188,13 @@ facts about an existing system "(inferred)".
 | Where it runs: PaaS, serverless, containers, VMs, hybrid | `references/hosting-models.md` |
 | AWS, Azure, Google Cloud, or self-run services | `references/cloud-mapping.md` |
 | Accounts, network, identity, cost, infrastructure as code, migration | `references/cloud-foundations.md` |
+| Choosing a database, indexes, replication, sharding, schema changes | `references/topic-data-stores.md` |
+| Caches, CDN, media delivery, invalidation, stampedes | `references/topic-caching-and-delivery.md` |
+| Queues, streams, retries, idempotency, outbox, sagas | `references/topic-messaging-and-async.md` |
+| Availability targets, failure handling, rate limits, disaster recovery | `references/topic-reliability.md` |
+| Authentication, authorization, secrets, tenancy, abuse | `references/topic-security.md` |
+| Consistency, quorums, IDs, feeds, counters, search, geo | `references/topic-consistency-and-scale.md` |
+| Endpoints, pagination, errors, versioning, SLOs, rollout, runbooks, cost | `references/topic-api-and-operations.md` |
 
 Open only the files the task needs.
 
