@@ -1,0 +1,129 @@
+import os
+import subprocess
+import sys
+import unittest
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+SCRIPT = os.path.join(ROOT, "skills", "archwright", "scripts", "lint_output.py")
+EXAMPLE = os.path.join(ROOT, "skills", "archwright", "assets", "worked-example.md")
+sys.path.insert(0, os.path.dirname(SCRIPT))
+
+import lint_output as L  # noqa: E402
+
+
+def fence(lines):
+    return "```text\n" + "\n".join(lines) + "\n```\n"
+
+
+GOOD_DECISION = """\
+D1  Code generation
+    Context   : need unique codes (F1)
+    Options   : (a) hash and truncate  (b) counter then base62
+    Chosen    : (b)
+    Because   : A1 says 6B rows, so collisions matter
+    Gave up   : a counter dependency
+    Revisit if: writes exceed 10x current load
+"""
+
+REQ = "  F1  func   create a link   p95 < 300 ms\n  N1  avail  redirects work   99.95%\n"
+
+
+class LintOutputTests(unittest.TestCase):
+    @unittest.skipUnless(os.path.exists(EXAMPLE), "worked example not written yet")
+    def test_clean_example_passes(self):
+        with open(EXAMPLE, encoding="utf-8") as fh:
+            self.assertEqual(L.lint(fh.read()), [])
+
+    def test_empty_input_reports_missing_sections(self):
+        findings = L.lint("")
+        self.assertEqual({f.code for f in findings}, {"MISSING_SECTION"})
+        self.assertEqual(len(findings), 12)
+
+    def test_whitespace_only_input_does_not_crash(self):
+        self.assertTrue(L.lint("   \n\n\t\n"))
+
+    def test_quick_depth_needs_five_sections(self):
+        text = "1. REQUIREMENTS\n2. NAPKIN MATH\n3. ARCHITECTURE\n6. DECISIONS\n7. FAILURE MODES\n"
+        self.assertEqual(L.check_sections(text, "quick"), [])
+        self.assertEqual(len(L.check_sections(text, "standard")), 7)
+
+    def test_width_flags_101_char_code_line(self):
+        long_line, ok_line = "x" * 101, "x" * 100
+        text = "intro\n```text\n%s\n%s\n```\n%s\n" % (ok_line, long_line, long_line)
+        found = L.check_width(text, 100)
+        self.assertEqual([(f.code, f.line) for f in found], [("WIDTH", 4)])
+
+    def test_crlf_and_tabs_do_not_crash(self):
+        text = "```text\r\n\tabc\r\n```\r\n"
+        self.assertIsInstance(L.lint(text), list)
+        self.assertEqual(L.check_width(text, 100), [])
+
+    def test_unclosed_fence(self):
+        found = L.check_fences("```text\nabc\n")
+        self.assertEqual([f.code for f in found], ["UNCLOSED_FENCE"])
+        self.assertEqual(L.check_fences("```text\nabc\n```\n"), [])
+
+    def test_box_misaligned_right_border(self):
+        bad = ["┌────┐", "│ ab│", "└────┘"]
+        good = ["┌────┐", "│ ab │", "└────┘"]
+        self.assertEqual([f.code for f in L.check_box_alignment(fence(bad))], ["BOX_MISALIGNED"])
+        self.assertEqual(L.check_box_alignment(fence(good)), [])
+
+    def test_box_with_arrow_between_boxes_ok(self):
+        rows = ["┌───┐   ┌───┐", "│ a │──▶│ b │", "└───┘   └───┘"]
+        self.assertEqual(L.check_box_alignment(fence(rows)), [])
+
+    def test_unclosed_box_reported(self):
+        rows = ["┌────┐", "│ ab │"]
+        self.assertEqual([f.code for f in L.check_box_alignment(fence(rows))], ["BOX_MISALIGNED"])
+
+    def test_decision_block_complete_passes(self):
+        self.assertEqual(L.check_decisions(GOOD_DECISION), [])
+
+    def test_decision_requires_all_fields(self):
+        text = GOOD_DECISION.replace("    Gave up   : a counter dependency\n", "")
+        found = L.check_decisions(text)
+        self.assertEqual([f.code for f in found], ["DECISION_FIELD"])
+        self.assertIn("Gave up", found[0].message)
+
+    def test_decision_needs_two_options(self):
+        text = GOOD_DECISION.replace("(a) hash and truncate  (b) counter then base62", "(a) only one")
+        self.assertEqual([f.code for f in L.check_decisions(text)], ["DECISION_OPTIONS"])
+
+    def test_decision_options_may_continue_on_next_line(self):
+        text = GOOD_DECISION.replace(
+            "(a) hash and truncate  (b) counter then base62",
+            "(a) hash and truncate\n                (b) counter then base62",
+        )
+        self.assertEqual(L.check_decisions(text), [])
+
+    def test_decision_because_needs_evidence(self):
+        bad = GOOD_DECISION.replace("A1 says 6B rows, so collisions matter", "best practice")
+        self.assertEqual([f.code for f in L.check_decisions(bad)], ["DECISION_BECAUSE"])
+
+    def test_decision_revisit_must_be_observable(self):
+        bad = GOOD_DECISION.replace("writes exceed 10x current load", "if needed")
+        self.assertEqual([f.code for f in L.check_decisions(bad)], ["DECISION_REVISIT"])
+
+    def test_undefined_reference(self):
+        text = REQ + "D1  Choice\n    Because   : N9 demands it\n"
+        found = L.check_references(text)
+        self.assertEqual([f.code for f in found], ["UNDEFINED_REF"])
+        self.assertIn("N9", found[0].message)
+        self.assertEqual(L.check_references(REQ + "see N1 and F1\n"), [])
+
+    def test_emoji_flagged_arrows_allowed(self):
+        self.assertEqual([f.code for f in L.check_emoji("ship it \U0001F680")], ["EMOJI"])
+        self.assertEqual(L.check_emoji("▶ ▼ ◀ ─ │ ┌ ┐ └ ┘ ╌ →"), [])
+
+    def test_cli_exit_codes(self):
+        empty = subprocess.run([sys.executable, SCRIPT, "-"], input="", capture_output=True, text=True)
+        self.assertEqual(empty.returncode, 1)
+        self.assertIn("LINT MISSING_SECTION", empty.stdout)
+        if os.path.exists(EXAMPLE):
+            ok = subprocess.run([sys.executable, SCRIPT, EXAMPLE], capture_output=True, text=True)
+            self.assertEqual((ok.returncode, ok.stdout), (0, ""))
+
+
+if __name__ == "__main__":
+    unittest.main()

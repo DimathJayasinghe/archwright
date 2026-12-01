@@ -1,0 +1,243 @@
+#!/usr/bin/env python3
+"""Check an archwright design answer against the output contract.
+
+Usage:
+    python3 lint_output.py [--depth quick|standard|deep] [--max-width N] [FILE]
+
+Reads FILE (or stdin when FILE is omitted or "-"), prints one line per problem as
+"LINT <code> line <n>: <message>", and exits 1 when there are problems, else 0.
+Standard library only.
+"""
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from dataclasses import dataclass
+
+STANDARD_SECTIONS = [
+    "REQUIREMENTS", "NAPKIN", "ARCHITECTURE", "DATA MODEL", "FLOW", "DECISIONS",
+    "FAILURE", "SECURITY", "DEPLOYMENT", "OPERATIONS", "CODE SKELETON", "EVOLUTION",
+]
+QUICK_SECTIONS = ["REQUIREMENTS", "NAPKIN", "ARCHITECTURE", "DECISIONS", "FAILURE"]
+DEPTHS = {"quick": QUICK_SECTIONS, "standard": STANDARD_SECTIONS, "deep": STANDARD_SECTIONS}
+
+DECISION_FIELDS = ["Context", "Options", "Chosen", "Because", "Gave up", "Revisit if"]
+OPTIONAL_FIELDS = ["Risk"]
+VAGUE_REVISIT = {"if needed", "as needed", "when needed", "if necessary", "later", "n/a", "none", "tbd"}
+
+_DECISION_START = re.compile(r"^\s*D(\d+)\s{2,}\S")
+_BLOCK_END = re.compile(r"^(\d+\.\s+[A-Z]|\s*#{1,6}\s)")
+_FIELD = re.compile(
+    r"^\s+(Context|Options|Chosen|Because|Gave up|Revisit if|Risk)\s*:\s*(.*)$", re.IGNORECASE
+)
+_EVIDENCE = re.compile(r"\b[FNAR]\d+\b|\d")
+_EMOJI = re.compile("[\U0001F300-\U0001FAFF☀-➿]")
+_BORDER_RUN = set("─┬┴┼")
+_LEFT_OK = set("│├└")
+_RIGHT_OK = set("│┤┘")
+
+
+@dataclass(frozen=True)
+class Finding:
+    code: str
+    line: int
+    message: str
+
+
+def _normalize(text: str) -> str:
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def _fence_marker(line: str):
+    stripped = line.strip()
+    m = re.match(r"^(`{3,}|~{3,})", stripped)
+    return (m.group(1)[0], len(m.group(1)), stripped[m.end():].strip()) if m else None
+
+
+def _code_blocks(text: str):
+    """Return (blocks, unclosed). A block is (first_content_line_number, [lines])."""
+    blocks, unclosed = [], []
+    open_marker = None
+    start = 0
+    buf: list[str] = []
+    for number, line in enumerate(_normalize(text).split("\n"), start=1):
+        marker = _fence_marker(line)
+        if open_marker is None:
+            if marker:
+                open_marker, start, buf = marker, number, []
+        elif marker and marker[0] == open_marker[0] and marker[1] >= open_marker[1] and not marker[2]:
+            blocks.append((start + 1, buf))
+            open_marker = None
+        else:
+            buf.append(line)
+    if open_marker is not None:
+        unclosed.append(start)
+        blocks.append((start + 1, buf))
+    return blocks, unclosed
+
+
+def check_fences(text: str) -> list[Finding]:
+    _, unclosed = _code_blocks(text)
+    return [Finding("UNCLOSED_FENCE", n, "code fence opened here is never closed") for n in unclosed]
+
+
+def check_width(text: str, max_width: int) -> list[Finding]:
+    found = []
+    blocks, _ = _code_blocks(text)
+    for first, lines in blocks:
+        for offset, line in enumerate(lines):
+            width = len(line.expandtabs(4).rstrip())
+            if width > max_width:
+                found.append(Finding("WIDTH", first + offset, f"line is {width} columns, limit {max_width}"))
+    return found
+
+
+def check_box_alignment(text: str) -> list[Finding]:
+    found = []
+    blocks, _ = _code_blocks(text)
+    for first, lines in blocks:
+        rows = [line.expandtabs(4) for line in lines]
+        for r, row in enumerate(rows):
+            for c, ch in enumerate(row):
+                if ch != "┌":
+                    continue
+                d = c + 1
+                while d < len(row) and row[d] in _BORDER_RUN:
+                    d += 1
+                if d >= len(row) or row[d] != "┐":
+                    continue
+                closed = False
+                for r2 in range(r + 1, len(rows)):
+                    below = rows[r2]
+                    left = below[c] if c < len(below) else ""
+                    right = below[d] if d < len(below) else ""
+                    if left == "└":
+                        if right != "┘":
+                            found.append(Finding("BOX_MISALIGNED", first + r2, f"bottom-right corner not under column {d + 1}"))
+                        closed = True
+                        break
+                    if left not in _LEFT_OK or right not in _RIGHT_OK:
+                        found.append(Finding("BOX_MISALIGNED", first + r2, f"box border breaks at column {c + 1} or {d + 1}"))
+                        closed = True
+                        break
+                if not closed:
+                    found.append(Finding("BOX_MISALIGNED", first + r, "box opened here has no bottom border"))
+    return found
+
+
+def check_sections(text: str, depth: str) -> list[Finding]:
+    if depth not in DEPTHS:
+        raise ValueError(f"unknown depth: {depth}")
+    body = _normalize(text)
+    found = []
+    for keyword in DEPTHS[depth]:
+        pattern = r"^\s*(?:#{1,6}\s*)?(?:\d+\.\s*)?" + re.escape(keyword) + r"\b"
+        if not re.search(pattern, body, re.IGNORECASE | re.MULTILINE):
+            found.append(Finding("MISSING_SECTION", 1, f"missing section: {keyword}"))
+    return found
+
+
+def _decision_blocks(text: str):
+    lines = _normalize(text).split("\n")
+    blocks, current = [], None
+    for number, line in enumerate(lines, start=1):
+        m = _DECISION_START.match(line)
+        if m:
+            if current:
+                blocks.append(current)
+            current = {"id": "D" + m.group(1), "line": number, "fields": {}, "last": None}
+            continue
+        if current is None:
+            continue
+        if _BLOCK_END.match(line):
+            blocks.append(current)
+            current = None
+            continue
+        fm = _FIELD.match(line)
+        if fm:
+            name = next(f for f in DECISION_FIELDS + OPTIONAL_FIELDS if f.lower() == fm.group(1).lower())
+            current["fields"][name] = fm.group(2).strip()
+            current["last"] = name
+        elif line.strip() and current["last"] and line.startswith((" ", "\t")):
+            current["fields"][current["last"]] += " " + line.strip()
+    if current:
+        blocks.append(current)
+    return blocks
+
+
+def check_decisions(text: str) -> list[Finding]:
+    found = []
+    for block in _decision_blocks(text):
+        fields, ident, line = block["fields"], block["id"], block["line"]
+        for name in DECISION_FIELDS:
+            if name not in fields:
+                found.append(Finding("DECISION_FIELD", line, f"{ident} is missing field: {name}"))
+        if "Options" in fields and len(re.findall(r"\([a-z]\)", fields["Options"])) < 2:
+            found.append(Finding("DECISION_OPTIONS", line, f"{ident} needs at least two options written as (a) (b)"))
+        if "Because" in fields and not _EVIDENCE.search(fields["Because"]):
+            found.append(Finding("DECISION_BECAUSE", line, f"{ident} reason cites no requirement, assumption, or number"))
+        if "Revisit if" in fields:
+            value = fields["Revisit if"].strip().lower().rstrip(".")
+            if value in VAGUE_REVISIT or len(value) < 8:
+                found.append(Finding("DECISION_REVISIT", line, f"{ident} revisit trigger is not observable"))
+    return found
+
+
+def check_references(text: str) -> list[Finding]:
+    body = _normalize(text)
+    defined = set(re.findall(r"^\s*((?:F|N|D)\d+)\s{2,}\S", body, re.MULTILINE))
+    found, seen = [], set()
+    for number, line in enumerate(body.split("\n"), start=1):
+        for ref in re.findall(r"\b(?:F|N|D)\d+\b", line):
+            if ref not in defined and ref not in seen:
+                seen.add(ref)
+                found.append(Finding("UNDEFINED_REF", number, f"reference to undefined {ref}"))
+    return found
+
+
+def check_emoji(text: str) -> list[Finding]:
+    found = []
+    for number, line in enumerate(_normalize(text).split("\n"), start=1):
+        m = _EMOJI.search(line)
+        if m:
+            found.append(Finding("EMOJI", number, f"emoji or pictograph U+{ord(m.group(0)):04X}; do not carry meaning in symbols"))
+    return found
+
+
+def lint(text: str, depth: str = "standard", max_width: int = 100) -> list[Finding]:
+    found = (
+        check_sections(text, depth)
+        + check_fences(text)
+        + check_width(text, max_width)
+        + check_box_alignment(text)
+        + check_decisions(text)
+        + check_references(text)
+        + check_emoji(text)
+    )
+    return sorted(found, key=lambda f: (f.line, f.code))
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description="Lint an archwright design answer.")
+    parser.add_argument("file", nargs="?", default="-", help="file to check, or - for stdin")
+    parser.add_argument("--depth", choices=sorted(DEPTHS), default="standard")
+    parser.add_argument("--max-width", type=int, default=100)
+    args = parser.parse_args(argv)
+    try:
+        if args.file == "-":
+            text = sys.stdin.read()
+        else:
+            with open(args.file, encoding="utf-8", errors="replace") as handle:
+                text = handle.read()
+    except OSError as exc:
+        print(f"error: cannot read {args.file}: {exc}", file=sys.stderr)
+        return 2
+    findings = lint(text, args.depth, args.max_width)
+    for f in findings:
+        print(f"LINT {f.code} line {f.line}: {f.message}")
+    return 1 if findings else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
