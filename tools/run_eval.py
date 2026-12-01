@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Run eval scenarios against installed agent CLIs and save the raw outputs.
+
+Usage:
+    python3 tools/run_eval.py --variant baseline|skill --agents codex,gemini \
+        --scenarios S-01,S-05 [--run 1] [--jobs 4] [--timeout 900]
+
+Each run uses a fresh empty temporary directory. With --variant skill, skills/archwright is
+copied to <tmp>/.agents/skills/archwright (scanned by Codex and Gemini CLI as a workspace skill).
+Outputs go to evals/baselines/ or evals/results/ as <scenario>-<agent>-run<N>.md.
+Dev tool only: it sends the scenario prompt to the agent CLI, which uses the user's own account.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+SKILL_SRC = os.path.join(ROOT, "skills", "archwright")
+
+
+def load_prompt(scenario: str) -> str:
+    path = os.path.join(ROOT, "evals", "scenarios", f"{scenario}.md")
+    with open(path, encoding="utf-8") as handle:
+        text = handle.read()
+    match = re.search(r"## Prompt\s+```text\n(.*?)\n```", text, re.DOTALL)
+    if not match:
+        raise ValueError(f"no prompt block in {path}")
+    return match.group(1).strip()
+
+
+def build_command(agent: str, prompt: str, workdir: str, last_message_file: str):
+    if agent == "codex":
+        return ["codex", "exec", "--skip-git-repo-check", "--sandbox", "read-only", "-C", workdir,
+                "-o", last_message_file, prompt]
+    if agent == "gemini":
+        return ["gemini", "-p", prompt, "--approval-mode", "plan"]
+    raise ValueError(f"unsupported agent: {agent}")
+
+
+def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int) -> str:
+    prompt = load_prompt(scenario)
+    outdir = os.path.join(ROOT, "evals", "baselines" if variant == "baseline" else "results")
+    os.makedirs(outdir, exist_ok=True)
+    out_path = os.path.join(outdir, f"{scenario}-{agent}-run{run}.md")
+    with tempfile.TemporaryDirectory(prefix=f"archwright-eval-{scenario}-") as workdir:
+        if variant == "skill":
+            dest = os.path.join(workdir, ".agents", "skills", "archwright")
+            shutil.copytree(SKILL_SRC, dest, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        last_file = os.path.join(workdir, ".last-message.txt")
+        env = dict(os.environ, GEMINI_CLI_TRUST_WORKSPACE="true")
+        command = build_command(agent, prompt, workdir, last_file)
+        started = time.time()
+        try:
+            proc = subprocess.run(command, cwd=workdir, env=env, capture_output=True, text=True,
+                                  timeout=timeout, stdin=subprocess.DEVNULL)
+            code, stdout, stderr = proc.returncode, proc.stdout, proc.stderr
+        except subprocess.TimeoutExpired as exc:
+            code, stdout, stderr = 124, (exc.stdout or b"").decode("utf-8", "replace") if isinstance(exc.stdout, bytes) else (exc.stdout or ""), "timeout"
+        answer = stdout
+        if agent == "codex" and os.path.exists(last_file):
+            with open(last_file, encoding="utf-8") as handle:
+                answer = handle.read()
+        elapsed = time.time() - started
+    header = (
+        f"<!-- scenario: {scenario} | agent: {agent} | variant: {variant} | run: {run}\n"
+        f"     date: {datetime.date.today().isoformat()} | exit: {code} | seconds: {elapsed:.0f}\n"
+        f"     prompt: {prompt} -->\n\n"
+    )
+    with open(out_path, "w", encoding="utf-8") as handle:
+        handle.write(header + answer.strip() + "\n")
+        if code != 0:
+            handle.write(f"\n<!-- stderr (tail): {stderr.strip()[-600:]} -->\n")
+    return f"{os.path.relpath(out_path, ROOT)} (exit {code}, {elapsed:.0f}s, {len(answer)} chars)"
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--variant", choices=["baseline", "skill"], required=True)
+    parser.add_argument("--agents", default="codex,gemini")
+    parser.add_argument("--scenarios", required=True)
+    parser.add_argument("--run", type=int, default=1)
+    parser.add_argument("--jobs", type=int, default=4)
+    parser.add_argument("--timeout", type=int, default=900)
+    args = parser.parse_args(argv)
+    jobs = [(a, s) for s in args.scenarios.split(",") for a in args.agents.split(",")]
+    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        futures = [pool.submit(run_one, a, s, args.variant, args.run, args.timeout) for a, s in jobs]
+        for future in futures:
+            try:
+                print(future.result(), flush=True)
+            except Exception as exc:  # report and continue with the other runs
+                print(f"FAILED: {exc}", file=sys.stderr, flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
