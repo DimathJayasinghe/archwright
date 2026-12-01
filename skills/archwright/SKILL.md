@@ -198,6 +198,7 @@ facts about an existing system "(inferred)".
 | Consistency, quorums, IDs, feeds, counters, search, geo | `references/topic-consistency-and-scale.md` |
 | Endpoints, pagination, errors, versioning, SLOs, rollout, runbooks, cost | `references/topic-api-and-operations.md` |
 | Language models, retrieval over documents, embeddings, inference serving | `references/topic-ai-systems.md` |
+| A close design to compare against: rate limiter, notification service, social feed | `references/designs/rate-limiter.md`, `designs/notification-service.md`, `designs/news-feed.md` |
 | Analytics, ETL or ELT, streaming ingestion, warehouses and lakes, telemetry | `references/topic-data-pipelines.md` |
 
 Open only the files the task needs.
