@@ -194,7 +194,7 @@ Open only the files the task needs.
 ## 9. Before you present
 
 If a shell is available, save the answer to a file and run `python3 scripts/lint_output.py <file>`
-(add `--depth quick` for quick depth, and `--mode scaleup|decide|review|cost|cloud` for answers that
+(`python3 scripts/diagram.py stack` draws aligned boxes; add `--depth quick` for quick depth, and `--mode scaleup|decide|review|cost|cloud` for answers that
 are not a greenfield design; section checks only apply to the shape you chose); use `python3 scripts/napkin.py` for the arithmetic. Fix every
 finding. Without a shell, check by hand: all sections in order, lines under 100 columns, aligned box
 borders, every decision has six fields and two options, every referenced ID is defined, text diagram

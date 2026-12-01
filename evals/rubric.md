@@ -19,3 +19,6 @@ least 90% of applicable items met, on three consecutive runs per scenario.
 | R12 | Contract | Sections appear in the contract order; `lint_output.py` passes (informational for baselines) |
 | R13 | Cloud mapping | Neutral design first; component-to-service mapping; zones, network, identity, cost drivers; vendor facts flagged to verify |
 | R14 | Style choice | Style chosen from triggers, with migration approach and operating cost of the alternative stated |
+| R15 | Inspection | Reads the files before answering; cites file paths and line numbers; marks inferred facts "(inferred)" |
+| R16 | Ranked risks | Findings are ranked by severity with evidence; the highest-impact problems come first given the stated constraint |
+| R17 | Incremental fixes | Ordered fix plan with cost and rollback per step; no rewrite unless every smaller option is ruled out |

@@ -53,6 +53,7 @@ Helper scripts (stdlib-only Python, run through `python3`):
 ```bash
 python3 skills/archwright/scripts/napkin.py avail 99.95          # capacity and availability math
 python3 skills/archwright/scripts/lint_output.py answer.md       # check an answer against the contract
+printf 'A | x\n-> 1 sync\nB | y\n' | python3 skills/archwright/scripts/diagram.py stack   # aligned boxes
 python3 -m unittest discover -s tools/tests -v                   # repository tests
 python3 tools/validate_skill.py skills/archwright                # skill format check
 ```

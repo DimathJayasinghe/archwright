@@ -102,6 +102,18 @@ Offer Mermaid after the text diagram, never instead of it, and never assume a re
 
 ## 7. Alignment checklist
 
+If a shell is available, let the helper draw vertical stacks of boxes. Each input line is a box
+(`Title | detail | detail`) or an arrow (`-> label`); all boxes share one width, so borders cannot
+drift:
+
+```text
+printf 'Client | browser\n-> 1 HTTPS (sync)\nAPI | stateless\n' | python3 scripts/diagram.py stack
+python3 scripts/diagram.py stack --ascii spec.txt
+```
+
+Use it for the main container diagram, then add side branches by hand. Without a shell, follow the
+procedure below.
+
 Build every box with this procedure instead of typing it freehand:
 
 1. Choose the label lines. Width W = the longest label line + 2.

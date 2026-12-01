@@ -37,6 +37,13 @@ def load_prompt(scenario: str) -> str:
     return match.group(1).strip()
 
 
+def load_fixture(scenario: str):
+    path = os.path.join(ROOT, "evals", "scenarios", f"{scenario}.md")
+    with open(path, encoding="utf-8") as handle:
+        match = re.search(r"^Fixture:\s*(\S+)\s*$", handle.read(), re.MULTILINE)
+    return os.path.join(ROOT, match.group(1)) if match else None
+
+
 def build_command(agent: str, prompt: str, workdir: str, last_message_file: str):
     if agent == "codex":
         return ["codex", "exec", "--skip-git-repo-check", "--sandbox", "read-only", "-C", workdir,
@@ -52,6 +59,9 @@ def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int) -> 
     os.makedirs(outdir, exist_ok=True)
     out_path = os.path.join(outdir, f"{scenario}-{agent}-run{run}.md")
     with tempfile.TemporaryDirectory(prefix=f"archwright-eval-{scenario}-") as workdir:
+        fixture = load_fixture(scenario)
+        if fixture:
+            shutil.copytree(fixture, workdir, dirs_exist_ok=True)
         if variant == "skill":
             dest = os.path.join(workdir, ".agents", "skills", "archwright")
             shutil.copytree(SKILL_SRC, dest, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
