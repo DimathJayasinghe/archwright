@@ -2,7 +2,10 @@
 """Check an archwright design answer against the output contract.
 
 Usage:
-    python3 lint_output.py [--depth quick|standard|deep] [--max-width N] [FILE]
+    python3 lint_output.py [--depth quick|standard|deep] [--mode MODE] [--max-width N] [FILE]
+
+MODE is greenfield (default), scaleup, decide, review, cost, or cloud. Section headings are
+required for greenfield (by depth), scaleup, and cloud; decide requires one decision block.
 
 Reads FILE (or stdin when FILE is omitted or "-"), prints one line per problem as
 "LINT <code> line <n>: <message>", and exits 1 when there are problems, else 0.
@@ -19,8 +22,19 @@ STANDARD_SECTIONS = [
     "REQUIREMENTS", "NAPKIN", "ARCHITECTURE", "DATA MODEL", "FLOW", "DECISIONS",
     "FAILURE", "SECURITY", "DEPLOYMENT", "OPERATIONS", "CODE SKELETON", "EVOLUTION",
 ]
-QUICK_SECTIONS = ["REQUIREMENTS", "NAPKIN", "ARCHITECTURE", "DECISIONS", "FAILURE"]
+QUICK_SECTIONS = ["REQUIREMENTS", "NAPKIN", "ARCHITECTURE", "DECISIONS", "FAILURE", "SECURITY", "DEPLOYMENT"]
 DEPTHS = {"quick": QUICK_SECTIONS, "standard": STANDARD_SECTIONS, "deep": STANDARD_SECTIONS}
+
+# Required sections for answers that are not a greenfield design (see SKILL.md, section 2).
+# None means "use the depth table"; an empty list means no section headings are required.
+MODE_SECTIONS = {
+    "greenfield": None,
+    "scaleup": ["NAPKIN", "ARCHITECTURE", "DECISIONS", "FAILURE", "OPERATIONS", "EVOLUTION"],
+    "decide": [],
+    "review": [],
+    "cost": [],
+    "cloud": ["ARCHITECTURE", "DEPLOYMENT", "OPERATIONS"],
+}
 
 DECISION_FIELDS = ["Context", "Options", "Chosen", "Because", "Gave up", "Revisit if"]
 OPTIONAL_FIELDS = ["Risk"]
@@ -126,12 +140,15 @@ def check_box_alignment(text: str) -> list[Finding]:
     return found
 
 
-def check_sections(text: str, depth: str) -> list[Finding]:
+def check_sections(text: str, depth: str, mode: str = "greenfield") -> list[Finding]:
     if depth not in DEPTHS:
         raise ValueError(f"unknown depth: {depth}")
+    if mode not in MODE_SECTIONS:
+        raise ValueError(f"unknown mode: {mode}")
     body = _normalize(text)
     found = []
-    for keyword in DEPTHS[depth]:
+    required = DEPTHS[depth] if MODE_SECTIONS[mode] is None else MODE_SECTIONS[mode]
+    for keyword in required:
         stem = re.escape(keyword[:-1] if keyword.endswith("S") else keyword)
         if keyword == "FLOW":
             stem = r"(?:REQUEST\s+)?FLOW"
@@ -208,9 +225,15 @@ def check_emoji(text: str) -> list[Finding]:
     return found
 
 
-def lint(text: str, depth: str = "standard", max_width: int = 100) -> list[Finding]:
+def check_decide_has_block(text: str) -> list[Finding]:
+    if _decision_blocks(text):
+        return []
+    return [Finding("NO_DECISION_BLOCK", 1, "decide mode needs one decision block (D1 ...)")]
+
+
+def lint(text: str, depth: str = "standard", max_width: int = 100, mode: str = "greenfield") -> list[Finding]:
     found = (
-        check_sections(text, depth)
+        check_sections(text, depth, mode)
         + check_fences(text)
         + check_width(text, max_width)
         + check_box_alignment(text)
@@ -218,6 +241,8 @@ def lint(text: str, depth: str = "standard", max_width: int = 100) -> list[Findi
         + check_references(text)
         + check_emoji(text)
     )
+    if mode == "decide":
+        found += check_decide_has_block(text)
     return sorted(found, key=lambda f: (f.line, f.code))
 
 
@@ -226,6 +251,8 @@ def main(argv=None) -> int:
     parser.add_argument("file", nargs="?", default="-", help="file to check, or - for stdin")
     parser.add_argument("--depth", choices=sorted(DEPTHS), default="standard")
     parser.add_argument("--max-width", type=int, default=100)
+    parser.add_argument("--mode", choices=sorted(MODE_SECTIONS), default="greenfield",
+                        help="answer shape; only greenfield and scaleup demand section headings")
     args = parser.parse_args(argv)
     try:
         if args.file == "-":
@@ -236,7 +263,7 @@ def main(argv=None) -> int:
     except OSError as exc:
         print(f"error: cannot read {args.file}: {exc}", file=sys.stderr)
         return 2
-    findings = lint(text, args.depth, args.max_width)
+    findings = lint(text, args.depth, args.max_width, args.mode)
     for f in findings:
         print(f"LINT {f.code} line {f.line}: {f.message}")
     return 1 if findings else 0

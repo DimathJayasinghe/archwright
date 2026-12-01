@@ -28,7 +28,7 @@ Say which mode you chose in the first line of the answer.
 
 | Depth | Output |
 | - | - |
-| Quick | Requirements (3 to 6 lines), estimates, one diagram, 3 to 4 decision blocks, top 5 failure modes. About one and a half screens. No code skeleton unless asked. |
+| Quick | Sections 1 to 3, 6, 7 in short form plus one line each for 8 and 9 (exact list: `output-contract.md` section 2). About two screens. No code skeleton unless asked. |
 | Standard (default) | All twelve sections of the output contract. |
 | Deep | Standard plus two full options compared, capacity per tier, a threat model table, a migration plan, and a cost estimate. |
 

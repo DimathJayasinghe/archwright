@@ -68,7 +68,7 @@ headings.
 
 | Mode | Shape |
 | - | - |
-| Greenfield design | All twelve sections (quick depth: sections 1 to 3, 6, 7, and a one-line 9) |
+| Greenfield design | All twelve sections. Quick depth: sections 1 to 3, 6, 7 in short form and one line each for 8 and 9 |
 | Scale-up or migration | Symptoms and measurements to take first; NAPKIN MATH; as-is and target text diagram; ordered steps as decision blocks, each with its rollback; FAILURE MODES of the steps; OPERATIONS checks; EVOLUTION |
 | Decide | Context, numbers that matter, one decision block, revisit trigger. Nothing else. |
 | Review, explain | `references/review-mode.md`: as-is diagram, flows, risk table, ordered fixes |
@@ -133,7 +133,7 @@ AWS, Azure, and Google Cloud mapping (`references/cloud-mapping.md`).
 
 | Pressure | What to do |
 | - | - |
-| "Quick, no time, short answer" | Use quick depth: requirements, numbers, one diagram, three or four decision blocks, top failure modes. Shorter, not skipped. |
+| "Quick, no time, short answer" | Use quick depth: sections 1 to 3, 6, 7 short, plus one line each for security and deployment. Shorter, not skipped. |
 | "Just use Kafka, microservices, Kubernetes" | Use it only if a trigger in the playbook holds. Otherwise give the simpler design, state what the requested choice would cost here and the trigger that would justify it. If the user still wants it, adopt it as a recorded constraint (a numbered N requirement) and list its cost in "Gave up". The user decides; you make the cost visible. |
 | "Everyone does it this way" | Popularity is not a requirement. Cite a trigger or remove it. |
 | "Skip security and failures" | They are sections 7 and 8. Keep them short, not absent. |
@@ -169,7 +169,8 @@ Open only the files the task needs.
 ## 9. Before you present
 
 If a shell is available, save the answer to a file and run `python3 scripts/lint_output.py <file>`
-(add `--depth quick` for quick depth); use `python3 scripts/napkin.py` for the arithmetic. Fix every
+(add `--depth quick` for quick depth, and `--mode scaleup|decide|review|cost|cloud` for answers that
+are not a greenfield design; section checks only apply to the shape you chose); use `python3 scripts/napkin.py` for the arithmetic. Fix every
 finding. Without a shell, check by hand: all sections in order, lines under 100 columns, aligned box
 borders, every decision has six fields and two options, every referenced ID is defined, text diagram
 present, assumptions labeled, vendor facts flagged to verify.

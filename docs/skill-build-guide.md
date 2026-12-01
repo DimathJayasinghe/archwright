@@ -252,7 +252,7 @@ a small-tier need.
 
 | Depth | Output |
 | - | - |
-| Quick | Requirements (3-6 lines), estimates, one diagram, 3-4 decision blocks, top 5 failure modes. No code skeleton unless asked. About one screen and a half. |
+| Quick | Sections 1-3, 6, 7 in short form (requirements 3-6 lines, one diagram, 3-4 full decision blocks, top 5 failure modes) plus one line each for sections 8 and 9. No code skeleton unless asked. Exact list: `skills/archwright/references/output-contract.md` section 2 (single definition). |
 | Standard | All sections of section 8. |
 | Deep | Standard plus alternatives analysis (two full options compared), capacity per tier, threat model table, migration plan, and cost estimate. |
 
@@ -304,7 +304,7 @@ full version; `assets/design-template.md` holds a fill-in skeleton.
 | 11 | Code skeleton | Backend skeleton in the user's stack (see 8.6). |
 | 12 | Evolution | What changes at 10x, risks, and the "revisit when" triggers; open questions. |
 
-At **quick** depth, sections 8 to 12 collapse to a few lines (deployment becomes one line naming the hosting model and the main services). No section is silently dropped at
+At **quick** depth the answer holds sections 1-3, 6, and 7 in short form, plus one line each for sections 8 and 9; sections 4, 5, 10, 11, and 12 are left out unless asked. No section is silently dropped at
 standard depth; if a section does not apply, say "not applicable because...".
 
 ### 8.3 Diagram rules

@@ -50,9 +50,13 @@ words in the second column.
 | 11 | CODE SKELETON | Backend skeleton in the user's stack |
 | 12 | EVOLUTION | What changes at 10x, risks, revisit triggers, open questions |
 
-Quick depth collapses sections 8 to 12 to a few lines (deployment becomes one line naming the hosting
-model and main services). At standard depth no section is silently dropped; if one does not apply, write
-"not applicable because ...". Use the headings above so the lint script can find them.
+Quick depth is exactly these sections: 1 REQUIREMENTS (3 to 6 lines), 2 NAPKIN MATH, 3 ARCHITECTURE
+(one diagram), 6 DECISIONS (three or four full blocks), 7 FAILURE MODES (top five), and one line each
+for 8 SECURITY AND ABUSE and 9 DEPLOYMENT AND CLOUD MAPPING. Sections 4, 5, 10, 11, 12 are left out unless
+asked.
+This is the single definition of quick depth; other files point here. At standard and deep depth no
+section is silently dropped; if one does not apply, write "not applicable because ...". Use the
+headings above so the lint script can find them.
 
 ## 3. Diagram rules
 
@@ -104,7 +108,8 @@ One row per component and per external dependency. Include "slow" and "wrong dat
 ## 7. Checking the answer
 
 If a shell is available, save the answer to a file and run
-`python3 scripts/lint_output.py <file>` (add `--depth quick` for quick depth). Fix every reported
-problem. Without a shell, check by hand: all sections present in order, widths under 100 columns, box
+`python3 scripts/lint_output.py <file>` (add `--depth quick` for quick depth, or `--mode scaleup`,
+`decide`, `review`, `cost`, `cloud` when the answer uses a smaller shape). Fix every reported problem
+that applies to the shape you chose; never add sections to satisfy a different shape. Without a shell, check by hand: all sections present in order, widths under 100 columns, box
 borders aligned, every decision block has all six fields and two options, every referenced ID is
 defined, and no emoji.

@@ -49,6 +49,8 @@ class LintOutputTests(unittest.TestCase):
             "__3. Architecture__",
             "**6. Decisions.**",
             "**7. Failure modes**",
+            "**8. Security and abuse**",
+            "**9. Deployment and cloud mapping**",
         ])
         self.assertEqual(L.check_sections(text, "quick"), [])
 
@@ -66,10 +68,41 @@ class LintOutputTests(unittest.TestCase):
         refs = L.check_references("- **F1:** Upload.\nCovers F1 and F9.")
         self.assertEqual([f.message for f in refs], ["reference to undefined F9"])
 
-    def test_quick_depth_needs_five_sections(self):
-        text = "1. REQUIREMENTS\n2. NAPKIN MATH\n3. ARCHITECTURE\n6. DECISIONS\n7. FAILURE MODES\n"
+    def test_quick_depth_needs_seven_sections(self):
+        text = ("1. REQUIREMENTS\n2. NAPKIN MATH\n3. ARCHITECTURE\n6. DECISIONS\n7. FAILURE MODES\n"
+                "8. SECURITY AND ABUSE\n9. DEPLOYMENT\n")
         self.assertEqual(L.check_sections(text, "quick"), [])
-        self.assertEqual(len(L.check_sections(text, "standard")), 7)
+        self.assertEqual(len(L.check_sections(text, "standard")), 5)
+
+    def test_quick_depth_reports_missing_security(self):
+        text = "1. REQUIREMENTS\n2. NAPKIN MATH\n3. ARCHITECTURE\n6. DECISIONS\n7. FAILURE MODES\n9. DEPLOYMENT\n"
+        self.assertEqual([f.message for f in L.check_sections(text, "quick")], ["missing section: SECURITY"])
+
+    def test_non_greenfield_modes_do_not_demand_twelve_sections(self):
+        for mode in ("review", "cost", "decide"):
+            self.assertEqual(L.check_sections("just prose\n", "standard", mode=mode), [], mode)
+
+    def test_scaleup_mode_needs_its_own_sections(self):
+        text = "\n".join(["## 2. NAPKIN MATH", "## 3. ARCHITECTURE", "## 6. DECISIONS",
+                          "## 7. FAILURE MODES", "## 10. OPERATIONS", "## 12. EVOLUTION"])
+        self.assertEqual(L.check_sections(text, "standard", mode="scaleup"), [])
+        self.assertEqual(len(L.check_sections("prose\n", "standard", mode="scaleup")), 6)
+
+    def test_cloud_mode_needs_three_sections(self):
+        text = "## 3. ARCHITECTURE\n## 9. DEPLOYMENT AND CLOUD MAPPING\n## 10. OPERATIONS\n"
+        self.assertEqual(L.check_sections(text, "standard", mode="cloud"), [])
+
+    def test_decide_mode_requires_a_decision_block(self):
+        self.assertEqual([f.code for f in L.lint("prose only\n", mode="decide")], ["NO_DECISION_BLOCK"])
+        block = ("D1  Keep the monolith\n    Context   : 8 developers (A1)\n"
+                 "    Options   : (a) monolith  (b) services\n    Chosen    : (a)\n"
+                 "    Because   : A1 has 8 developers, no split need\n    Gave up   : independent deploys\n"
+                 "    Revisit if: deploy waits exceed 2 days a week -> extract one module\n")
+        self.assertEqual(L.lint(block, mode="decide"), [])
+
+    def test_unknown_mode_raises(self):
+        with self.assertRaises(ValueError):
+            L.check_sections("x", "standard", mode="nope")
 
     def test_section_heading_variants_are_accepted(self):
         for heading in ("5. FLOW: redirect", "## 5. REQUEST FLOWS", "5. Request flow", "### Flow"):
