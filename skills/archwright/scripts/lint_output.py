@@ -132,7 +132,10 @@ def check_sections(text: str, depth: str) -> list[Finding]:
     body = _normalize(text)
     found = []
     for keyword in DEPTHS[depth]:
-        pattern = r"^\s*(?:#{1,6}\s*)?(?:\d+\.\s*)?" + re.escape(keyword) + r"\b"
+        stem = re.escape(keyword[:-1] if keyword.endswith("S") else keyword)
+        if keyword == "FLOW":
+            stem = r"(?:REQUEST\s+)?FLOW"
+        pattern = r"^\s*(?:#{1,6}\s*)?(?:\d+\.\s*)?" + stem + r"S?\b"
         if not re.search(pattern, body, re.IGNORECASE | re.MULTILINE):
             found.append(Finding("MISSING_SECTION", 1, f"missing section: {keyword}"))
     return found

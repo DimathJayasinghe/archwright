@@ -47,6 +47,13 @@ class LintOutputTests(unittest.TestCase):
         self.assertEqual(L.check_sections(text, "quick"), [])
         self.assertEqual(len(L.check_sections(text, "standard")), 7)
 
+    def test_section_heading_variants_are_accepted(self):
+        for heading in ("5. FLOW: redirect", "## 5. REQUEST FLOWS", "5. Request flow", "### Flow"):
+            text = heading + "\n"
+            missing = [f.message for f in L.check_sections(text, "standard") if "FLOW" in f.message]
+            self.assertEqual(missing, [], heading)
+        self.assertEqual([f.message for f in L.check_sections("6. DECISION\n", "quick") if "DECISIONS" in f.message], [])
+
     def test_width_flags_101_char_code_line(self):
         long_line, ok_line = "x" * 101, "x" * 100
         text = "intro\n```text\n%s\n%s\n```\n%s\n" % (ok_line, long_line, long_line)
