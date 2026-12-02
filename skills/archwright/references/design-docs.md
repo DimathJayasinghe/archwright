@@ -23,6 +23,10 @@ Write only the files the request needs. Match the request to a set:
 | "Design this feature" or an endpoint | `features/<feature>.md` |
 | A review of an existing system | `review.md` with the as-is diagram, risk table, and ordered fixes |
 
+If a shell is available, create the skeleton with `python3 scripts/scaffold_docs.py --set design`
+(or `--set production`, `--feature "<name>"`, `--adr "<title>"`, `--dir <folder>`); it never
+overwrites a file and continues ADR numbering. Then fill every placeholder.
+
 If the repository already has a docs folder or an ADR folder, write there and follow its numbering and
 format. Otherwise use the layout below. Tell the user which files you wrote, with paths.
 

@@ -244,7 +244,8 @@ Fix every failed check or state it as an accepted risk.
 
 If a shell is available:
 1. `python3 scripts/napkin.py` for the arithmetic (`napkin.py chain` for path availability), `python3 scripts/diagram.py stack` for aligned boxes,
-   `python3 scripts/score.py` for service-fit totals.
+   `python3 scripts/score.py` for service-fit totals, `python3 scripts/scaffold_docs.py` to create
+   design doc files.
 2. Save the answer to a file and run `python3 scripts/lint_output.py <file>`. Add `--depth quick` for
    quick depth and `--mode scaleup|decide|review|cost|cloud|production|feature` for answers that are not a greenfield
    design. Fix every finding.

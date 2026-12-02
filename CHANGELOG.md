@@ -30,6 +30,8 @@ Added:
   lint check; the worked example carries the table.
 - `backend-decisions-catalog.md`: every backend decision by topic area, following the module and
   lesson order of the Designed to Scale course, plus decisions the course does not cover.
+- `scripts/scaffold_docs.py`: creates the architecture docs skeleton (overview, diagrams, production
+  plan, edge cases, runbooks, feature files, numbered ADRs) without overwriting existing files.
 - `napkin.py chain`: availability of a request path (series multiply, `x2` for redundant copies).
 - `scripts/score.py` and a SCORE_MATH lint check for service-fit totals.
 - Eval scenarios S-20 (plan the move to production) and S-21 (design one feature end to end).
