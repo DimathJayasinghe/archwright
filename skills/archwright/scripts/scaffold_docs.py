@@ -90,15 +90,18 @@ PRODUCTION = """# Production plan
 
 Date: {date}. Status: draft.
 
+Follows: <standards and named patterns used>
+
 1. Production requirements
 2. Hosting model and how it runs this app
 3. Service selection (scored, with "stops fitting when")
 4. Production architecture (deployment view in `diagrams.md`)
-5. Edge cases and failure modes (`edge-cases.md`)
-6. Readiness gates
-7. Go-live plan, cutover, rollback
-8. Operations and first weeks
-9. Decisions (`adr/`)
+5. Failure: single point of failure table, failure table, edge cases (`edge-cases.md`)
+6. Data protection: backup method, copies and places, RPO, RTO, tested
+7. Readiness gates
+8. Go-live plan, cutover, rollback
+9. Operations and first weeks
+10. Decisions (`adr/`)
 """
 
 EDGE_CASES = """# Edge cases
