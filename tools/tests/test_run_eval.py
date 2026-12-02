@@ -26,6 +26,10 @@ class CleanOpencodeOutputTests(unittest.TestCase):
         model, answer = run_eval.opencode_answer("ok\n", "\x1b[0m\n> build \u00b7 free-model\n")
         self.assertEqual((model, answer), ("free-model", "ok"))
 
+    def test_empty_stdout_falls_back_to_stderr(self):
+        model, answer = run_eval.opencode_answer("", "> build \u00b7 m\n## 1. REQUIREMENTS\n")
+        self.assertEqual((model, answer), ("m", "## 1. REQUIREMENTS"))
+
     def test_unknown_agent_rejected(self):
         with self.assertRaises(ValueError):
             run_eval.build_command("nope", "p", "/tmp", "/tmp/x")

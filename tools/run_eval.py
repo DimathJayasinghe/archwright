@@ -113,7 +113,9 @@ def skill_version() -> str:
 def opencode_answer(stdout: str, stderr: str):
     """opencode prints the '> agent . model' banner on stderr and the answer on stdout."""
     model_out, answer = clean_opencode_output(stdout)
-    model_err, _ = clean_opencode_output(stderr or "")
+    model_err, err_text = clean_opencode_output(stderr or "")
+    if not answer:  # some runs print the whole transcript, answer included, on stderr only
+        answer = err_text
     return (model_err if model_err != "unknown" else model_out), answer
 
 

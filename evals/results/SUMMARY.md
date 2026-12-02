@@ -74,9 +74,13 @@ Baselines ran for S-01, S-05, S-09, S-10, S-11. With the skill, S-09 finished: t
 constraint block, quick-depth sections, four decision blocks, and a failure table (lint: only eight
 over-wide failure-table lines). Codex never produced the constraint block in eight S-09 runs. The other
 with-skill runs did not finish: S-01, S-10, S-11 timed out at 600 s; S-01 and S-11 failed again at
-1,500 s; S-05 hung and was stopped; S-10's 1,500 s retry was still running when this was written:
-with the skill, this model reads many files and is far slower than without it. So: the skill is found
-and followed on a second agent for one scenario; speed on slow models is an open problem.
+1,500 s; S-05 hung and was stopped; S-10 timed out again at 1,500 s:
+with the skill, this model reads many files and is far slower than without it. The S-01 and S-11 retries
+failed for harness reasons, not skill reasons: S-01 had written all twelve sections, then asked for
+web-search permission, which a non-interactive run cancels (exit 1); S-11 printed its answer only on
+stderr, which `run_eval.py` now falls back to. Both logs show the agent feeding a spec to
+`scripts/diagram.py`, the first sign that a shell-capable agent uses the helper. So: the skill is found
+and followed on a second agent; speed on slow models and permission prompts in unattended runs are open.
 
 ## Mechanical lint (informational, with the right depth and mode)
 
