@@ -64,7 +64,8 @@ lint script can find them:
 ## 12. EVOLUTION                 what changes at 10x, revisit triggers, open questions
 ```
 
-Put the mode, depth, and a three-line summary above section 1. Leave the descriptions out of the
+Build the answer by pasting these heading lines first (without the descriptions), then writing under
+each one. Put the mode, depth, and a three-line summary above section 1. Leave the descriptions out of the
 headings. Keep the number and the title words in every heading. If your host prefers bold titles to
 markdown headings, write `**6. DECISIONS**`; do not rename or merge sections.
 
