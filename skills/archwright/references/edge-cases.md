@@ -77,6 +77,9 @@ test. Rank by likelihood times impact; show the top ten in the answer and keep t
 - Dependency slow (worse than down): timeouts, bounded retries with jitter, circuit breaker, fallback.
 - Dependency returns success with wrong data, or a new error shape after its upgrade.
 - Rate limits and quotas at providers (email, payments, maps, model APIs).
+- Email bounces, spam complaints, and invalid addresses: process provider feedback, suppress the
+  address, stop retrying, and tell the sender or the owning workflow (for example, a gift that
+  cannot be delivered).
 - DNS or certificate expiry; a region of a provider degraded; webhooks delivered twice or late.
 - Connection pool exhaustion when many instances or functions start at once.
 

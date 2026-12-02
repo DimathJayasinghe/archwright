@@ -113,6 +113,11 @@ After this check, SKILL.md requires hurried answers to show each rate as arithme
   survived, but the arithmetic was invented. Fix: `scripts/score.py`, a SCORE_MATH lint check, and a
   reference example from a different domain.
 
+## Note on NO_SPOF_PASS (added 2026-12-02)
+
+The lint check for a single point of failure pass was added after runs up to S-21 run 1. 29 earlier
+outputs now show NO_SPOF_PASS; that reflects the new rule, not a regression in those runs.
+
 ## S-20 production plan (run 2, opencode, skill at 001eba0)
 
 Ran alone with a 2,400 s limit; finished in 843 s. Full plan (805 lines) saved as

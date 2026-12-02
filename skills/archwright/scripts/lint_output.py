@@ -271,6 +271,17 @@ def check_scores(text: str) -> list[Finding]:
     return found
 
 
+_SPOF = re.compile(r"\bSPOF\b|single points? of failure", re.IGNORECASE)
+
+
+def check_spof(text: str, depth: str, mode: str) -> list[Finding]:
+    """Standard and deep greenfield designs and production plans need the single point of failure pass."""
+    needed = (mode == "greenfield" and depth in ("standard", "deep")) or mode == "production"
+    if not needed or _SPOF.search(text):
+        return []
+    return [Finding("NO_SPOF_PASS", 1, "no single point of failure (SPOF) table; see design-review-checklist.md")]
+
+
 def check_decide_has_block(text: str) -> list[Finding]:
     if _decision_blocks(text):
         return []
@@ -287,6 +298,7 @@ def lint(text: str, depth: str = "standard", max_width: int = 100, mode: str = "
         + check_references(text)
         + check_emoji(text)
         + check_scores(text)
+        + check_spof(text, depth, mode)
     )
     if mode == "decide":
         found += check_decide_has_block(text)

@@ -60,7 +60,7 @@ lint script can find them:
 ## 4. DATA MODEL AND API         entities, access patterns, feature sheets, endpoint cards
 ## 5. REQUEST FLOWS              text sequence diagrams for the main paths
 ## 6. DECISIONS                  one block per key decision (section 3 below)
-## 7. FAILURE MODES              failure table plus edge cases E1, E2 (edge-cases.md)
+## 7. FAILURE MODES              SPOF table, failure table, edge cases E1, E2
 ## 8. SECURITY AND ABUSE         threats and controls
 ## 9. DEPLOYMENT AND CLOUD MAPPING   hosting model and how it runs, scored services, zones, costs
 ## 10. OPERATIONS                SLIs and SLOs, alerts, rollout, runbook hooks
@@ -199,6 +199,7 @@ facts about an existing system "(inferred)".
 | Writing the final answer | `references/output-contract.md` |
 | Capacity, availability, cost tier numbers | `references/estimation.md` |
 | Choosing a technique or writing decisions | `references/decisions-playbook.md` |
+| Final review: single point of failure pass, checks by topic area | `references/design-review-checklist.md` |
 | Standards per section, design principles, patterns by problem, anti-patterns | `references/standards-and-principles.md` |
 | Whole-system plan: communication map, feature sheets, endpoint and job cards | `references/system-blueprint.md` |
 | Drawing diagrams | `references/diagrams.md` |
@@ -226,16 +227,21 @@ facts about an existing system "(inferred)".
 | Analytics, ETL or ELT, streaming ingestion, warehouses and lakes, telemetry | `references/topic-data-pipelines.md` |
 | A close design to compare against: rate limiter, notification service, social feed, chat, money movement | `references/designs/` files: `rate-limiter`, `notification-service`, `news-feed`, `chat`, `wallet` |
 
-Open only the files the task needs. For a standard answer that is always `assets/worked-example.md`
-and `references/standards-and-principles.md`, plus two or three rows above; reading every file makes the answer slower, not better.
+Open only the files the task needs. For a standard answer that is always `assets/worked-example.md`,
+`references/standards-and-principles.md`, and `references/design-review-checklist.md`, plus two or
+three rows above; reading every file makes the answer slower, not better.
 
 ## 9. Before you present
 
 Script paths below are relative to this skill's folder; prefix that folder's path when you run them
 from another directory (for example `python3 .agents/skills/archwright/scripts/lint_output.py`).
 
+Run `references/design-review-checklist.md` first: the single point of failure (SPOF) pass is
+required for standard and deep designs and production plans, and its table goes in section 7.
+Fix every failed check or state it as an accepted risk.
+
 If a shell is available:
-1. `python3 scripts/napkin.py` for the arithmetic, `python3 scripts/diagram.py stack` for aligned boxes,
+1. `python3 scripts/napkin.py` for the arithmetic (`napkin.py chain` for path availability), `python3 scripts/diagram.py stack` for aligned boxes,
    `python3 scripts/score.py` for service-fit totals.
 2. Save the answer to a file and run `python3 scripts/lint_output.py <file>`. Add `--depth quick` for
    quick depth and `--mode scaleup|decide|review|cost|cloud|production|feature` for answers that are not a greenfield

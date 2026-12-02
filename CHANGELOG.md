@@ -20,11 +20,19 @@ Added:
   decision records, Twelve-Factor, RFC 9110 and 9457, OpenAPI, AsyncAPI, CloudEvents, OAuth 2.0, OWASP,
   OpenTelemetry, SLOs, Well-Architected), design principles, patterns by problem, anti-patterns, and a
   "Follows:" line under the summary.
+- `design-review-checklist.md`: a required single point of failure (SPOF) pass with a table in
+  section 7, then checks for each of the nine topic areas of the reference curriculum. The worked
+  example now carries a SPOF table. NO_SPOF_PASS lint check for standard and deep designs and
+  production plans.
+- `napkin.py chain`: availability of a request path (series multiply, `x2` for redundant copies).
 - `scripts/score.py` and a SCORE_MATH lint check for service-fit totals.
 - Eval scenarios S-20 (plan the move to production) and S-21 (design one feature end to end).
 
 Changed:
 - Hurried answers must still show each rate as arithmetic.
+- Gaps between candidates described in words must state the computed difference.
+- Email bounce and complaint handling added to the edge-case pass.
+- The 100-column rule names every fenced construct and says to wrap cells.
 
 ## v0.1.0 (2026-12-02), first public pre-release
 

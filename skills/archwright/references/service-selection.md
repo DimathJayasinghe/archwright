@@ -69,6 +69,10 @@ Translate the total into words the user can act on:
 - 30 to 39: acceptable with named compromises.
 - Below 30: poor fit; choose another option or change a requirement.
 
+When the text compares candidates in words ("close second", "well behind"), state the gap as the
+computed difference, for example "3 points behind (44.5 against 41.5)"; never describe a gap you
+have not subtracted.
+
 For the chosen service, always add "Stops fitting when": an observable limit tied to the numbers, for
 example "writes exceed what one primary sustains in the load test", "file sizes exceed the provider's
 request limit", "egress cost passes the compute cost". That line becomes the decision's "Revisit if".

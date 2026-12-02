@@ -36,8 +36,8 @@ class LintOutputTests(unittest.TestCase):
 
     def test_empty_input_reports_missing_sections(self):
         findings = L.lint("")
-        self.assertEqual({f.code for f in findings}, {"MISSING_SECTION"})
-        self.assertEqual(len(findings), 12)
+        self.assertEqual({f.code for f in findings}, {"MISSING_SECTION", "NO_SPOF_PASS"})
+        self.assertEqual(len(findings), 13)
 
     def test_whitespace_only_input_does_not_crash(self):
         self.assertTrue(L.lint("   \n\n\t\n"))
@@ -195,6 +195,20 @@ class DashDefinitionTests(unittest.TestCase):
     def test_bold_id_with_em_dash_is_a_definition(self):
         text = "- **F1 \u2014 Grounded answers:** cite sources.\n\nThe design meets F1.\n"
         self.assertEqual([f for f in L.check_references(text) if f.code == "UNDEFINED_REF"], [])
+
+class SpofTests(unittest.TestCase):
+    def test_standard_without_spof_flagged(self):
+        codes = [f.code for f in L.check_spof("## 7. FAILURE MODES\nnone", "standard", "greenfield")]
+        self.assertEqual(codes, ["NO_SPOF_PASS"])
+
+    def test_spof_table_passes(self):
+        self.assertEqual(L.check_spof("Component  SPOF?  Fix", "standard", "greenfield"), [])
+        self.assertEqual(L.check_spof("no single point of failure", "deep", "production"), [])
+
+    def test_quick_and_decide_exempt(self):
+        self.assertEqual(L.check_spof("x", "quick", "greenfield"), [])
+        self.assertEqual(L.check_spof("x", "standard", "decide"), [])
+
 
 if __name__ == "__main__":
     unittest.main()

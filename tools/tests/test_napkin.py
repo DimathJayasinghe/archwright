@@ -86,5 +86,26 @@ class NapkinTests(unittest.TestCase):
             self.assertTrue(r.stdout.strip())
 
 
+class ChainTests(unittest.TestCase):
+    def test_series_multiplies(self):
+        pct, _ = N.chain_availability(["99.9", "99.9", "99.9"])
+        self.assertAlmostEqual(pct, 99.7003, places=3)
+
+    def test_parallel_copies(self):
+        pct, _ = N.chain_availability(["99x2"])
+        self.assertAlmostEqual(pct, 99.99, places=6)
+
+    def test_rejects_bad_input(self):
+        with self.assertRaises(ValueError):
+            N.chain_availability(["101"])
+        with self.assertRaises(ValueError):
+            N.chain_availability(["99.9x0"])
+
+    def test_cli(self):
+        r = run("chain", "99.9", "99.95x2")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("single point of failure", r.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

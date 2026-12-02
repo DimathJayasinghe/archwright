@@ -166,6 +166,22 @@ D5  Click counts through an event stream, off the critical path
 
 ## 7. FAILURE MODES
 
+Single point of failure pass (redirect path):
+
+```text
+Component       Copies     Zones  Failover              Tested          SPOF?  Fix or accepted risk
+DNS + CDN       managed    global provider              n/a             no
+Load balancer   managed    3      provider              n/a             no
+API servers     9          3      health checks         kill test       no
+Cache           1+replica  2      replica promotion     failover drill  no     store absorbs misses
+KV store        3 replicas 3      quorum                zone drill      no
+ID service      2          2      leader election       failover drill  no     blocks cover hours
+Region          1          -      none                  -               yes    accepted (N1)
+```
+
+Path: `napkin.py chain 99.99 99.9x3 99.99` = 99.98% if one zone of API servers survives, above the
+99.95% of N1 (independent failures assumed; the region is the shared risk).
+
 ```text
  # Component     Failure          Effect                    Detect              Mitigate
  1 Cache         node down        store load up about 10x   hit-rate alert      replica node, load

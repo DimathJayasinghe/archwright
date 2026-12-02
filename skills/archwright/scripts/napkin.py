@@ -84,6 +84,31 @@ def cache_avg_latency_ms(hit_rate: float, cache_ms: float, db_ms: float) -> floa
     return hit_rate * cache_ms + (1 - hit_rate) * db_ms
 
 
+def chain_availability(parts: list[str]) -> tuple[float, list[str]]:
+    """Availability of components in series; "99.9x2" means two redundant copies in parallel.
+
+    Parallel copies fail together only if all fail: 1 - (1 - a)^n (assumes independent failures).
+    Series components all must work: product of their availabilities.
+    """
+    if not parts:
+        raise ValueError("give at least one component, e.g. 99.95 or 99.9x2")
+    total = 1.0
+    steps = []
+    for part in parts:
+        pct_text, _, copies_text = part.partition("x")
+        pct = float(pct_text)
+        copies = int(copies_text) if copies_text else 1
+        if not 0 < pct <= 100:
+            raise ValueError(f"availability must be in (0, 100], got {pct!r}")
+        if copies < 1:
+            raise ValueError(f"copies must be at least 1, got {copies!r}")
+        a = pct / 100
+        combined = 1 - (1 - a) ** copies
+        steps.append(f"{pct:g}%" if copies == 1 else f"{pct:g}% x{copies} -> {combined * 100:.10g}%")
+        total *= combined
+    return total * 100, steps
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Napkin-math helpers (estimates, not measurements).")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -105,6 +130,8 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--per-server", type=float, required=True, help="load-tested requests/s per instance")
     p.add_argument("--headroom", type=float, default=0.3)
     p.add_argument("--spare", type=int, default=1)
+    p = sub.add_parser("chain", help="availability of a request path; 99.9x2 = two redundant copies")
+    p.add_argument("parts", nargs="+", help="per-component availability in percent, optional xN copies")
     p = sub.add_parser("cache", help="average read latency with a cache")
     p.add_argument("--hit-rate", type=float, required=True)
     p.add_argument("--cache-ms", type=float, required=True)
@@ -133,6 +160,13 @@ def _run(args: argparse.Namespace) -> list[str]:
     if args.command == "servers":
         n = servers_needed(args.peak_rps, args.per_server, args.headroom, args.spare)
         return [f"servers = ceil({args.peak_rps:g} / ({args.per_server:g} x (1 - {args.headroom:g}))) + {args.spare} spare = {n}"]
+    if args.command == "chain":
+        pct, steps = chain_availability(args.parts)
+        b = availability_budget(pct)
+        return [f"path = {' x '.join(steps)}",
+                f"     = {pct:.4f}% (independent failures assumed)",
+                f"downtime: {b['minutes_per_month']:.1f} minutes per 30-day month",
+                "a component with one copy on this path is a single point of failure"]
     ms = cache_avg_latency_ms(args.hit_rate, args.cache_ms, args.db_ms)
     return [f"average = {args.hit_rate:g} x {args.cache_ms:g} ms + {1 - args.hit_rate:g} x {args.db_ms:g} ms = {ms:.3f} ms"]
 
