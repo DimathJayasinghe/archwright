@@ -2,6 +2,22 @@
 
 All notable changes to the archwright skill. Dates are ISO 8601.
 
+## Unreleased
+
+Added:
+- Production plan mode: `production-planning.md` (how each hosting model runs code, what the team
+  still owns, readiness gates, phased go-live, cutover, launch watch list).
+- `service-selection.md`: must-pass gates and a weighted fit score per role, with "stops fitting when".
+- `edge-cases.md`: a senior-architect edge-case pass (concurrency, time, input, money, dependencies,
+  operations), numbered E1, E2 and reported beside the failure table.
+- `diagram-types.md`: context, container, sequence, activity, state, ER, deployment, and rollout views,
+  text first and Mermaid second.
+- `design-docs.md`: writing the design as files (overview, diagrams, ADRs, production plan, runbooks).
+- Eval scenario S-20 (plan the move to production).
+
+Changed:
+- Hurried answers must still show each rate as arithmetic.
+
 ## v0.1.0 (2026-12-02), first public pre-release
 
 Added:

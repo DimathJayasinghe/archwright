@@ -43,7 +43,7 @@ words in the second column.
 | 4 | DATA MODEL AND API | Entities, keys, indexes, access patterns, consistency per operation, endpoints or events, idempotency and errors |
 | 5 | REQUEST FLOWS | Sequence diagrams for the main read path, main write path, and any critical asynchronous flow |
 | 6 | DECISIONS | One decision block per key decision |
-| 7 | FAILURE MODES | Table with component, failure, effect, detection, mitigation; residual risk below it |
+| 7 | FAILURE MODES | Table with component, failure, effect, detection, mitigation; residual risk below it. Standard and deep depth add the top edge cases (E1, E2, ...) from `edge-cases.md` as a second table |
 | 8 | SECURITY AND ABUSE | Threat and control table tied to trust boundaries |
 | 9 | DEPLOYMENT AND CLOUD MAPPING | Hosting model, service mapping, zones and region, network, identity, cost drivers, verify list |
 | 10 | OPERATIONS | SLIs and SLOs, alerts, rollout and migration, runbook hooks, cost note |

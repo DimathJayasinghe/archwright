@@ -31,6 +31,7 @@ Name the mode in the first line of the answer. Read `references/workflow.md` for
 | An existing codebase explained or visualized | Explain (`references/review-mode.md`) |
 | Help with a slow, costly, or failing system, or a move to the cloud | Scale-up or migration |
 | One choice made (database, queue, style) | Decide: a short decision block, no full design |
+| A plan to go live: where to host, which services fit, launch | Production plan (`references/production-planning.md`, `service-selection.md`, `edge-cases.md`) |
 | Hosting or cloud setup | Cloud mapping (`references/hosting-models.md`, `cloud-mapping.md`, `cloud-foundations.md`) |
 | A cloud bill explained | Cost review (`references/cloud-foundations.md`) |
 
@@ -56,9 +57,9 @@ lint script can find them:
 ## 4. DATA MODEL AND API         entities, keys, access patterns, consistency per operation
 ## 5. REQUEST FLOWS              text sequence diagrams for the main paths
 ## 6. DECISIONS                  one block per key decision (section 3 below)
-## 7. FAILURE MODES              table covering down, slow, and wrong
+## 7. FAILURE MODES              failure table plus edge cases E1, E2 (edge-cases.md)
 ## 8. SECURITY AND ABUSE         threats and controls
-## 9. DEPLOYMENT AND CLOUD MAPPING   hosting model, services, zones, network, identity, costs
+## 9. DEPLOYMENT AND CLOUD MAPPING   hosting model and how it runs, scored services, zones, costs
 ## 10. OPERATIONS                SLIs and SLOs, alerts, rollout, runbook hooks
 ## 11. CODE SKELETON             the user's stack, tagged with decision IDs
 ## 12. EVOLUTION                 what changes at 10x, revisit triggers, open questions
@@ -90,6 +91,7 @@ complete quick answer (with a requested technology); copy its shape. Fill every 
 | Review, explain | `references/review-mode.md`: as-is diagram, flows, risk table, ordered fixes |
 | Cost review | Cost drivers ranked, savings with risk, verify list |
 | Cloud mapping | Neutral design, then sections 3, 9, and 10 in full |
+| Production plan | The nine parts in section 9 of `references/production-planning.md`: requirements with numbers, how the hosting model runs this app, scored service table per role, deployment diagram, edge cases and failures, readiness gates, go-live and cutover with rollback, operations, decision blocks |
 
 A diagnostic question ("our database is at 90% CPU") is the scale-up shape: what to measure first,
 the arithmetic, a small text diagram or option table with triggers, then the ordered steps with
@@ -98,7 +100,8 @@ their costs. Do not stretch it to twelve sections.
 Formatting rules that never bend: plain monospace; diagrams and tables in code fences at most 100
 columns; no meaning carried by color or emoji; Unicode box characters (ASCII on request); a text
 diagram is always present. Mermaid, if offered, comes after the text diagram and is never the only
-diagram.
+diagram. Section 5 uses sequence diagrams; add an activity or state diagram when a flow branches or an
+object has a lifecycle (`references/diagram-types.md` picks the view).
 Draw boxes with `python3 scripts/diagram.py stack` when a shell is available (`A | x || B | y`
 puts boxes side by side; see `references/diagrams.md`). Otherwise use the
 open-box style in `references/diagrams.md` (left bar, no right border), which cannot misalign. Closed
@@ -169,8 +172,11 @@ Fit at stated scale       : <yes or no, comparing with your section 2 numbers>
 ```
 
 Stop and fix your draft if you notice yourself: naming heavy infrastructure without a trigger, writing
-numbers without inputs, drawing boxes before the data model, describing only the happy path, leaving
+numbers without inputs, drawing boxes before the data model, describing only the happy path or skipping the edge-case pass (`references/edge-cases.md`), leaving
 the diagram for later, stating a price or limit from memory, or ending the reply with only questions.
+
+When the user asks for files (docs, ADRs, diagrams) and you can write files, follow
+`references/design-docs.md`; keep a summary and the file paths in the reply.
 
 ## 7. Honesty about numbers and vendors
 
@@ -188,6 +194,11 @@ facts about an existing system "(inferred)".
 | Capacity, availability, cost tier numbers | `references/estimation.md` |
 | Choosing a technique or writing decisions | `references/decisions-playbook.md` |
 | Drawing diagrams | `references/diagrams.md` |
+| Context, sequence, activity, state, ER, deployment, or timeline views | `references/diagram-types.md` |
+| Going live: how hosting runs the app, readiness gates, cutover, launch | `references/production-planning.md` |
+| Which service fits a role, and how well | `references/service-selection.md` |
+| Edge cases: concurrency, time, input, money, dependencies, operations | `references/edge-cases.md` |
+| Writing the design as files: overview, diagrams, ADRs, plan, runbooks | `references/design-docs.md` |
 | Inspecting or explaining a repo | `references/review-mode.md` |
 | Monolith, microservices, event-driven, serverless, CQRS, cells | `references/architecture-styles.md` |
 | Where it runs: PaaS, serverless, containers, VMs, hybrid | `references/hosting-models.md` |

@@ -1,0 +1,93 @@
+# Service selection: scoring fit honestly
+
+When to read this: choosing a hosting platform, database, cache, queue, storage, identity provider, email
+or other managed service for a design; the user asks "which service is best" or "how suitable is X"; or a
+production plan needs a justified service per role.
+
+## Contents
+1. The method in one paragraph
+2. Must-pass gates
+3. Scored criteria
+4. The suitability table
+5. Fit ratings and where a choice stops fitting
+6. Common traps
+7. Example
+
+## 1. The method in one paragraph
+
+For each role in the design (compute, relational data, cache, object storage, queue, email, identity,
+CDN, monitoring), list at least two real candidates, including one simpler or self-run option. Drop any
+candidate that fails a must-pass gate. Score the rest on the criteria below, weighted by what this
+system needs, show the table, pick the best total, and state in one line where the pick stops fitting.
+Never rank from popularity or habit.
+
+## 2. Must-pass gates
+
+A candidate that fails any gate is out, whatever its score:
+- Available in the required region, with the required data residency.
+- Meets a hard requirement: consistency guarantee, transaction support, protocol, maximum message or
+  file size, retention, or compliance attestation the user needs (verify against provider docs).
+- Fits the team: someone can run it at the needed level without new hires the budget does not allow.
+- Has an exit path: data can be exported in a standard format.
+
+## 3. Scored criteria
+
+Score each from 1 (poor) to 5 (excellent) for this system, not in general. Choose weights that sum to 10
+and state them; a typical weighting is shown.
+
+| Criterion | What it measures | Typical weight |
+| - | - | - |
+| Workload fit | Access pattern, latency, throughput, and consistency match the numbers in section 2 of the answer | 3 |
+| Operational burden | Patching, scaling, backups, upgrades, and on-call the team must do | 2 |
+| Reliability | Multi-zone options, failover behavior, durability, stated SLA (verify) | 2 |
+| Cost at stated scale | Estimated monthly cost at the expected and at 10x load (calculator, verify) | 1.5 |
+| Lock-in and portability | Proprietary APIs, migration effort, standard protocols | 0.5 |
+| Team familiarity | Existing skills and tooling | 1 |
+
+## 4. The suitability table
+
+Write it in a code fence, at most 100 columns. Weighted total = sum of score x weight, out of 50.
+
+```text
+Role: relational database   weights: fit 3, ops 2, rel 2, cost 1.5, lock 0.5, team 1
+Candidate                 Fit Ops Rel Cost Lock Team  Total  Verdict
+Managed PostgreSQL         5   4   4   4    4    5    44.0   chosen: strong fit
+Distributed SQL service    4   4   5   2    2    2    36.0   overkill at this scale
+Self-run PostgreSQL on VM  5   1   2   5    5    4    35.0   ops burden too high
+```
+
+Show the arithmetic for the chosen row once, for example 5x3 + 4x2 + 4x2 + 4x1.5 + 4x0.5 + 5x1 = 44.
+
+## 5. Fit ratings and where a choice stops fitting
+
+Translate the total into words the user can act on:
+- 40 to 50: strong fit. Use it.
+- 30 to 39: acceptable with named compromises.
+- Below 30: poor fit; choose another option or change a requirement.
+
+For the chosen service, always add "Stops fitting when": an observable limit tied to the numbers, for
+example "writes exceed what one primary sustains in the load test", "file sizes exceed the provider's
+request limit", "egress cost passes the compute cost". That line becomes the decision's "Revisit if".
+
+## 6. Common traps
+
+- Scoring a service on its best-case marketing instead of this workload.
+- Mixing a serverless compute layer with a database that limits connections, without a pooler.
+- Ignoring egress and cross-zone transfer, which often outgrow compute.
+- Choosing a different vendor per role for small gains; each adds an account, a bill, and a failure mode.
+- Treating free tiers as production tiers (sleep, quotas, no SLA).
+- Picking a global or multi-region service when the requirement is one region.
+- Trusting an SLA number from memory. Mark it "verify".
+
+## 7. Example
+
+A booking API at about 50 requests per second peak, one region, a team of three with Node.js experience:
+
+```text
+Role: compute   weights: fit 3, ops 2, rel 2, cost 1.5, lock 0.5, team 1
+Candidate                 Fit Ops Rel Cost Lock Team  Total  Verdict
+Serverless containers      5   5   4   4    3    4    44.5   chosen: strong fit
+Platform as a service      4   5   4   4    3    5    42.5   good alternative
+Managed Kubernetes         4   2   4   3    4    2    32.5   platform work not justified
+Stops fitting when: long-lived connections or steady load make reserved instances cheaper
+```
