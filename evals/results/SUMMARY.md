@@ -113,6 +113,18 @@ After this check, SKILL.md requires hurried answers to show each rate as arithme
   survived, but the arithmetic was invented. Fix: `scripts/score.py`, a SCORE_MATH lint check, and a
   reference example from a different domain.
 
+## S-10 run 11 (opencode, skill at 522aba6)
+
+- Full answer (1,272 lines, saved as `S-10-opencode-run11-full.md`) lints clean. It has the "Follows"
+  line (C4, ADR, arc42, Twelve-Factor, RFC 9110 and 9457, OpenAPI, OAuth 2.0, OWASP, and more), a SPOF
+  table, a path availability chain, 3-2-1 backups with an immutable copy, and RPO and RTO per data
+  class. Chain math checked: 99.99 x ~100 x 99.99 x 99.995 = 99.975%, so 10.8 of the 21.6 minute budget
+  is left, as stated.
+- Defect: the terminal reply was a shortened version that turned decision blocks into bullets and
+  pointed at the file ("see artifact"), so the saved reply shows 15 UNDEFINED_REF and 8 WIDTH findings.
+  Cause: SKILL.md says to save the answer to a file for linting, and the agent then summarized it.
+  Fix: SKILL.md now says to present the linted text itself, complete.
+
 ## Contamination note: S-20 and the booking reference design (added 2026-12-02)
 
 `references/designs/booking.md` (added in the commit after 3cd3dda) covers class bookings, the same

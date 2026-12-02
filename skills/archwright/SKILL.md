@@ -249,6 +249,10 @@ If a shell is available:
 2. Save the answer to a file and run `python3 scripts/lint_output.py <file>`. Add `--depth quick` for
    quick depth and `--mode scaleup|decide|review|cost|cloud|production|feature` for answers that are not a greenfield
    design. Fix every finding.
+3. Present the linted text itself as the reply, complete. The file is a scratch copy for the lint
+   check, not a place to move content: do not shorten the reply to a summary that points at the
+   file, and do not turn decision blocks into bullets. Only when the user asked for files does the
+   reply become a summary plus paths (`references/design-docs.md`).
 
 Without a shell, check by hand: all sections in order, lines under 100 columns, aligned box borders,
 every decision has six fields and two options, every referenced ID is defined, text diagram present,
