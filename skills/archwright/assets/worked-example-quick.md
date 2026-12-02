@@ -126,6 +126,8 @@ D4  Payment through a provider with idempotency keys
  5 Seat data   wrong status    double sale (N1)       reconciliation job  unique constraint on seat
 ```
 
+Residual risk: a region-wide outage stops sales during the on-sale window (one region, by A3).
+
 ## 8. SECURITY AND ABUSE
 
 Rate limit holds per user and per IP; cap seats per account; bots at on-sale get a queue page.

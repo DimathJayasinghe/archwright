@@ -51,7 +51,10 @@ idempotency and error behavior.>
  # Component  Failure  Effect  Detect  Mitigate
 ```
 
-<Cover down, slow, and wrong data. One row per component and per external dependency.>
+<Cover down, slow, and wrong data. One row per component and per external dependency. Six columns,
+at most 100 wide; wrap long cells inside their column.>
+
+Residual risk: <what can still go wrong after the mitigations, in one line>
 
 ## 8. SECURITY AND ABUSE
 
