@@ -23,6 +23,13 @@ STANDARD_SECTIONS = [
     "FAILURE", "SECURITY", "DEPLOYMENT", "OPERATIONS", "CODE SKELETON", "EVOLUTION",
 ]
 QUICK_SECTIONS = ["REQUIREMENTS", "NAPKIN", "ARCHITECTURE", "DECISIONS", "FAILURE", "SECURITY", "DEPLOYMENT"]
+HEADINGS = {
+    "REQUIREMENTS": "## 1. REQUIREMENTS AND NFRS", "NAPKIN": "## 2. NAPKIN MATH",
+    "ARCHITECTURE": "## 3. ARCHITECTURE", "DATA MODEL": "## 4. DATA MODEL AND API",
+    "FLOW": "## 5. REQUEST FLOWS", "DECISIONS": "## 6. DECISIONS", "FAILURE": "## 7. FAILURE MODES",
+    "SECURITY": "## 8. SECURITY AND ABUSE", "DEPLOYMENT": "## 9. DEPLOYMENT AND CLOUD MAPPING",
+    "OPERATIONS": "## 10. OPERATIONS", "CODE SKELETON": "## 11. CODE SKELETON", "EVOLUTION": "## 12. EVOLUTION",
+}
 DEPTHS = {"quick": QUICK_SECTIONS, "standard": STANDARD_SECTIONS, "deep": STANDARD_SECTIONS}
 
 # Required sections for answers that are not a greenfield design (see SKILL.md, section 2).
@@ -159,7 +166,9 @@ def check_sections(text: str, depth: str, mode: str = "greenfield") -> list[Find
             stem = r"(?:REQUEST\s+)?FLOW"
         pattern = r"^\s*(?:#{1,6}\s*)?(?:\*\*|__)?\s*(?:\d+\.\s*)?" + stem + r"S?(?![A-Za-z])"
         if not re.search(pattern, body, re.IGNORECASE | re.MULTILINE):
-            found.append(Finding("MISSING_SECTION", 1, f"missing section: {keyword}"))
+            found.append(Finding("MISSING_SECTION", 1,
+                                 f"missing section: {keyword}; use the heading '{HEADINGS[keyword]}'"
+                                 " exactly, do not rename it"))
     return found
 
 

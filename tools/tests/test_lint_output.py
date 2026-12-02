@@ -80,7 +80,10 @@ class LintOutputTests(unittest.TestCase):
 
     def test_quick_depth_reports_missing_security(self):
         text = "1. REQUIREMENTS\n2. NAPKIN MATH\n3. ARCHITECTURE\n6. DECISIONS\n7. FAILURE MODES\n9. DEPLOYMENT\n"
-        self.assertEqual([f.message for f in L.check_sections(text, "quick")], ["missing section: SECURITY"])
+        messages = [f.message for f in L.check_sections(text, "quick")]
+        self.assertEqual(len(messages), 1)
+        self.assertTrue(messages[0].startswith("missing section: SECURITY"))
+        self.assertIn("## 8. SECURITY AND ABUSE", messages[0])
 
     def test_non_greenfield_modes_do_not_demand_twelve_sections(self):
         for mode in ("review", "cost", "decide", "scaleup"):
