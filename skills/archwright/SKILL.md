@@ -227,7 +227,7 @@ facts about an existing system "(inferred)".
 | Test plan, contract tests, load tests, failure injection, migration checks | `references/topic-testing.md` |
 | Language models, retrieval over documents, embeddings, inference serving | `references/topic-ai-systems.md` |
 | Analytics, ETL or ELT, streaming ingestion, warehouses and lakes, telemetry | `references/topic-data-pipelines.md` |
-| A close design to compare against: rate limiter, notification service, social feed, chat, money movement | `references/designs/` files: `rate-limiter`, `notification-service`, `news-feed`, `chat`, `wallet` |
+| A close design to compare against: rate limiter, notification service, social feed, chat, money movement, bookings | `references/designs/` files: `rate-limiter`, `notification-service`, `news-feed`, `chat`, `wallet`, `booking` |
 
 Open only the files the task needs. For a standard answer that is always `assets/worked-example.md`,
 `references/standards-and-principles.md`, and `references/design-review-checklist.md`, plus two or

@@ -113,6 +113,13 @@ After this check, SKILL.md requires hurried answers to show each rate as arithme
   survived, but the arithmetic was invented. Fix: `scripts/score.py`, a SCORE_MATH lint check, and a
   reference example from a different domain.
 
+## Contamination note: S-20 and the booking reference design (added 2026-12-02)
+
+`references/designs/booking.md` (added in the commit after 3cd3dda) covers class bookings, the same
+domain as S-20. S-20 runs from that commit on may copy it, so they measure retrieval, not reasoning.
+For a fresh production-plan test use a different domain (a new scenario), and treat S-20 as a check
+that the reference is found and applied.
+
 ## S-21 feature design (run 2, opencode)
 
 The agent wrote its full answer (1,180 lines) and ran the lint script ("LINT_OK"), then asked for web

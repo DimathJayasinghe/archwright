@@ -30,6 +30,8 @@ Added:
   lint check; the worked example carries the table.
 - `backend-decisions-catalog.md`: every backend decision by topic area, following the module and
   lesson order of the Designed to Scale course, plus decisions the course does not cover.
+- Reference design `designs/booking.md`: capacity without oversell, expiring payment holds, waitlist
+  promotion, reminders, daylight saving, and ten edge cases.
 - `scripts/scaffold_docs.py`: creates the architecture docs skeleton (overview, diagrams, production
   plan, edge cases, runbooks, feature files, numbered ADRs) without overwriting existing files.
 - `napkin.py chain`: availability of a request path (series multiply, `x2` for redundant copies).

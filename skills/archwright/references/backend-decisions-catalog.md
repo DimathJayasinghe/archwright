@@ -119,6 +119,7 @@ the course does not cover.
 | Configuration and feature flags | Where settings live; gradual rollout | Environment variables plus a flag service | `standards-and-principles.md` |
 | Email and notifications | Provider, deliverability, bounces | Managed provider; SPF, DKIM, DMARC; suppression list | `designs/notification-service.md` |
 | Payments | Provider integration | Hosted checkout; webhooks verified and deduplicated | `designs/wallet.md` |
+| Bookings and capacity | Preventing oversell, holds, waitlists | Conditional update; expiring holds; outbox-driven promotion | `designs/booking.md` |
 | Search | Engine and sync | Database full text first; search engine fed from the outbox | `topic-data-stores.md` |
 | Time and money handling | Storage formats | UTC plus zone; integer minor units | `data-management.md` |
 | Hosting and production | Platform, services, go-live | Managed platform; scored services; readiness gates | `production-planning.md`, `service-selection.md` |
