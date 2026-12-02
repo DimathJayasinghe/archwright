@@ -60,6 +60,23 @@ The routing table worked: in both runs the agent opened the matching topic and c
 that the agent still sometimes replaces the pinned section titles with its own, even after reading the
 standard worked example.
 
+## Heading recipe (run 7 and 8, Codex)
+
+SKILL.md now says to build the answer by pasting the heading lines first. After that change: S-18 run 7
+kept all twelve sections (run 1 had renamed them into eight of its own) and lints with one finding;
+S-11 run 7 kept its headings (one finding). S-09 run 8 did not change: the agent read `SKILL.md` and the
+quick worked example, then still answered in about 400 words of compact prose with no decision blocks
+and two crooked boxes. S-09 on Codex remains the known limit.
+
+## opencode smoke test (free hosted model, 2026-12-02)
+
+Baselines ran for S-01, S-05, S-09, S-10, S-11. With the skill, S-09 finished: the agent wrote the
+constraint block, quick-depth sections, four decision blocks, and a failure table (lint: only eight
+over-wide failure-table lines). Codex never produced the constraint block in eight S-09 runs. The other
+with-skill runs (S-01, S-10, S-11 twice at 600 s and again at 1,500 s, S-05 once) timed out or hung:
+with the skill, this model reads many files and is far slower than without it. So: the skill is found
+and followed on a second agent for one scenario; speed on slow models is an open problem.
+
 ## Mechanical lint (informational, with the right depth and mode)
 
 Clean in run 3: S-01, S-05, S-10, S-14, S-15, S-16, S-17. Remaining findings:
