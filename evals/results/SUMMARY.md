@@ -82,6 +82,23 @@ stderr, which `run_eval.py` now falls back to. Both logs show the agent feeding 
 `scripts/diagram.py`, the first sign that a shell-capable agent uses the helper. So: the skill is found
 and followed on a second agent; speed on slow models and permission prompts in unattended runs are open.
 
+## Release check of v0.1.0 (run 10, installed copy)
+
+Installed with `npx skills add` and from the release zip (identical to the repository), then run with
+`--skill-src` pointing at the installed copy. Answers were cross-checked by hand: arithmetic recomputed,
+decisions judged against the numbers, review findings compared with the planted flaws.
+
+| Run | Verdict | Notes |
+| - | - | - |
+| S-10 codex | pass | About 15 numbers recomputed, all correct; lint clean; one wrong decision ID in a code comment |
+| S-14 codex | pass | All 9 planted flaws found; all cited line numbers correct |
+| S-17 codex | pass | Keeps the monolith with observable triggers; lint clean |
+| S-17 opencode | pass | Same decision; full decision block; lint clean |
+| S-19 codex | pass | All volume math correct; micro-batch justified by it; four titles renamed |
+| S-09 codex | fail | States 12 orders/s for 100,000 orders/day (actual 1.16/s); no decision blocks |
+
+After this check, SKILL.md requires hurried answers to show each rate as arithmetic. Not yet re-tested.
+
 ## Mechanical lint (informational, with the right depth and mode)
 
 Clean in run 3: S-01, S-05, S-10, S-14, S-15, S-16, S-17. Remaining findings:
