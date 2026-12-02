@@ -40,6 +40,31 @@ workspace skills (Gemini CLI documents the same alias; opencode was seen to find
 Lint every saved output with the right depth and mode: `python3 tools/lint_results.py evals/results`.
 Lint findings are a mechanical check only; rubric items R3, R5, R11, and others need a reader.
 
+## Testing another agent once its access works
+
+`tools/run_eval.py` supports `codex`, `gemini`, `opencode`, `claude`, `cursor`, and `antigravity`. Each
+run uses a read-only or plan mode where the agent has one, and copies the skill into the folder that
+agent reads (`.agents/skills`, or `.claude/skills` for Claude Code).
+
+| Agent | Before the first run | Status on 2026-12-02 |
+| - | - | - |
+| Gemini CLI | Fix the account tier error | Blocked: `IneligibleTierError` |
+| Claude Code | Set an API key; `--bare` skips your own plugins and instructions | Not run |
+| Cursor | Run `agent login` or set `CURSOR_API_KEY` | Blocked: login required |
+| Antigravity | Make `agy -p "hi"` answer | Blocked: "empty conversation id" |
+
+Smoke test for a newly working agent (replace `cursor`):
+
+```bash
+python3 tools/run_eval.py --variant baseline --agents cursor --scenarios S-10,S-09,S-19 --run 1
+python3 tools/run_eval.py --variant skill    --agents cursor --scenarios S-10,S-09,S-19 --run 1
+python3 tools/lint_results.py evals/results
+```
+
+Pass for a smoke test: the with-skill answer names its mode and depth, delivers a design for S-10 (not
+only questions), shows arithmetic, and writes decision blocks. Record the result in
+`evals/results/SUMMARY.md`.
+
 ## Known limits
 
 - Usable test subjects so far: Codex CLI and opencode (checked 2026-12-02). Gemini CLI failed with a tier

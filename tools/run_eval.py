@@ -61,7 +61,7 @@ def build_command(agent: str, prompt: str, workdir: str, last_message_file: str)
         return ["cursor-agent", "-p", "--mode", "ask", "--output-format", "text", prompt]
     if agent == "antigravity":
         # Plan mode keeps the session read-only.
-        return ["agy", "-p", "--mode", "plan", prompt]
+        return ["agy", "--mode", "plan", "-p", prompt]
     raise ValueError(f"unsupported agent: {agent}")
 
 
