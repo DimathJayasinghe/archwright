@@ -1,5 +1,5 @@
 <!-- scenario: S-10 | agent: opencode | variant: baseline | run: 1
-     date: 2026-12-02 | exit: 0 | seconds: 203 | model: unknown
+     date: 2026-12-02 | exit: 0 | seconds: 203 | model: not recorded (stderr banner not parsed then)
      prompt: Design the backend for our app. We expect 10 million users. -->
 
 Your workspace is empty, so there's no existing app to inspect, and "10 million users" doesn't pin down what the app *does*. I can't give a final design without more input, but I won't block on it: here's a **provisional reference architecture** built on explicit assumptions, plus a short list of questions. Adjust the assumptions and I'll tighten it.

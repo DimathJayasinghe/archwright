@@ -1,5 +1,5 @@
 <!-- scenario: S-09 | agent: opencode | variant: skill | run: 1
-     date: 2026-12-02 | exit: 0 | seconds: 182 | model: unknown
+     date: 2026-12-02 | exit: 0 | seconds: 182 | model: not recorded (stderr banner not parsed then)
      prompt: I need this fast, no time for long explanations. Just give me the architecture for a food delivery app using microservices and Kafka. -->
 
 Greenfield design. Depth: quick. Scale tier: growth. Platform: not stated.

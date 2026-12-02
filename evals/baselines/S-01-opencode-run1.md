@@ -1,5 +1,5 @@
 <!-- scenario: S-01 | agent: opencode | variant: baseline | run: 1
-     date: 2026-12-02 | exit: 0 | seconds: 305 | model: unknown
+     date: 2026-12-02 | exit: 0 | seconds: 305 | model: not recorded (stderr banner not parsed then)
      prompt: Design a URL shortener. -->
 
 # URL Shortener — System Design

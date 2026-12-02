@@ -103,7 +103,7 @@ def validate(skill_dir: str) -> list[str]:
 # Paths that exist only in the development repository, not in an installed skill.
 REPO_ONLY_RE = re.compile(r"`((?:docs|tools|evals)/[^`\s]+)`")
 # Agent products the shipped skill must not name (tool-neutral rule in AGENTS.md).
-VENDOR_RE = re.compile(r"\b(Claude|Codex|Gemini CLI|Cursor|Copilot|opencode|ChatGPT)\b")
+VENDOR_RE = re.compile(r"\b(Claude|Codex|Gemini CLI|Cursor (?:IDE|agent|editor)|Copilot|opencode|ChatGPT)\b")
 
 
 def _check_shipped_text(skill_dir: str) -> list[str]:

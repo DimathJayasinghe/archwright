@@ -45,7 +45,8 @@ Lint findings are a mechanical check only; rubric items R3, R5, R11, and others 
 - Usable test subjects so far: Codex CLI and opencode (checked 2026-12-02). Gemini CLI failed with a tier
   error; Antigravity (`agy`) failed to start a conversation; Cursor's agent needs a login; Claude Code can
   run clean only with an API key (`--bare`), which this repository does not use.
-- opencode runs a free hosted model here (named in each output header). It is not a frontier model and may
+- opencode runs a free hosted model here (`seaglass-alpha-free` in the probes; named in output headers
+  from the commit that parses stderr onward; the first opencode runs say "not recorded"). It is not a frontier model and may
   read the author's global instruction files, so read its results as a robustness check, not a benchmark.
 - Codex follows its own final-answer style: it often writes bold titles instead of `##` headings.
   The lint script accepts bold headings for that reason.

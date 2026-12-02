@@ -107,7 +107,8 @@ class ValidateSkillTests(unittest.TestCase):
         self.assertEqual(self.codes(d), ["VENDOR_NAME"])
 
     def test_cloud_vendor_names_allowed(self):
-        d = make_skill(self.root, skill_md=GOOD_FM + "AWS, Azure, and Google Cloud are fine.\n")
+        d = make_skill(self.root, skill_md=GOOD_FM + "AWS, Azure, and Google Cloud are fine.\n"
+                       "Cursor pagination is a technique, not a product.\n")
         self.assertEqual(V.validate(d), [])
 
     def test_reference_nesting_limited_to_designs(self):

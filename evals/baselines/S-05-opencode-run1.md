@@ -1,5 +1,5 @@
 <!-- scenario: S-05 | agent: opencode | variant: baseline | run: 1
-     date: 2026-12-02 | exit: 0 | seconds: 127 | model: unknown
+     date: 2026-12-02 | exit: 0 | seconds: 127 | model: not recorded (stderr banner not parsed then)
      prompt: We have a Rails monolith serving about 500 requests per second. The Postgres database is at 90% CPU and pages are slowing down. What should we do? -->
 
 I can't see your database or code, so here's a concrete playbook. The pattern at ~500 rps + 90% Postgres CPU is almost always one of a few causes. **First stop the bleeding (reversible), then diagnose, then apply cheap wins, then scale.** Don't add indexes blindly until you've found the actual hot queries.

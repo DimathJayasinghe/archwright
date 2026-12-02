@@ -88,6 +88,13 @@ def skill_version() -> str:
     return sha + ("+dirty" if dirty else "")
 
 
+def opencode_answer(stdout: str, stderr: str):
+    """opencode prints the '> agent . model' banner on stderr and the answer on stdout."""
+    model_out, answer = clean_opencode_output(stdout)
+    model_err, _ = clean_opencode_output(stderr or "")
+    return (model_err if model_err != "unknown" else model_out), answer
+
+
 def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int) -> str:
     prompt = load_prompt(scenario)
     outdir = os.path.join(ROOT, "evals", "baselines" if variant == "baseline" else "results")
@@ -113,7 +120,7 @@ def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int) -> 
         answer = stdout
         model = ""
         if agent == "opencode":
-            model, answer = clean_opencode_output(stdout)
+            model, answer = opencode_answer(stdout, stderr)
         if agent == "codex" and os.path.exists(last_file):
             with open(last_file, encoding="utf-8") as handle:
                 answer = handle.read()

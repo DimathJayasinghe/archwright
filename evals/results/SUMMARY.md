@@ -16,6 +16,7 @@ The output headers do not record the skill version. By commit:
 | run 3 (all twelve) | pinned headings, mode shapes, one quick-depth definition, constraint block |
 | S-09 runs 4 to 7 | adds the quick worked example, then a "fewer words, same format" sentence |
 | run 4 of S-02, S-06, S-11 | adds the open-box diagram guidance and the reference packs |
+| runs 5, 6 of S-11 | adds a reading-budget sentence and the six-column failure table rule |
 
 The `diagram.py` row feature (boxes side by side) was added after run 4 and is not yet tested on an agent.
 
@@ -75,8 +76,15 @@ Clean in run 3: S-01, S-05, S-10, S-14, S-15, S-16, S-17. Remaining findings:
 2. Box alignment: fixed in run 4. With the open-box guidance, S-02, S-06, and S-11 had no misaligned
    boxes (each had one to two in run 3). The agent drew a stack of equal-width boxes and put side flows
    on plain arrow lines below it. S-02 linted clean. One run each, so this is a direction, not proof.
-   S-11 run 4 instead dropped all section headings (a short, prose-style answer); runs 1 to 3 had them,
-   so this looks like variance on a small prompt and needs more runs.
+   S-11 run 4 instead dropped all section headings. The session log shows why: the agent read
+   `assets/worked-example-quick.md` instead of the standard example, treating "small system" as
+   "quick answer". Runs 5 and 6 read the standard example; run 6 linted clean and run 5 had three
+   findings (two missing sections, one weak reason), with no misaligned boxes in either. SKILL.md now
+   says depth follows the user's words, not the system's size, and names the example for each depth.
+   That change is not yet re-tested.
+3a. Confound: Codex loads the author's globally installed plugins (one skill pack was read in every
+   session log checked, baseline included). Results measure "skill added to that setup", not a clean
+   agent.
 3. Codex often renders section headings as bold titles. Lint accepts that; the numbering is mostly kept.
 4. Gemini CLI and Claude Code could not serve as clean test subjects (see `evals/README.md`), so nothing
    here shows the skill works on other agents. Cross-agent smoke tests remain open.
@@ -85,6 +93,6 @@ Clean in run 3: S-01, S-05, S-10, S-14, S-15, S-16, S-17. Remaining findings:
 
 ## Next checks
 
-- Re-run S-11 two more times to see whether the dropped headings repeat.
+- Re-run S-11 after the depth-wording change.
 - Run each scenario three times on one skill version to measure variance.
 - Test on at least one more agent (Gemini CLI when access is fixed; Claude Code with an API key).

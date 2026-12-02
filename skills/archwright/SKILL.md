@@ -35,6 +35,9 @@ Name the mode in the first line of the answer. Read `references/workflow.md` for
 | A cloud bill explained | Cost review (`references/cloud-foundations.md`) |
 
 Depth: quick, standard (default), or deep, as the user asks. Quick is shorter, never skipped.
+Depth follows the user's words, not the size of the system: a small app is still standard depth unless
+the user asks for a short or fast answer. Standard and deep answers imitate `assets/worked-example.md`;
+only quick answers use `assets/worked-example-quick.md`.
 
 ## 2. Shape of the answer
 
@@ -203,8 +206,8 @@ facts about an existing system "(inferred)".
 | Analytics, ETL or ELT, streaming ingestion, warehouses and lakes, telemetry | `references/topic-data-pipelines.md` |
 | A close design to compare against: rate limiter, notification service, social feed, chat, money movement | `references/designs/` files: `rate-limiter`, `notification-service`, `news-feed`, `chat`, `wallet` |
 
-Open only the files the task needs. For a standard answer that is usually the worked example plus two
-or three rows above; reading every file makes the answer slower, not better.
+Open only the files the task needs. For a standard answer that is always `assets/worked-example.md`
+plus two or three rows above; reading every file makes the answer slower, not better.
 
 ## 9. Before you present
 

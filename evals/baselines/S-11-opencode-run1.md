@@ -1,5 +1,5 @@
 <!-- scenario: S-11 | agent: opencode | variant: baseline | run: 1
-     date: 2026-12-02 | exit: 0 | seconds: 332 | model: unknown
+     date: 2026-12-02 | exit: 0 | seconds: 332 | model: not recorded (stderr banner not parsed then)
      prompt: Design the backend for a to-do list app used by about 200 people at my company. -->
 
 Here's a complete backend design for a to-do list app for ~200 employees at one company. I checked the working directory — it's empty, so this is a greenfield design; nothing here assumes an existing stack, and you can adjust the tech picks to whatever your org already runs.
