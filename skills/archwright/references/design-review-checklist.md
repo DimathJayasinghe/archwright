@@ -70,7 +70,11 @@ Rules:
 - Transactions name their isolation level where it matters; concurrent updates use a lock, a
   conditional update, or a version check.
 - IDs are generated without a central bottleneck when write volume needs it.
-- Backups, point-in-time recovery, RPO, and RTO are stated, and one restore is planned as a test.
+- Backups follow 3-2-1 with one immutable copy in a separate account; point-in-time recovery, RPO,
+  and RTO are stated per data class in the data protection table, and one restore is planned as a
+  test (`data-management.md`).
+- Migrations are expand-and-contract; destructive ones have a restore point first.
+- Files live in object storage with public access blocked and a cleanup job for orphans.
 
 ## 5. Communication
 

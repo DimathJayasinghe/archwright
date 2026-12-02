@@ -109,6 +109,29 @@ automated checks (unverified link).
 | [Enterprise Integration Patterns](https://www.enterpriseintegrationpatterns.com/) | Catalog of messaging patterns. |
 | [Hexagonal architecture](https://alistair.cockburn.us/hexagonal-architecture/) | Ports and adapters, by its originator. |
 
+## 5c. Data management and course mapping, added 2026-12-02
+
+All returned HTTP 200 on 2026-12-02.
+
+| Source | Use |
+| - | - |
+| [CISA data backup options](https://www.cisa.gov/sites/default/files/publications/data_backup_options.pdf) | States the 3-2-1 backup rule (confirmed in the PDF text). |
+| [NIST SP 800-34](https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final) | Contingency planning: plan, test, update. |
+| [PostgreSQL continuous archiving](https://www.postgresql.org/docs/current/continuous-archiving.html) | Point-in-time recovery. |
+| [PostgreSQL routine vacuuming](https://www.postgresql.org/docs/current/routine-vacuuming.html) | Bloat and cleanup. |
+| [RFC 9562 (UUIDs)](https://www.rfc-editor.org/rfc/rfc9562) | Defines UUID version 7 (time-ordered). |
+| [RFC 9111 (HTTP caching)](https://www.rfc-editor.org/rfc/rfc9111) | Private and no-store responses. |
+| [S3 Block Public Access](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html) | Account and bucket level public access blocks. |
+| [S3 Object Lock](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html) | Write-once storage for backups. |
+| [S3 multipart upload](https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html) | Large uploads in parts. |
+| [S3 lifecycle](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html) | Storage class transitions and expiry. |
+| [Azure immutable blob storage](https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-storage-overview) | Write-once storage. |
+| [Google Cloud Storage object lock](https://cloud.google.com/storage/docs/object-lock) | Write-once storage. |
+| [tus](https://tus.io/) | Open protocol for resumable uploads. |
+| [OWASP file upload cheat sheet](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) | Upload validation. |
+| [OWASP mass assignment cheat sheet](https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html) | Binding only allowed fields. |
+| [Designed to Scale (course)](https://designed-to-scale.vercel.app/) | Topic order for backend-decisions-catalog.md; lesson ids read from the site's bundle on 2026-12-02; no text copied. |
+
 ## 6. Security
 
 | Source | Use in archwright |

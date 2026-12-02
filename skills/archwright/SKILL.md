@@ -62,7 +62,7 @@ lint script can find them:
 ## 6. DECISIONS                  one block per key decision (section 3 below)
 ## 7. FAILURE MODES              SPOF table, failure table, edge cases E1, E2
 ## 8. SECURITY AND ABUSE         threats and controls
-## 9. DEPLOYMENT AND CLOUD MAPPING   hosting model and how it runs, scored services, zones, costs
+## 9. DEPLOYMENT AND CLOUD MAPPING   hosting, scored services, zones, backups (data protection), costs
 ## 10. OPERATIONS                SLIs and SLOs, alerts, rollout, runbook hooks
 ## 11. CODE SKELETON             the user's stack, tagged with decision IDs
 ## 12. EVOLUTION                 what changes at 10x, revisit triggers, open questions
@@ -201,6 +201,8 @@ facts about an existing system "(inferred)".
 | Choosing a technique or writing decisions | `references/decisions-playbook.md` |
 | Final review: single point of failure pass, checks by topic area | `references/design-review-checklist.md` |
 | Standards per section, design principles, patterns by problem, anti-patterns | `references/standards-and-principles.md` |
+| Every backend decision to make, by topic area, with defaults and triggers | `references/backend-decisions-catalog.md` |
+| Database handling, migrations, locking, file storage, backups, recovery, retention | `references/data-management.md` |
 | Whole-system plan: communication map, feature sheets, endpoint and job cards | `references/system-blueprint.md` |
 | Drawing diagrams | `references/diagrams.md` |
 | Context, sequence, activity, state, ER, deployment, or timeline views | `references/diagram-types.md` |

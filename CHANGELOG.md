@@ -24,6 +24,12 @@ Added:
   section 7, then checks for each of the nine topic areas of the reference curriculum. The worked
   example now carries a SPOF table. NO_SPOF_PASS lint check for standard and deep designs and
   production plans.
+- `data-management.md`: database handling (pools, timeouts, IDs, soft delete, tenancy), migrations,
+  isolation and locking, upkeep, file and object storage, backups by the 3-2-1 rule with an immutable
+  copy, recovery scenarios and drills, retention, and a data protection table. NO_DATA_PROTECTION
+  lint check; the worked example carries the table.
+- `backend-decisions-catalog.md`: every backend decision by topic area, following the module and
+  lesson order of the Designed to Scale course, plus decisions the course does not cover.
 - `napkin.py chain`: availability of a request path (series multiply, `x2` for redundant copies).
 - `scripts/score.py` and a SCORE_MATH lint check for service-fit totals.
 - Eval scenarios S-20 (plan the move to production) and S-21 (design one feature end to end).

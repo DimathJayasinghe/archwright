@@ -64,6 +64,10 @@ test. Rank by likelihood times impact; show the top ten in the answer and keep t
 - Account merge, email change, deleted account with data still referenced.
 - Shared devices, stolen sessions, password reset abuse, enumeration through error messages.
 - Service accounts with broader rights than the feature needs.
+- Mass assignment: a client sends fields it must not set (role, owner, price); bind only allowed
+  fields.
+- Confused deputy: a service with broad rights acts on a user's request without checking that user's
+  rights to the target.
 
 ## 7. Money and quantities
 

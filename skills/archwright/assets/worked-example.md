@@ -241,6 +241,17 @@ balancer hours and capacity units, container vCPU and memory hours, key-value re
 cache node hours, stream shard hours, log volume. Egress and NAT data processing are the usual
 surprises; this design avoids both by keeping responses small and using endpoints.
 
+Data protection (3-2-1: three copies, two storage kinds, one in a separate account):
+
+```text
+Data class      Store            Backup               Places           RPO    RTO   Tested
+Links           KV store         PITR + daily export  3 zones + vault  0 ack  1 h   restore drill
+                                 to locked vault      (other account)
+Click counts    KV store         daily export         vault            1 day  4 h   rebuild
+ID block state  ID service DB    PITR                 2 zones          0      15 m  failover
+Config, infra   version control  remote + IaC         2 remotes        0      2 h   rebuild
+```
+
 Verify before launch: service quotas (tasks per service, table throughput limits, stream shard
 limits) and the published SLA of each chosen service; the composite availability is bounded by
 the serial dependencies, so check it against N1.

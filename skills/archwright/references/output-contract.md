@@ -45,7 +45,7 @@ words in the second column.
 | 6 | DECISIONS | One decision block per key decision |
 | 7 | FAILURE MODES | Single point of failure table from `design-review-checklist.md` first, then a table with component, failure, effect, detection, mitigation; residual risk below it. Standard and deep depth add the top edge cases (E1, E2, ...) from `edge-cases.md` as a second table |
 | 8 | SECURITY AND ABUSE | Threat and control table tied to trust boundaries |
-| 9 | DEPLOYMENT AND CLOUD MAPPING | Hosting model, service mapping, zones and region, network, identity, cost drivers, verify list |
+| 9 | DEPLOYMENT AND CLOUD MAPPING | Hosting model, service mapping, zones and region, network, identity, the data protection table from `data-management.md` (backup method, copies, RPO, RTO, tested), cost drivers, verify list |
 | 10 | OPERATIONS | SLIs and SLOs, alerts, rollout and migration, runbook hooks, cost note |
 | 11 | CODE SKELETON | Backend skeleton in the user's stack |
 | 12 | EVOLUTION | What changes at 10x, risks, revisit triggers, open questions |

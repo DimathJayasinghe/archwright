@@ -36,8 +36,8 @@ class LintOutputTests(unittest.TestCase):
 
     def test_empty_input_reports_missing_sections(self):
         findings = L.lint("")
-        self.assertEqual({f.code for f in findings}, {"MISSING_SECTION", "NO_SPOF_PASS"})
-        self.assertEqual(len(findings), 13)
+        self.assertEqual({f.code for f in findings}, {"MISSING_SECTION", "NO_SPOF_PASS", "NO_DATA_PROTECTION"})
+        self.assertEqual(len(findings), 14)
 
     def test_whitespace_only_input_does_not_crash(self):
         self.assertTrue(L.lint("   \n\n\t\n"))
@@ -208,6 +208,16 @@ class SpofTests(unittest.TestCase):
     def test_quick_and_decide_exempt(self):
         self.assertEqual(L.check_spof("x", "quick", "greenfield"), [])
         self.assertEqual(L.check_spof("x", "standard", "decide"), [])
+
+
+class DataProtectionTests(unittest.TestCase):
+    def test_missing_rpo_flagged(self):
+        codes = [f.code for f in L.check_data_protection("no targets", "standard", "greenfield")]
+        self.assertEqual(codes, ["NO_DATA_PROTECTION"])
+
+    def test_rpo_passes_and_quick_exempt(self):
+        self.assertEqual(L.check_data_protection("RPO 5 min", "standard", "production"), [])
+        self.assertEqual(L.check_data_protection("x", "quick", "greenfield"), [])
 
 
 if __name__ == "__main__":
