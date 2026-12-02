@@ -70,5 +70,6 @@ where read load demands it. Name the boundary between styles and the contract th
 If most answers are "one team, one cadence, uniform load, domain still changing," the answer is a
 modular monolith.
 
-Sources: Azure architecture styles guide, Fowler on microservices and monolith-first,
-microservices.io patterns (links in the repository's `docs/sources.md`).
+Sources: https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/,
+https://martinfowler.com/articles/microservices.html, https://martinfowler.com/bliki/MonolithFirst.html,
+https://microservices.io/patterns/index.html.

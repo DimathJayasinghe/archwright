@@ -93,4 +93,5 @@ Regional availability and quotas per project; current product naming (functions 
 modes); failover behavior of managed databases; limits for Cloud Run, Pub/Sub, and Cloud Tasks; pricing; SLAs.
 
 Sources: Google Cloud Architecture Framework (https://cloud.google.com/architecture/framework), Google Cloud
-Architecture Center (https://cloud.google.com/architecture), pricing calculator links in `docs/sources.md`.
+Architecture Center (https://cloud.google.com/architecture), pricing calculator
+(https://cloud.google.com/products/calculator).

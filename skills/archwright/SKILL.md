@@ -114,9 +114,9 @@ D3  <title>
 At least two real options, written as (a) and (b). "Because" contains an ID or a number: "A1 gives
 580 requests/s, one database handles it" is a reason; "simplifies operations" alone is not. "Best
 practice" and "scalable" are never reasons. "Revisit if" can be measured. Quick depth uses the same
-six-field blocks, three or four of them, never bullet summaries. Choose the technique from the triggers in `references/decisions-playbook.md`; a technique
-with no trigger is not recommended. Choose the architecture style with `references/architecture-styles.md`;
-the default is a modular monolith.
+six-field blocks, three or four of them, never bullet summaries. Choose the technique from the
+triggers in `references/decisions-playbook.md`; a technique with no trigger is not recommended. Choose
+the architecture style with `references/architecture-styles.md`; the default is a modular monolith.
 
 ## 4. Order of work
 
@@ -199,16 +199,23 @@ facts about an existing system "(inferred)".
 | Endpoints, pagination, errors, versioning, SLOs, rollout, runbooks, cost | `references/topic-api-and-operations.md` |
 | Test plan, contract tests, load tests, failure injection, migration checks | `references/topic-testing.md` |
 | Language models, retrieval over documents, embeddings, inference serving | `references/topic-ai-systems.md` |
-| A close design to compare against: rate limiter, notification service, social feed, chat, money movement | `references/designs/` files: `rate-limiter`, `notification-service`, `news-feed`, `chat`, `wallet` |
 | Analytics, ETL or ELT, streaming ingestion, warehouses and lakes, telemetry | `references/topic-data-pipelines.md` |
+| A close design to compare against: rate limiter, notification service, social feed, chat, money movement | `references/designs/` files: `rate-limiter`, `notification-service`, `news-feed`, `chat`, `wallet` |
 
-Open only the files the task needs.
+Open only the files the task needs. For a standard answer that is usually the worked example plus two
+or three rows above; reading every file makes the answer slower, not better.
 
 ## 9. Before you present
 
-If a shell is available, save the answer to a file and run `python3 scripts/lint_output.py <file>`
-(`python3 scripts/diagram.py stack` draws aligned boxes; add `--depth quick` for quick depth, and `--mode scaleup|decide|review|cost|cloud` for answers that
-are not a greenfield design; section checks only apply to the shape you chose); use `python3 scripts/napkin.py` for the arithmetic. Fix every
-finding. Without a shell, check by hand: all sections in order, lines under 100 columns, aligned box
-borders, every decision has six fields and two options, every referenced ID is defined, text diagram
-present, assumptions labeled, vendor facts flagged to verify.
+Script paths below are relative to this skill's folder; prefix that folder's path when you run them
+from another directory (for example `python3 .agents/skills/archwright/scripts/lint_output.py`).
+
+If a shell is available:
+1. `python3 scripts/napkin.py` for the arithmetic, `python3 scripts/diagram.py stack` for aligned boxes.
+2. Save the answer to a file and run `python3 scripts/lint_output.py <file>`. Add `--depth quick` for
+   quick depth and `--mode scaleup|decide|review|cost|cloud` for answers that are not a greenfield
+   design. Fix every finding.
+
+Without a shell, check by hand: all sections in order, lines under 100 columns, aligned box borders,
+every decision has six fields and two options, every referenced ID is defined, text diagram present,
+assumptions labeled, vendor facts flagged to verify.

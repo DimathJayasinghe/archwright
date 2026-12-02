@@ -43,7 +43,7 @@ words in the second column.
 | 4 | DATA MODEL AND API | Entities, keys, indexes, access patterns, consistency per operation, endpoints or events, idempotency and errors |
 | 5 | REQUEST FLOWS | Sequence diagrams for the main read path, main write path, and any critical asynchronous flow |
 | 6 | DECISIONS | One decision block per key decision |
-| 7 | FAILURE MODES | Table with component, failure, effect, detection, mitigation, residual risk |
+| 7 | FAILURE MODES | Table with component, failure, effect, detection, mitigation; residual risk below it |
 | 8 | SECURITY AND ABUSE | Threat and control table tied to trust boundaries |
 | 9 | DEPLOYMENT AND CLOUD MAPPING | Hosting model, service mapping, zones and region, network, identity, cost drivers, verify list |
 | 10 | OPERATIONS | SLIs and SLOs, alerts, rollout and migration, runbook hooks, cost note |
@@ -90,8 +90,10 @@ D3  Redirect status code
  2 KV store   zone loss   one replica set gone  lag alert       3 zones, quorum
 ```
 
-One row per component and per external dependency. Include "slow" and "wrong data" failures, not only
-"down". State residual risk after mitigation.
+Exactly these six columns (#, component, failure, effect, detect, mitigate), at most 100 columns wide.
+When a cell is long, wrap it onto the next line inside its own column, as the worked example does; do not
+add columns. One row per component and per external dependency. Include "slow" and "wrong data" failures,
+not only "down". Write the residual risk after mitigation as one line under the table.
 
 ## 6. Code skeleton rules
 
