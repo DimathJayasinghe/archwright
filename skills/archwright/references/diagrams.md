@@ -128,17 +128,23 @@ have re-counted each row.
 
 ## 8. Alignment checklist
 
-If a shell is available, let the helper draw vertical stacks of boxes. Each input line is a box
-(`Title | detail | detail`) or an arrow (`-> label`); all boxes share one width, so borders cannot
-drift:
+If a shell is available, let the helper draw the boxes. Each input line is a box
+(`Title | detail | detail`), a row of boxes side by side (`Cache | hot keys || DB | primary`), or an
+arrow (`-> label`). An arrow above a row fans out to every box in it; an arrow below a row merges them.
+Boxes share one width, so borders cannot drift. An arrow cannot join two rows; put a box between them.
 
 ```text
-printf 'Client | browser\n-> 1 HTTPS (sync)\nAPI | stateless\n' | python3 scripts/diagram.py stack
-python3 scripts/diagram.py stack --ascii spec.txt
+Client | browser
+-> 1 HTTPS
+API | stateless x3
+-> 2 read and write
+Cache | hot keys || Database | primary + replica || Queue | jobs
+-> 3 events
+Worker | async jobs
 ```
 
-Use it for the main container diagram, then add side branches by hand. Without a shell, follow the
-procedure below.
+Save that as `spec.txt` and run `python3 scripts/diagram.py stack spec.txt` (add `--ascii` when asked).
+Use it for the main container diagram. Without a shell, follow the procedure below.
 
 Build every box with this procedure instead of typing it freehand:
 

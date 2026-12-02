@@ -62,6 +62,34 @@ class DiagramTests(unittest.TestCase):
         out = diagram.render_stack(spec, max_width=100)
         self.assertTrue(all(len(l) <= 100 for l in out.split("\n")))
 
+    def test_row_fans_out_and_merges_and_passes_lint(self):
+        spec = ("Client | browser\n-> 1 HTTPS\nAPI | x3\n-> 2 rw\n"
+                "Cache | hot || DB | primary || Queue | jobs || Search | index\n-> 3 events\nWorker\n")
+        out = diagram.render_stack(spec)
+        lines = out.split("\n")
+        self.assertEqual(sum(line.count("▼") for line in lines), 6)  # 1 + 4 heads + 1
+        self.assertEqual(lint_output.lint("```text\n" + out + "\n```\n", "standard", 100, "review"), [])
+
+    def test_row_boxes_share_width(self):
+        out = diagram.render_stack("A | short || B | a much longer detail\n")
+        tops = [seg for seg in out.split("\n")[0].split() if seg]
+        self.assertEqual(len(tops), 2)
+        self.assertEqual(len(tops[0]), len(tops[1]))
+
+    def test_center_coinciding_with_row_box(self):
+        out = diagram.render_stack("API\n-> x\nA || B || C\n")
+        self.assertIn("┼", out)
+        out2 = diagram.render_stack("API\n-> x\nA || B\n", ascii_only=True)
+        self.assertTrue(all(ord(ch) < 128 for ch in out2))
+
+    def test_arrow_between_two_rows_rejected(self):
+        with self.assertRaises(ValueError):
+            diagram.render_stack("A || B\n-> x\nC || D\n")
+
+    def test_too_many_boxes_in_row_rejected(self):
+        with self.assertRaises(ValueError):
+            diagram.render_stack(" || ".join(f"Service {i} | detail" for i in range(8)))
+
     def test_cli_reads_stdin_and_exits_zero(self):
         r = subprocess.run([sys.executable, SCRIPT, "stack"], input=SPEC, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)

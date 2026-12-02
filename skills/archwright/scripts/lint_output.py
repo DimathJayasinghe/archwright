@@ -121,6 +121,9 @@ def check_box_alignment(text: str) -> list[Finding]:
                     d += 1
                 if d >= len(row) or row[d] != "┐":
                     continue
+                nxt = rows[r + 1] if r + 1 < len(rows) else ""
+                if any(col < len(nxt) and nxt[col] in "▼v" for col in (c, d)):
+                    continue  # a fan-out connector line with arrowheads under it, not a box top
                 closed = False
                 for r2 in range(r + 1, len(rows)):
                     below = rows[r2]
