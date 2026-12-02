@@ -56,14 +56,18 @@ It is meant to work on every frontier coding agent that supports the open
 bash tools/install.sh --agent claude --scope user      # ~/.claude/skills/archwright
 bash tools/install.sh --agent codex  --scope user      # ~/.agents/skills/archwright
 bash tools/install.sh --agent gemini --scope user      # ~/.agents/skills/archwright (alias)
+bash tools/install.sh --agent cursor --scope user      # ~/.agents/skills/archwright
+bash tools/install.sh --agent antigravity --scope user # ~/.gemini/config/skills/archwright
 bash tools/install.sh --agent opencode --scope project  # ./.agents/skills/archwright
 bash tools/install.sh --agent generic --dest /path/to/skills
 ```
 
 Add `--dry-run` to preview and `--scope project` to install into the current project. Skill
-locations for Claude Code, Codex, and Gemini CLI are documented by their vendors; opencode was seen to find a
-project-scope copy in `.agents/skills` (checked 2026-12-02); other agents are unverified (see `docs/skill-build-guide.md`, section 10). Start a new session and ask a system design
-question to activate the skill.
+locations for Claude Code, Codex, Gemini CLI, Cursor, and Antigravity are documented by their vendors
+(see `docs/sources.md`). For every agent except Claude Code, `--scope project` uses `.agents/skills`,
+the shared folder they all read. opencode was seen to find a project-scope copy there (checked
+2026-12-02); its user-scope folder and other agents are unverified. Start a new session and ask a system
+design question to activate the skill.
 
 Helper scripts (stdlib-only Python, run through `python3`):
 

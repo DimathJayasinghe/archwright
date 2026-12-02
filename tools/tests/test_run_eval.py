@@ -30,6 +30,22 @@ class CleanOpencodeOutputTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             run_eval.build_command("nope", "p", "/tmp", "/tmp/x")
 
+    def test_every_agent_has_a_command_and_skill_folder(self):
+        for agent in run_eval.AGENTS:
+            cmd = run_eval.build_command(agent, "hello", "/tmp", "/tmp/x")
+            self.assertIn("hello", cmd, agent)
+            self.assertTrue(run_eval.SKILL_DIRS[agent], agent)
+
+    def test_read_only_flags(self):
+        self.assertIn("plan", run_eval.build_command("claude", "p", "/tmp", "/x"))
+        self.assertIn("ask", run_eval.build_command("cursor", "p", "/tmp", "/x"))
+        self.assertIn("read-only", run_eval.build_command("codex", "p", "/tmp", "/x"))
+
+    def test_unknown_agent_cli_exits_2(self):
+        with self.assertRaises(SystemExit) as ctx:
+            run_eval.main(["--variant", "skill", "--agents", "nope", "--scenarios", "S-01"])
+        self.assertEqual(ctx.exception.code, 2)
+
     def test_opencode_command_has_prompt_last(self):
         cmd = run_eval.build_command("opencode", "hello", "/tmp", "/tmp/x")
         self.assertEqual(cmd[0], "opencode")

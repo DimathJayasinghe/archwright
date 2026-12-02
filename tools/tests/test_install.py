@@ -54,6 +54,8 @@ class InstallTests(unittest.TestCase):
             ("claude", "user"): os.path.join(home, ".claude", "skills", "archwright"),
             ("codex", "user"): os.path.join(home, ".agents", "skills", "archwright"),
             ("gemini", "user"): os.path.join(home, ".agents", "skills", "archwright"),
+            ("cursor", "user"): os.path.join(home, ".agents", "skills", "archwright"),
+            ("antigravity", "user"): os.path.join(home, ".gemini", "config", "skills", "archwright"),
         }
         for (agent, scope), expected in cases.items():
             r = run("--agent", agent, "--scope", scope, "--dry-run", home=home)

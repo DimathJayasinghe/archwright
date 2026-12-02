@@ -52,8 +52,30 @@ def build_command(agent: str, prompt: str, workdir: str, last_message_file: str)
         return ["gemini", "-p", prompt, "--approval-mode", "plan"]
     if agent == "opencode":
         return ["opencode", "run", "--standalone", "--archived", prompt]
+    if agent == "claude":
+        # --bare skips the author's own hooks, plugins, and instructions for a clean run; it needs
+        # an API key in the environment. Plan mode keeps the session read-only.
+        return ["claude", "-p", "--bare", "--permission-mode", "plan", prompt]
+    if agent == "cursor":
+        # Ask mode is read-only. Needs a prior `agent login` or CURSOR_API_KEY.
+        return ["cursor-agent", "-p", "--mode", "ask", "--output-format", "text", prompt]
+    if agent == "antigravity":
+        # Plan mode keeps the session read-only.
+        return ["agy", "-p", "--mode", "plan", prompt]
     raise ValueError(f"unsupported agent: {agent}")
 
+
+# Where each agent looks for project-scope skills (vendor docs, checked 2026-12-02; opencode seen
+# working). The skill is copied to every listed folder.
+SKILL_DIRS = {
+    "codex": [".agents/skills"],
+    "gemini": [".agents/skills", ".gemini/skills"],
+    "opencode": [".agents/skills"],
+    "claude": [".claude/skills"],
+    "cursor": [".agents/skills"],
+    "antigravity": [".agents/skills"],
+}
+AGENTS = sorted(SKILL_DIRS)
 
 ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 
@@ -105,8 +127,9 @@ def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int) -> 
         if fixture:
             shutil.copytree(fixture, workdir, dirs_exist_ok=True)
         if variant == "skill":
-            dest = os.path.join(workdir, ".agents", "skills", "archwright")
-            shutil.copytree(SKILL_SRC, dest, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+            for folder in SKILL_DIRS[agent]:
+                dest = os.path.join(workdir, folder, "archwright")
+                shutil.copytree(SKILL_SRC, dest, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         last_file = os.path.join(workdir, ".last-message.txt")
         env = dict(os.environ, GEMINI_CLI_TRUST_WORKSPACE="true")
         command = build_command(agent, prompt, workdir, last_file)
@@ -121,6 +144,8 @@ def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int) -> 
         model = ""
         if agent == "opencode":
             model, answer = opencode_answer(stdout, stderr)
+        elif agent in ("cursor", "antigravity", "claude"):
+            answer = ANSI_RE.sub("", stdout)
         if agent == "codex" and os.path.exists(last_file):
             with open(last_file, encoding="utf-8") as handle:
                 answer = handle.read()
@@ -143,12 +168,15 @@ def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int) -> 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--variant", choices=["baseline", "skill"], required=True)
-    parser.add_argument("--agents", default="codex", help="comma list: codex, gemini, opencode")
+    parser.add_argument("--agents", default="codex", help="comma list of: " + ", ".join(AGENTS))
     parser.add_argument("--scenarios", required=True)
     parser.add_argument("--run", type=int, default=1)
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--timeout", type=int, default=900)
     args = parser.parse_args(argv)
+    unknown = [a for a in args.agents.split(",") if a not in SKILL_DIRS]
+    if unknown:
+        parser.error(f"unknown agent(s): {', '.join(unknown)}; choose from {', '.join(AGENTS)}")
     jobs = [(a, s) for s in args.scenarios.split(",") for a in args.agents.split(",")]
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         futures = [pool.submit(run_one, a, s, args.variant, args.run, args.timeout) for a, s in jobs]
