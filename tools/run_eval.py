@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import json
 import os
 import re
 import shutil
@@ -119,6 +120,24 @@ def opencode_answer(stdout: str, stderr: str):
     return (model_err if model_err != "unknown" else model_out), answer
 
 
+# opencode stops a non-interactive run when the agent asks for a tool that needs approval (web search
+# cost S-01 and S-21 run 2). Denying web tools explicitly makes the agent continue without them.
+# Checked with opencode v2.4.3 on 2026-12-02.
+OPENCODE_CONFIG = {
+    "$schema": "https://opencode.ai/config.json",
+    "permission": {"webfetch": "deny", "websearch": "deny"},
+}
+
+
+def prepare_workdir(agent: str, workdir: str) -> None:
+    """Write per-agent settings that make unattended runs finish."""
+    if agent == "opencode":
+        path = os.path.join(workdir, "opencode.json")
+        if not os.path.exists(path):
+            with open(path, "w", encoding="utf-8") as handle:
+                json.dump(OPENCODE_CONFIG, handle, indent=2)
+
+
 def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int,
             skill_src: str = SKILL_SRC) -> str:
     prompt = load_prompt(scenario)
@@ -133,6 +152,7 @@ def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int,
             for folder in SKILL_DIRS[agent]:
                 dest = os.path.join(workdir, folder, "archwright")
                 shutil.copytree(skill_src, dest, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        prepare_workdir(agent, workdir)
         last_file = os.path.join(workdir, ".last-message.txt")
         env = dict(os.environ, GEMINI_CLI_TRUST_WORKSPACE="true")
         command = build_command(agent, prompt, workdir, last_file)

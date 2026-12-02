@@ -68,5 +68,22 @@ class ScenarioIdTests(unittest.TestCase):
             self.assertEqual(lint_results.scenario_id(name), "S-09")
 
 
+class PrepareWorkdirTests(unittest.TestCase):
+    def test_opencode_gets_web_denied_config(self):
+        import json
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            run_eval.prepare_workdir("opencode", d)
+            with open(os.path.join(d, "opencode.json"), encoding="utf-8") as h:
+                cfg = json.load(h)
+            self.assertEqual(cfg["permission"]["websearch"], "deny")
+
+    def test_other_agents_untouched(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            run_eval.prepare_workdir("codex", d)
+            self.assertEqual(os.listdir(d), [])
+
+
 if __name__ == "__main__":
     unittest.main()

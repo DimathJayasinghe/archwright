@@ -42,6 +42,12 @@ workspace skills (Gemini CLI documents the same alias; opencode was seen to find
 Lint every saved output with the right depth and mode: `python3 tools/lint_results.py evals/results`.
 Lint findings are a mechanical check only; rubric items R3, R5, R11, and others need a reader.
 
+## opencode web tools
+
+`run_eval.py` writes an `opencode.json` into each run folder that denies web search and web fetch.
+Without it, opencode cancels the whole run when the agent asks for web search (S-01, S-21 run 2).
+With it, the agent gets a refusal and continues. Checked with opencode v2.4.3 on 2026-12-02.
+
 ## Testing another agent once its access works
 
 `tools/run_eval.py` supports `codex`, `gemini`, `opencode`, `claude`, `cursor`, and `antigravity`. Each
