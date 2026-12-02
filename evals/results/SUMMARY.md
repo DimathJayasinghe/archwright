@@ -49,6 +49,17 @@ Honest reading: on review, explain, cost, and style questions the baseline was a
 skill adds structure and a few missing items. It adds the most on open design prompts and on sparse
 prompts, where the baseline answered with a question or a bare prose design.
 
+## New scenarios for the topic packs (2026-12-02, Codex, one run each)
+
+| Scenario | Baseline | With skill |
+| - | - | - |
+| S-18 retrieval assistant on Azure | Strong: server-side permission filters, flags a preview connector; Mermaid only, no numbers | Read `topic-ai-systems.md` and `cloud-azure.md`; permission-aware retrieval, 40 arithmetic lines, four decision blocks, failure table, verify flags. Renamed and merged the twelve sections into eight of its own titles (lint: 11 missing sections) |
+| S-19 analytics pipeline | Assumed 10 s freshness and went straight to managed Kafka and ClickHouse; no volume arithmetic | Proposed a 60 s target as N1, computed 23 page views/s and 1,160 events/s peak, chose micro-batch; lint clean |
+
+The routing table worked: in both runs the agent opened the matching topic and cloud files. S-18 shows
+that the agent still sometimes replaces the pinned section titles with its own, even after reading the
+standard worked example.
+
 ## Mechanical lint (informational, with the right depth and mode)
 
 Clean in run 3: S-01, S-05, S-10, S-14, S-15, S-16, S-17. Remaining findings:
