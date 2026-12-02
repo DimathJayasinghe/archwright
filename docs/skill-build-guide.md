@@ -705,7 +705,7 @@ tests exist for Codex only. M8 not started; it needs the owner.
 
 ## 14. Open questions for the owner
 
-1. Public release timing: stay private until M6, or open earlier for feedback?
+1. Public release timing: decided 2026-12-02, the repository is public at v0.1 (pre-release).
 2. Target depth of reference packs: breadth (every topic in the inventory) or depth on the top
    ten most common designs first? Default proposed: breadth in `references/`, depth in
    `designs/` for the 8 listed.

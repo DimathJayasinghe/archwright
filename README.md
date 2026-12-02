@@ -3,7 +3,7 @@
 > An agent skill that turns a vague product idea into a durable, reliable, industry-ready backend
 > architecture, and shows its reasoning in the terminal.
 
-**Status: v0.1 (pre-release, private).** The skill is installable and its helper scripts are tested
+**Status: v0.1 (pre-release, public).** The skill is installable and its helper scripts are tested
 (`python3 -m unittest discover -s tools/tests`). It ships a core `SKILL.md`; references for workflow,
 the output contract, estimation, decisions, diagrams, architecture styles, hosting, cloud mapping and
 foundations, per-cloud notes for AWS, Azure, and Google Cloud, review mode, and topic packs (data stores,
