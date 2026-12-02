@@ -73,7 +73,8 @@ and two crooked boxes. S-09 on Codex remains the known limit.
 Baselines ran for S-01, S-05, S-09, S-10, S-11. With the skill, S-09 finished: the agent wrote the
 constraint block, quick-depth sections, four decision blocks, and a failure table (lint: only eight
 over-wide failure-table lines). Codex never produced the constraint block in eight S-09 runs. The other
-with-skill runs (S-01, S-10, S-11 twice at 600 s and again at 1,500 s, S-05 once) timed out or hung:
+with-skill runs did not finish: S-01, S-10, S-11 timed out at 600 s; S-01 and S-11 failed again at
+1,500 s; S-05 hung and was stopped; S-10's 1,500 s retry was still running when this was written:
 with the skill, this model reads many files and is far slower than without it. So: the skill is found
 and followed on a second agent for one scenario; speed on slow models is an open problem.
 
