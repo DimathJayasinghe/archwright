@@ -113,6 +113,20 @@ After this check, SKILL.md requires hurried answers to show each rate as arithme
   survived, but the arithmetic was invented. Fix: `scripts/score.py`, a SCORE_MATH lint check, and a
   reference example from a different domain.
 
+## Claude Code, first runs (2026-12-02, skill at the v1.0.0 content)
+
+Run from the logged-in session with `--setting-sources project --strict-mcp-config` (none of the
+author's plugins, hooks, or output styles), allowed to run only the skill's scripts.
+
+| Scenario | Baseline (no skill) | With skill |
+| - | - | - |
+| S-22 clinic X-ray production plan | 124 lines; no SPOF pass, no RPO, no 3-2-1 | 549 lines, lint clean; 120 GB/day and about 44 TB/year; uploads bypass the app; HIPAA as a question; RPO per data class; 3-2-1; lifecycle; Follows line |
+| S-21 gift a course feature | 265 lines; 7 WIDTH | 657 lines; 7 WIDTH (101-105 columns), 2 DECISION_BECAUSE (D3, D4 reasons are sound but cite no requirement ID) |
+| S-10 ten million users | 69 lines; 11 sections missing | 467 lines, lint clean, full reply in the terminal |
+| S-09 hurried, Kafka | 69 lines; 7 sections missing | 146 lines, lint clean; correct arithmetic (1.2 orders/s); 4 decision blocks; pushes back on Kafka for orders at 4/s |
+
+Claude Code is the first agent to keep the format on S-09 under time pressure.
+
 ## Codex pass before v1.0.0 (skill at 1560a0d)
 
 | Run | Lint | Notes |

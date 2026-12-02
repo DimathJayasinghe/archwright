@@ -9,9 +9,10 @@ without the skill (`evals/results/SUMMARY.md`).
 
 | Agent | Status (checked 2026-12-02) |
 | - | - |
+| Claude Code | Tested: greenfield, hurried greenfield, production plan, feature design |
 | Codex CLI | Tested: greenfield, review, decide, production plan, feature design |
 | opencode | Tested: greenfield, production plan, feature design |
-| Claude Code, Gemini CLI, Cursor, Antigravity | Expected to work (they read the same Agent Skills format); not yet evaluated |
+| Gemini CLI, Cursor, Antigravity | Expected to work (they read the same Agent Skills format); not yet evaluated |
 
 Known limitation: under strong time pressure ("fast, no explanations") Codex keeps the arithmetic
 but may rename sections and skip decision blocks.
