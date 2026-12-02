@@ -102,8 +102,9 @@ A diagnostic question ("our database is at 90% CPU") is the scale-up shape: what
 the arithmetic, a small text diagram or option table with triggers, then the ordered steps with
 their costs. Do not stretch it to twelve sections.
 
-Formatting rules that never bend: plain monospace; diagrams and tables in code fences at most 100
-columns; no meaning carried by color or emoji; Unicode box characters (ASCII on request); a text
+Formatting rules that never bend: plain monospace; every line inside a code fence (diagrams, tables,
+requirement lists, communication maps, cards, SQL) at most 100 columns: wrap a long cell onto a
+continuation line indented under its column, never let the row run long; no meaning carried by color or emoji; Unicode box characters (ASCII on request); a text
 diagram is always present. Mermaid, if offered, comes after the text diagram and is never the only
 diagram. Section 5 uses sequence diagrams; add an activity or state diagram when a flow branches or an
 object has a lifecycle (`references/diagram-types.md` picks the view).

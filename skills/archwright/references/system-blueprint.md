@@ -57,6 +57,9 @@ Protocol choice: HTTPS with JSON for public and most internal calls; gRPC for hi
 between services you own; WebSocket or server-sent events for server push; a queue for work items; a log
 or stream for events many consumers replay. State the reason in a decision block when it is not HTTPS.
 
+Keep every row within 100 columns. When a cell is long, continue it on the next line, indented to
+the same column, or shorten it and move the detail to the endpoint card.
+
 ## 3. Feature design
 
 One sheet per feature. Keep it to what a builder needs.

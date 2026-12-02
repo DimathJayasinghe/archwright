@@ -113,6 +113,20 @@ After this check, SKILL.md requires hurried answers to show each rate as arithme
   survived, but the arithmetic was invented. Fix: `scripts/score.py`, a SCORE_MATH lint check, and a
   reference example from a different domain.
 
+## S-21 feature design (run 1, opencode, skill at 78b5dcf)
+
+- Baseline (360 s, 5,544 words): long and competent; transactions, refunds, expiry, and some duplicate
+  webhook handling. No communication map, no edge-case IDs, no decision blocks, no "Follows" line.
+- With skill (1,106 s, 5,645 words): "Follows" line naming C4, RFC 9457, outbox, idempotent consumers;
+  a seven-row communication map (C1 to C7) with timeout, retry, and idempotency per edge; endpoint cards
+  with ordered steps, transaction boundaries, the Stripe call outside the transaction, a row lock on
+  claim, and a same-recipient retry that returns success; E1 to E21 including duplicate webhook and
+  recipient already enrolled; decision blocks D1 to D8.
+- Defects: about 120 lines inside code fences over 100 columns (requirement rows, communication map,
+  edge-case table, SQL). Email bounce handling not covered. Fix: the width rule in SKILL.md now names
+  every fenced construct and says to wrap cells.
+- S-20 run 2 timed out at 1,500 s while S-21 ran on the same agent; nothing saved.
+
 ## Mechanical lint (informational, with the right depth and mode)
 
 Clean in run 3: S-01, S-05, S-10, S-14, S-15, S-16, S-17. Remaining findings:
