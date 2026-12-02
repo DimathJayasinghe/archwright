@@ -113,6 +113,18 @@ After this check, SKILL.md requires hurried answers to show each rate as arithme
   survived, but the arithmetic was invented. Fix: `scripts/score.py`, a SCORE_MATH lint check, and a
   reference example from a different domain.
 
+## S-22 production plan, no reference design (run 1, opencode, skill at 24980cd)
+
+- Baseline timed out at 2,400 s; nothing saved.
+- With skill: the full plan (768 lines, saved as `S-22-opencode-run1-full.md`) lints clean and meets
+  the scenario: 120 GB/day and 43.8 TB/year computed; pre-signed multipart upload straight to
+  storage; HIPAA and GDPR treated as questions to verify (BAA and DPA), not claimed; audit log;
+  3-2-1 backups with RPO per data class; lifecycle rules; SPOF table; "Follows" line.
+- Defect: the reply (75 lines) was again a summary pointing at the file, although this skill version
+  already said to present the full text. Two of the last three opencode runs did this. Fix: SKILL.md
+  now says the reply is the answer, the file is scratch and is deleted after the check, and a summary
+  pointing to a file is wrong however long the design is.
+
 ## S-10 run 12 (opencode, skill at 6129bb8)
 
 The full-reply fix worked: the reply is the complete answer (910 lines, decision blocks D1 onward with

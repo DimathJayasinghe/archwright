@@ -246,14 +246,14 @@ If a shell is available:
 1. `python3 scripts/napkin.py` for the arithmetic (`napkin.py chain` for path availability), `python3 scripts/diagram.py stack` for aligned boxes,
    `python3 scripts/score.py` for service-fit totals, `python3 scripts/scaffold_docs.py` to create
    design doc files.
-2. Save the answer to a file and run `python3 scripts/lint_output.py <file>`. Add `--depth quick` for
-   quick depth and `--mode scaleup|decide|review|cost|cloud|production|feature` for answers that are not a greenfield
-   design. Fix every finding.
-3. Present the linted text itself as the reply, complete: print the file and copy it exactly; do not
-   retype it, because retyped tables drift past 100 columns. Aim for 90 columns to leave a margin. The file is a scratch copy for the lint
-   check, not a place to move content: do not shorten the reply to a summary that points at the
-   file, and do not turn decision blocks into bullets. Only when the user asked for files does the
-   reply become a summary plus paths (`references/design-docs.md`).
+2. Write the draft to a scratch file and run `python3 scripts/lint_output.py <file>`. Add
+   `--depth quick` for quick depth and `--mode scaleup|decide|review|cost|cloud|production|feature`
+   for answers that are not a greenfield design. Fix every finding.
+3. Your reply is the answer. Print the linted file and send its full text as your reply, copied
+   exactly (retyped tables drift past 100 columns; aim for 90). Then delete the scratch file. A reply
+   that summarizes the design and points to a file is wrong, however long the design is: the user
+   reads the terminal, not your scratch space. Only when the user asked for files does the reply
+   become a summary plus paths (`references/design-docs.md`).
 
 Without a shell, check by hand: all sections in order, lines under 100 columns, aligned box borders,
 every decision has six fields and two options, every referenced ID is defined, text diagram present,
