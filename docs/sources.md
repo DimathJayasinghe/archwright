@@ -93,6 +93,22 @@ Checked on **2026-12-01**.
 | [Practical test pyramid](https://martinfowler.com/articles/practical-test-pyramid.html) | Testing strategy. |
 | [Blue-green](https://martinfowler.com/bliki/BlueGreenDeployment.html), [Canary](https://martinfowler.com/bliki/CanaryRelease.html), [Feature toggles](https://martinfowler.com/articles/feature-toggles.html), [Parallel change (expand/contract)](https://martinfowler.com/bliki/ParallelChange.html) | Safe delivery and schema evolution. |
 
+## 5b. Standards and patterns added 2026-12-02
+
+All returned HTTP 200 on 2026-12-02. ISO/IEC 25010 is cited by name only: iso.org returned 403 to
+automated checks (unverified link).
+
+| Source | Use |
+| - | - |
+| [arc42](https://arc42.org/overview) | Template for architecture documentation sections. |
+| [OpenAPI specification](https://spec.openapis.org/oas/latest.html) | Contract format for HTTP APIs. |
+| [AsyncAPI](https://www.asyncapi.com/docs) | Contract format for message and event channels. |
+| [CloudEvents](https://cloudevents.io/) | Common envelope for event data. |
+| [Semantic Versioning](https://semver.org/) | Version numbers that signal breaking changes. |
+| [OWASP Top 10](https://owasp.org/Top10/) | Most common web application risk categories. |
+| [Enterprise Integration Patterns](https://www.enterpriseintegrationpatterns.com/) | Catalog of messaging patterns. |
+| [Hexagonal architecture](https://alistair.cockburn.us/hexagonal-architecture/) | Ports and adapters, by its originator. |
+
 ## 6. Security
 
 | Source | Use in archwright |

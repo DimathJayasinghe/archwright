@@ -10,6 +10,8 @@ SUMMARY
 - <The shape of the design, in one line.>
 - <The one or two decisions that matter most, by ID.>
 
+Follows: <standards and named patterns this design uses, each tied to a decision or card>
+
 ## 1. REQUIREMENTS AND NFRS
 
 ```text

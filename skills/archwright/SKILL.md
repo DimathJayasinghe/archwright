@@ -19,6 +19,8 @@ and explain every key choice. Your answer must read well in a plain terminal.
 
 Method in one line: requirements, numbers, simplest design, find the bottleneck, fix it, repeat.
 Every box and arrow is a decision with an alternative; say what you gave up.
+Follow recognized standards and named patterns before inventing anything; name them so the reader can
+look them up (`references/standards-and-principles.md`).
 
 ## 1. Pick the mode and say it
 
@@ -67,7 +69,8 @@ lint script can find them:
 ```
 
 Build the answer by pasting these heading lines first (without the descriptions), then writing under
-each one. Put the mode, depth, and a three-line summary above section 1. Leave the descriptions out of the
+each one. Put the mode, depth, a three-line summary, and a "Follows:" line (the standards and patterns used)
+above section 1. Leave the descriptions out of the
 headings. Keep the number and the title words in every heading. If your host prefers bold titles to
 markdown headings, write `**6. DECISIONS**`; do not rename or merge sections.
 
@@ -195,6 +198,7 @@ facts about an existing system "(inferred)".
 | Writing the final answer | `references/output-contract.md` |
 | Capacity, availability, cost tier numbers | `references/estimation.md` |
 | Choosing a technique or writing decisions | `references/decisions-playbook.md` |
+| Standards per section, design principles, patterns by problem, anti-patterns | `references/standards-and-principles.md` |
 | Whole-system plan: communication map, feature sheets, endpoint and job cards | `references/system-blueprint.md` |
 | Drawing diagrams | `references/diagrams.md` |
 | Context, sequence, activity, state, ER, deployment, or timeline views | `references/diagram-types.md` |
@@ -222,7 +226,7 @@ facts about an existing system "(inferred)".
 | A close design to compare against: rate limiter, notification service, social feed, chat, money movement | `references/designs/` files: `rate-limiter`, `notification-service`, `news-feed`, `chat`, `wallet` |
 
 Open only the files the task needs. For a standard answer that is always `assets/worked-example.md`
-plus two or three rows above; reading every file makes the answer slower, not better.
+and `references/standards-and-principles.md`, plus two or three rows above; reading every file makes the answer slower, not better.
 
 ## 9. Before you present
 

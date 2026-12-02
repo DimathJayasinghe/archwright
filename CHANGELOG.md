@@ -16,6 +16,10 @@ Added:
 - `system-blueprint.md` and a feature-design mode: four zoom levels (system, communication, feature,
   endpoint), a communication map, feature sheets, endpoint cards with ordered steps and transaction
   boundaries, and job and event handler cards.
+- `standards-and-principles.md`: the recognized standard for each part of the answer (C4, arc42,
+  decision records, Twelve-Factor, RFC 9110 and 9457, OpenAPI, AsyncAPI, CloudEvents, OAuth 2.0, OWASP,
+  OpenTelemetry, SLOs, Well-Architected), design principles, patterns by problem, anti-patterns, and a
+  "Follows:" line under the summary.
 - `scripts/score.py` and a SCORE_MATH lint check for service-fit totals.
 - Eval scenarios S-20 (plan the move to production) and S-21 (design one feature end to end).
 

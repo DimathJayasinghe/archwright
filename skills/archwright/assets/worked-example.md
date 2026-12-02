@@ -10,6 +10,9 @@ SUMMARY
   store, click counting through an event stream off the critical path.
 - The two decisions that matter most: how codes are generated (D1) and 302 versus 301 (D3).
 
+Follows: C4 container view, decision records, Twelve-Factor stateless API, HTTP semantics (RFC 9110)
+for redirects, cache-aside (D2), event stream off the critical path (D5), idempotent create (D1), SLOs.
+
 ## 1. REQUIREMENTS AND NFRS
 
 ```text
