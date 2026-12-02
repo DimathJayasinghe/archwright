@@ -3,26 +3,18 @@
 > An agent skill that turns a vague product idea into a durable, reliable, industry-ready backend
 > architecture, and shows its reasoning in the terminal.
 
-**Status: v0.1 (pre-release, public); `main` is 0.2.0-dev with unreleased additions listed in
-[CHANGELOG.md](CHANGELOG.md).** The skill is installable and its helper scripts are tested
-(`python3 -m unittest discover -s tools/tests`). It ships a core `SKILL.md`; references for workflow,
-the output contract, estimation, decisions, diagrams, architecture styles, hosting, cloud mapping and
-foundations, per-cloud notes for AWS, Azure, and Google Cloud, review mode, and topic packs (data stores,
-caching, messaging, reliability, security, consistency, API and operations, testing, AI systems, data
-pipelines, foundations); five reference designs; two worked examples; and three helper scripts. See
-`docs/coverage.md` for what each file covers and what is still thin.
+**Status: v1.0.0 (stable, public).** Installable with one command, helper scripts tested
+(`python3 -m unittest discover -s tools/tests`), and evaluated against scenario prompts with and
+without the skill (`evals/results/SUMMARY.md`).
 
-Evidence so far (details in `evals/results/SUMMARY.md`):
+| Agent | Status (checked 2026-12-02) |
+| - | - |
+| Codex CLI | Tested: greenfield, review, decide, production plan, feature design |
+| opencode | Tested: greenfield, production plan, feature design |
+| Claude Code, Gemini CLI, Cursor, Antigravity | Expected to work (they read the same Agent Skills format); not yet evaluated |
 
-- Codex CLI: the author's rubric score rose from about 27% to about 84% across seven scenarios. Soft,
-  single-reader scoring, mostly one run per scenario.
-- opencode (with a free hosted model): a first smoke test shows the skill is found and followed; see
-  the summary for what was and was not run.
-- Not verified on Gemini CLI, Claude Code, Cursor, or other agents. Do not read this as "works on all
-  agents".
-
-Next: more runs per scenario to measure variance, a second reader for scoring, and smoke tests on more
-agents.
+Known limitation: under strong time pressure ("fast, no explanations") Codex keeps the arithmetic
+but may rename sections and skip decision blocks.
 
 ## What archwright will do
 
@@ -65,7 +57,7 @@ It is meant to work on every frontier coding agent that supports the open
 [Agent Skills](https://agentskills.io/specification) format (`SKILL.md` plus optional `references/`,
 `scripts/`, `assets/`), not just one vendor's.
 
-## Install (v0.1)
+## Install
 
 One command, with the open `skills` CLI (needs Node.js; it supports Claude Code, Codex, Cursor, OpenCode,
 and many other agents and writes to each one's skills folder):
@@ -75,7 +67,7 @@ npx skills add DimathJayasinghe/archwright        # into the current project
 npx skills add DimathJayasinghe/archwright -g     # for all your projects
 ```
 
-Manual install: download `archwright-v0.1.0.zip` from the
+Manual install: download `archwright-v1.0.0.zip` from the
 [releases page](https://github.com/DimathJayasinghe/archwright/releases) and unzip it into your agent's
 skills folder (for example `~/.agents/skills/` or `~/.claude/skills/`), so the result is
 `<skills folder>/archwright/SKILL.md`.
@@ -104,6 +96,9 @@ Helper scripts (stdlib-only Python, run through `python3`):
 
 ```bash
 python3 skills/archwright/scripts/napkin.py avail 99.95          # capacity and availability math
+python3 skills/archwright/scripts/napkin.py chain 99.99 99.9x3    # availability of a request path
+python3 skills/archwright/scripts/score.py < candidates.txt      # weighted service-fit scores
+python3 skills/archwright/scripts/scaffold_docs.py --set all     # architecture docs skeleton
 python3 skills/archwright/scripts/lint_output.py answer.md       # check an answer against the contract
 printf 'A | x\n-> 1 sync\nB | y\n' | python3 skills/archwright/scripts/diagram.py stack   # aligned boxes
 python3 -m unittest discover -s tools/tests -v                   # repository tests

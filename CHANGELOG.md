@@ -2,7 +2,7 @@
 
 All notable changes to the archwright skill. Dates are ISO 8601.
 
-## Unreleased (main is 0.2.0-dev)
+## v1.0.0 (2026-12-02), first stable release
 
 Added:
 - Production plan mode: `production-planning.md` (how each hosting model runs code, what the team
@@ -39,6 +39,8 @@ Added:
 - Eval scenarios S-20 (plan the move to production) and S-21 (design one feature end to end).
 
 Changed:
+- SPOF lint check also accepts a redundancy table without the word SPOF (Codex S-10 run 13).
+- Production plans list the SPOF and data protection tables as numbered parts.
 - `tools/build_release.sh` refuses to build when SKILL.md metadata.version does not match the tag.
 - README and `docs/coverage.md` describe the new capabilities and files.
 - Answers are presented in full (the linted file copied exactly), not summarized.

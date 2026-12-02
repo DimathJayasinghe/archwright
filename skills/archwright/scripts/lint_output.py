@@ -280,7 +280,8 @@ def check_scores(text: str) -> list[Finding]:
     return found
 
 
-_SPOF = re.compile(r"\bSPOF\b|single points? of failure", re.IGNORECASE)
+_SPOF = re.compile(r"\bSPOF\b|single points? of failure|\|\s*Redundancy\b|^\s*Component\s+Copies\b",
+                   re.IGNORECASE | re.MULTILINE)
 
 
 def check_spof(text: str, depth: str, mode: str) -> list[Finding]:

@@ -207,6 +207,8 @@ class SpofTests(unittest.TestCase):
     def test_spof_table_passes(self):
         self.assertEqual(L.check_spof("Component  SPOF?  Fix", "standard", "greenfield"), [])
         self.assertEqual(L.check_spof("no single point of failure", "deep", "production"), [])
+        self.assertEqual(L.check_spof("| Component | Redundancy or failure behavior |", "standard", "greenfield"), [])
+        self.assertEqual(L.check_spof("Component       Copies     Zones", "standard", "greenfield"), [])
 
     def test_quick_and_decide_exempt(self):
         self.assertEqual(L.check_spof("x", "quick", "greenfield"), [])

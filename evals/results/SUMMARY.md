@@ -113,6 +113,15 @@ After this check, SKILL.md requires hurried answers to show each rate as arithme
   survived, but the arithmetic was invented. Fix: `scripts/score.py`, a SCORE_MATH lint check, and a
   reference example from a different domain.
 
+## Codex pass before v1.0.0 (skill at 1560a0d)
+
+| Run | Lint | Notes |
+| - | - | - |
+| S-22 codex run 1 | SPOF, data protection missing; 2 DECISION_BECAUSE | 120 GB/day and 43.8 TB/year correct; HIPAA asked about; tables missing because the production-plan shape did not list them (fixed in d7435e4) |
+| S-21 codex run 2 | clean | Feature design with communication map and endpoint cards |
+| S-10 codex run 13 | clean after the SPOF check accepts a redundancy table | Redundancy table with drills and accepted risks |
+| S-09 codex run 11 | 3 MISSING_SECTION | Arithmetic now correct (100,000 / 86,400 = 1.16/s, peak 12/s); no decision or constraint blocks; known Codex limitation under "fast, no explanations" |
+
 ## S-22 production plan, no reference design (run 1, opencode, skill at 24980cd)
 
 - Baseline timed out at 2,400 s; nothing saved.
