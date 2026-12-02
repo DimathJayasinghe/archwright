@@ -113,6 +113,22 @@ After this check, SKILL.md requires hurried answers to show each rate as arithme
   survived, but the arithmetic was invented. Fix: `scripts/score.py`, a SCORE_MATH lint check, and a
   reference example from a different domain.
 
+## S-20 production plan (run 2, opencode, skill at 001eba0)
+
+Ran alone with a 2,400 s limit; finished in 843 s. Full plan (805 lines) saved as
+`S-20-opencode-run2-full.md`.
+- Lint on the full plan: zero findings. All 27 service-fit rows add up (run 1: 27 wrong); the answer
+  says the totals came from `score.py`. No width violations.
+- "Follows" line present (C4, decision records, Twelve-Factor, modular monolith, and more).
+- Napkin math recomputed by hand: 20,000 x 2.5 / 7 = 7,143 bookings/day; 9,000 / 86,400 = 0.10/s;
+  28,000 emails/day = 0.32/s and about 840,000/month; booking storage 14.8 GB over 5 years with 3
+  copies. All correct.
+- Content: PaaS chosen over serverless containers and Kubernetes with scores; locked or conditional
+  booking update plus a unique index; waitlist promotion in the same transaction; UTC plus venue time
+  zone and daylight saving; E1 to E20; 20-row failure table; nine readiness gates; phased go-live with
+  cutover that keeps real email off until verified; D1 to D11.
+- Small error: calls serverless containers "one point down" from PaaS; the gap is 3 points.
+
 ## S-21 feature design (run 1, opencode, skill at 78b5dcf)
 
 - Baseline (360 s, 5,544 words): long and competent; transactions, refunds, expiry, and some duplicate
