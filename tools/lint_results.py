@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import collections
 import glob
+import re
 import os
 import sys
 
@@ -31,13 +32,19 @@ SHAPES = {
 }
 
 
+def scenario_id(filename: str) -> str:
+    """Return the scenario id (for example S-09) from a result file name."""
+    match = re.match(r"(S-\d+)-", filename)
+    return match.group(1) if match else filename
+
+
 def main(argv=None) -> int:
     dirs = (argv if argv else [os.path.join(ROOT, "evals", "results")])
     total = 0
     for directory in dirs:
         for path in sorted(glob.glob(os.path.join(directory, "S-*-run*.md"))):
             name = os.path.basename(path)
-            scenario = name.split("-codex")[0].split("-gemini")[0]
+            scenario = scenario_id(name)
             depth, mode = SHAPES.get(scenario, ("standard", "greenfield"))
             with open(path, encoding="utf-8") as handle:
                 findings = lint_output.lint(handle.read(), depth, 100, mode)
