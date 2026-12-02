@@ -119,7 +119,8 @@ def opencode_answer(stdout: str, stderr: str):
     return (model_err if model_err != "unknown" else model_out), answer
 
 
-def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int) -> str:
+def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int,
+            skill_src: str = SKILL_SRC) -> str:
     prompt = load_prompt(scenario)
     outdir = os.path.join(ROOT, "evals", "baselines" if variant == "baseline" else "results")
     os.makedirs(outdir, exist_ok=True)
@@ -131,7 +132,7 @@ def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int) -> 
         if variant == "skill":
             for folder in SKILL_DIRS[agent]:
                 dest = os.path.join(workdir, folder, "archwright")
-                shutil.copytree(SKILL_SRC, dest, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+                shutil.copytree(skill_src, dest, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         last_file = os.path.join(workdir, ".last-message.txt")
         env = dict(os.environ, GEMINI_CLI_TRUST_WORKSPACE="true")
         command = build_command(agent, prompt, workdir, last_file)
@@ -175,13 +176,16 @@ def main(argv=None) -> int:
     parser.add_argument("--run", type=int, default=1)
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--timeout", type=int, default=900)
+    parser.add_argument("--skill-src", default=SKILL_SRC,
+                        help="skill folder to test (default: skills/archwright; use an installed copy "
+                             "to test a release)")
     args = parser.parse_args(argv)
     unknown = [a for a in args.agents.split(",") if a not in SKILL_DIRS]
     if unknown:
         parser.error(f"unknown agent(s): {', '.join(unknown)}; choose from {', '.join(AGENTS)}")
     jobs = [(a, s) for s in args.scenarios.split(",") for a in args.agents.split(",")]
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        futures = [pool.submit(run_one, a, s, args.variant, args.run, args.timeout) for a, s in jobs]
+        futures = [pool.submit(run_one, a, s, args.variant, args.run, args.timeout, args.skill_src) for a, s in jobs]
         for future in futures:
             try:
                 print(future.result(), flush=True)

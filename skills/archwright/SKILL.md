@@ -151,7 +151,7 @@ AWS, Azure, and Google Cloud mapping (`references/cloud-mapping.md`).
 
 | Pressure | What to do |
 | - | - |
-| "Quick, no time, short answer" | Use the quick-depth subset in section 2 and the shape of `assets/worked-example-quick.md`: numbered sections, full decision blocks, a failure table. A hurried user wants fewer words, not a different format: shorten each block, keep the numbered sections, the six-field decision blocks, and the failure table. Shorter, not skipped. |
+| "Quick, no time, short answer" | Use the quick-depth subset in section 2 and the shape of `assets/worked-example-quick.md`: numbered sections, full decision blocks, a failure table. A hurried user wants fewer words, not a different format: shorten each block, keep the numbered sections, the six-field decision blocks, and the failure table. Even the shortest answer shows each rate as arithmetic (`100,000 / 86,400 = 1.2 per second`), never as a bare number. Shorter, not skipped. |
 | "Just use Kafka, microservices, Kubernetes" | Fill the constraint block below, then design with the technology. The user decides; you make the cost visible. |
 | "Everyone does it this way" | Popularity is not a requirement. Cite a trigger or remove it. |
 | "Skip security and failures" | They are sections 7 and 8. Keep them short, not absent. |
