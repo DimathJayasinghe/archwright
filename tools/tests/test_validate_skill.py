@@ -97,6 +97,19 @@ class ValidateSkillTests(unittest.TestCase):
                         refs={"references/a.md": "# A\n\nWhen to read this: for tests.\n"})
         self.assertEqual(V.validate(d2), [])
 
+    def test_repo_only_reference_flagged(self):
+        d = make_skill(self.root, skill_md=GOOD_FM + "Links are in `docs/sources.md`.\n")
+        self.assertEqual(self.codes(d), ["REPO_ONLY_REF"])
+
+    def test_vendor_name_flagged_in_reference(self):
+        d = make_skill(self.root, skill_md=GOOD_FM + "body\n",
+                       refs={"references/a.md": "When to read this: x.\n\nRun it in Codex.\n"})
+        self.assertEqual(self.codes(d), ["VENDOR_NAME"])
+
+    def test_cloud_vendor_names_allowed(self):
+        d = make_skill(self.root, skill_md=GOOD_FM + "AWS, Azure, and Google Cloud are fine.\n")
+        self.assertEqual(V.validate(d), [])
+
     def test_reference_nesting_limited_to_designs(self):
         hdr = "# X\n\nWhen to read this: always.\n"
         d = make_skill(self.root, skill_md=GOOD_FM,

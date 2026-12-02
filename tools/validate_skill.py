@@ -96,6 +96,31 @@ def validate(skill_dir: str) -> list[str]:
                         head = "".join(handle.readline() for _ in range(5))
                     if "when to read this" not in head.lower():
                         problems.append(f"REF_HEADER: {rel} must say 'When to read this' within its first 5 lines")
+    problems.extend(_check_shipped_text(skill_dir))
+    return problems
+
+
+# Paths that exist only in the development repository, not in an installed skill.
+REPO_ONLY_RE = re.compile(r"`((?:docs|tools|evals)/[^`\s]+)`")
+# Agent products the shipped skill must not name (tool-neutral rule in AGENTS.md).
+VENDOR_RE = re.compile(r"\b(Claude|Codex|Gemini CLI|Cursor|Copilot|opencode|ChatGPT)\b")
+
+
+def _check_shipped_text(skill_dir: str) -> list[str]:
+    problems = []
+    for folder, _dirs, files in os.walk(skill_dir):
+        for filename in sorted(files):
+            if not filename.endswith(".md"):
+                continue
+            path = os.path.join(folder, filename)
+            rel = os.path.relpath(path, skill_dir)
+            with open(path, encoding="utf-8") as handle:
+                for number, line in enumerate(handle, 1):
+                    for ref in REPO_ONLY_RE.findall(line):
+                        problems.append(f"REPO_ONLY_REF: {rel}:{number} refers to {ref}, which is not shipped")
+                    vendor = VENDOR_RE.search(line)
+                    if vendor:
+                        problems.append(f"VENDOR_NAME: {rel}:{number} names {vendor.group(1)!r}; keep skill text tool-neutral")
     return problems
 
 
