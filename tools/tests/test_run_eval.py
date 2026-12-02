@@ -41,7 +41,9 @@ class CleanOpencodeOutputTests(unittest.TestCase):
             self.assertTrue(run_eval.SKILL_DIRS[agent], agent)
 
     def test_read_only_flags(self):
-        self.assertIn("plan", run_eval.build_command("claude", "p", "/tmp", "/x"))
+        cmd = run_eval.build_command("claude", "p", "/tmp", "/x")
+        self.assertIn("--setting-sources", cmd)
+        self.assertEqual(cmd[cmd.index("--setting-sources") + 1], "project")
         self.assertIn("ask", run_eval.build_command("cursor", "p", "/tmp", "/x"))
         self.assertIn("read-only", run_eval.build_command("codex", "p", "/tmp", "/x"))
 

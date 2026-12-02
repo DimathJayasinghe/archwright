@@ -58,7 +58,7 @@ agent reads (`.agents/skills`, or `.claude/skills` for Claude Code).
 | Agent | Before the first run | Status on 2026-12-02 |
 | - | - | - |
 | Gemini CLI | Fix the account tier error | Blocked: `IneligibleTierError` |
-| Claude Code | Set an API key; `--bare` skips your own plugins and instructions | Not run |
+| Claude Code | Logged-in session; `--setting-sources project --strict-mcp-config` isolates it from your plugins and hooks | Tested 2026-12-02 |
 | Cursor | Run `agent login` or set `CURSOR_API_KEY` | Blocked: login required |
 | Antigravity | Make `agy -p "hi"` answer | Blocked: "empty conversation id" |
 
@@ -77,8 +77,9 @@ only questions), shows arithmetic, and writes decision blocks. Record the result
 ## Known limits
 
 - Usable test subjects so far: Codex CLI and opencode (checked 2026-12-02). Gemini CLI failed with a tier
-  error; Antigravity (`agy`) failed to start a conversation; Cursor's agent needs a login; Claude Code can
-  run clean only with an API key (`--bare`), which this repository does not use.
+  error; Antigravity (`agy`) failed to start a conversation; Cursor's agent needs a login. Claude Code runs
+  from the logged-in session, isolated from the author's plugins and hooks with `--setting-sources project
+  --strict-mcp-config`.
 - opencode runs a free hosted model here (`seaglass-alpha-free` in the probes; named in output headers
   from the commit that parses stderr onward; the first opencode runs say "not recorded"). It is not a frontier model and may
   read the author's global instruction files, so read its results as a robustness check, not a benchmark.

@@ -54,9 +54,11 @@ def build_command(agent: str, prompt: str, workdir: str, last_message_file: str)
     if agent == "opencode":
         return ["opencode", "run", "--standalone", "--archived", prompt]
     if agent == "claude":
-        # --bare skips the author's own hooks, plugins, and instructions for a clean run; it needs
-        # an API key in the environment. Plan mode keeps the session read-only.
-        return ["claude", "-p", "--bare", "--permission-mode", "plan", prompt]
+        # Uses the logged-in session. --setting-sources project skips the author's user settings
+        # (hooks, plugins, output styles) and --strict-mcp-config skips their MCP servers; project
+        # skills still load. Checked 2026-12-02: the run saw archwright and none of the author's
+        # plugins. Default permission mode in -p denies writes and shell, keeping it read-only.
+        return ["claude", "-p", "--setting-sources", "project", "--strict-mcp-config", prompt]
     if agent == "cursor":
         # Ask mode is read-only. Needs a prior `agent login` or CURSOR_API_KEY.
         return ["cursor-agent", "-p", "--mode", "ask", "--output-format", "text", prompt]
