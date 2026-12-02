@@ -2,7 +2,7 @@
 
 All notable changes to the archwright skill. Dates are ISO 8601.
 
-## Unreleased
+## Unreleased (main is 0.2.0-dev)
 
 Added:
 - Production plan mode: `production-planning.md` (how each hosting model runs code, what the team
@@ -39,6 +39,9 @@ Added:
 - Eval scenarios S-20 (plan the move to production) and S-21 (design one feature end to end).
 
 Changed:
+- `tools/build_release.sh` refuses to build when SKILL.md metadata.version does not match the tag.
+- README and `docs/coverage.md` describe the new capabilities and files.
+- Answers are presented in full (the linted file copied exactly), not summarized.
 - Hurried answers must still show each rate as arithmetic.
 - Gaps between candidates described in words must state the computed difference.
 - Email bounce and complaint handling added to the edge-case pass.

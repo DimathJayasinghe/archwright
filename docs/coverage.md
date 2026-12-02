@@ -51,7 +51,26 @@ Beyond the baseline: cloud and hosting (`hosting-models.md`, `cloud-mapping.md`,
 (`topic-data-pipelines.md`), reviews of existing systems (`review-mode.md`), architecture styles
 (`architecture-styles.md`).
 
-Beyond the baseline there is also `designs/wallet.md` for money movement.
+Beyond the baseline there is also `designs/wallet.md` for money movement and `designs/booking.md`
+for capacity bookings.
+
+Cross-cutting references added after v0.1.0 (checked 2026-12-02):
+
+| Need | File |
+| - | - |
+| Every backend decision by topic area, in the course order | `backend-decisions-catalog.md` |
+| Database handling, migrations, locking, storage, backups, recovery | `data-management.md` |
+| Going live: hosting behavior, readiness gates, cutover, launch | `production-planning.md` |
+| Scoring service fit | `service-selection.md`, `scripts/score.py` |
+| Edge cases | `edge-cases.md` |
+| Communication map, feature sheets, endpoint and job cards | `system-blueprint.md` |
+| Standards, principles, patterns, anti-patterns | `standards-and-principles.md` |
+| Single point of failure pass and review checks | `design-review-checklist.md`, `napkin.py chain` |
+| Diagram types | `diagram-types.md` |
+| Design documents as files | `design-docs.md`, `scripts/scaffold_docs.py` |
+
+A23 real-time and A24 redundancy are now also covered by `system-blueprint.md` and
+`design-review-checklist.md`; A12 replication, A18 transactions, and A19 files by `data-management.md`.
 
 Known gaps to fill next: deeper real-time (WebSocket gateway, presence);
 multi-region

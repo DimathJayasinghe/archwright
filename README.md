@@ -3,7 +3,8 @@
 > An agent skill that turns a vague product idea into a durable, reliable, industry-ready backend
 > architecture, and shows its reasoning in the terminal.
 
-**Status: v0.1 (pre-release, public).** The skill is installable and its helper scripts are tested
+**Status: v0.1 (pre-release, public); `main` is 0.2.0-dev with unreleased additions listed in
+[CHANGELOG.md](CHANGELOG.md).** The skill is installable and its helper scripts are tested
 (`python3 -m unittest discover -s tools/tests`). It ships a core `SKILL.md`; references for workflow,
 the output contract, estimation, decisions, diagrams, architecture styles, hosting, cloud mapping and
 foundations, per-cloud notes for AWS, Azure, and Google Cloud, review mode, and topic packs (data stores,
@@ -42,6 +43,20 @@ Given a requirement, a scope, or an existing codebase, an agent with this skill 
    for verification.
 6. **Review** an existing system or repo the same way (explain the architecture as it is, then
    find the risks).
+7. **Plan production**: how the chosen hosting model actually runs the app, each service scored
+   against stated criteria (totals computed by a script), readiness gates, a phased go-live with
+   cutover and rollback, and a launch-day watch list.
+8. **Plan the whole system down to each endpoint**: a communication map (sync or async, timeout,
+   retry, idempotency per edge), feature sheets with states and events, and endpoint cards with
+   ordered steps and transaction boundaries.
+9. **Follow the standards**: names the standards and patterns it uses (C4, decision records,
+   Twelve-Factor, HTTP and problem-details RFCs, OpenAPI, AsyncAPI, OAuth 2.0, OWASP,
+   OpenTelemetry, SLOs, Well-Architected), runs a required single-point-of-failure pass, an
+   edge-case pass, and a review checklist, and plans database handling, storage, and backups
+   (3-2-1 with an immutable copy, RPO and RTO per data class, restore drills).
+10. **Write the design as files** when asked: overview, diagrams (context, container, sequence,
+    activity, state, data model, deployment, timeline), decision records, production plan, edge
+    cases, runbooks, and one file per feature.
 
 It covers the mainstream architecture styles (modular monolith, microservices, event-driven,
 serverless, CQRS, cell-based, data pipelines, and more) and says when each is the wrong tool.

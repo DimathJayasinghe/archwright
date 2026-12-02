@@ -5,6 +5,11 @@ set -euo pipefail
 VERSION="${1:?usage: bash tools/build_release.sh vX.Y.Z}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
+SKILL_VERSION="$(sed -n 's/^  version: "\(.*\)"$/\1/p' skills/archwright/SKILL.md)"
+if [ "v$SKILL_VERSION" != "$VERSION" ]; then
+  echo "SKILL.md metadata.version is '$SKILL_VERSION'; set it to '${VERSION#v}' before releasing $VERSION" >&2
+  exit 1
+fi
 python3 tools/validate_skill.py skills/archwright
 python3 -m unittest discover -s tools/tests >/dev/null 2>&1 || { echo "tests failed" >&2; exit 1; }
 mkdir -p dist
