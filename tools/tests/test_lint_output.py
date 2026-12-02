@@ -190,5 +190,11 @@ class LintOutputTests(unittest.TestCase):
             self.assertEqual((ok.returncode, ok.stdout), (0, ""))
 
 
+
+class DashDefinitionTests(unittest.TestCase):
+    def test_bold_id_with_em_dash_is_a_definition(self):
+        text = "- **F1 \u2014 Grounded answers:** cite sources.\n\nThe design meets F1.\n"
+        self.assertEqual([f for f in L.check_references(text) if f.code == "UNDEFINED_REF"], [])
+
 if __name__ == "__main__":
     unittest.main()
