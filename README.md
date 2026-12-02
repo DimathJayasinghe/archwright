@@ -4,16 +4,24 @@
 > architecture, and shows its reasoning in the terminal.
 
 **Status: v0.1 (pre-release, private).** The skill is installable and its helper scripts are tested
-(`python3 -m unittest discover -s tools/tests`). It ships a core `SKILL.md`, seventeen reference files
-(workflow, output contract, estimation, decisions, diagrams, architecture styles, hosting, three cloud
-files, review mode, seven topic packs), two worked examples, and three helper scripts.
+(`python3 -m unittest discover -s tools/tests`). It ships a core `SKILL.md`; references for workflow,
+the output contract, estimation, decisions, diagrams, architecture styles, hosting, cloud mapping and
+foundations, per-cloud notes for AWS, Azure, and Google Cloud, review mode, and topic packs (data stores,
+caching, messaging, reliability, security, consistency, API and operations, testing, AI systems, data
+pipelines, foundations); five reference designs; two worked examples; and three helper scripts. See
+`docs/coverage.md` for what each file covers and what is still thin.
 
-Evidence so far: on Codex CLI only, the skill raised the author's rubric score from about 27% to about
-84% across seven scenarios (`evals/results/SUMMARY.md`). That is a soft, single-reader number from one
-agent. It has **not** been verified on Gemini CLI, Claude Code, or any other agent, and one failure
-(hurried prompts with a named technology) is unresolved. Do not read this as "works on all agents".
-Per-cloud deep dives, reference designs, and cross-agent smoke tests come next
-(`docs/superpowers/plans/`).
+Evidence so far (details in `evals/results/SUMMARY.md`):
+
+- Codex CLI: the author's rubric score rose from about 27% to about 84% across seven scenarios. Soft,
+  single-reader scoring, mostly one run per scenario.
+- opencode (with a free hosted model): a first smoke test shows the skill is found and followed; see
+  the summary for what was and was not run.
+- Not verified on Gemini CLI, Claude Code, Cursor, or other agents. Do not read this as "works on all
+  agents".
+
+Next: more runs per scenario to measure variance, a second reader for scoring, and smoke tests on more
+agents.
 
 ## What archwright will do
 
@@ -48,12 +56,13 @@ It is meant to work on every frontier coding agent that supports the open
 bash tools/install.sh --agent claude --scope user      # ~/.claude/skills/archwright
 bash tools/install.sh --agent codex  --scope user      # ~/.agents/skills/archwright
 bash tools/install.sh --agent gemini --scope user      # ~/.agents/skills/archwright (alias)
+bash tools/install.sh --agent opencode --scope project  # ./.agents/skills/archwright
 bash tools/install.sh --agent generic --dest /path/to/skills
 ```
 
 Add `--dry-run` to preview and `--scope project` to install into the current project. Skill
-locations for Claude Code, Codex, and Gemini CLI are documented by their vendors; other agents are
-unverified (see `docs/skill-build-guide.md`, section 10). Start a new session and ask a system design
+locations for Claude Code, Codex, and Gemini CLI are documented by their vendors; opencode was seen to find a
+project-scope copy in `.agents/skills` (checked 2026-12-02); other agents are unverified (see `docs/skill-build-guide.md`, section 10). Start a new session and ask a system design
 question to activate the skill.
 
 Helper scripts (stdlib-only Python, run through `python3`):
