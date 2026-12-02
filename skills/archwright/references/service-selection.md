@@ -47,6 +47,10 @@ and state them; a typical weighting is shown.
 ## 4. The suitability table
 
 Write it in a code fence, at most 100 columns. Weighted total = sum of score x weight, out of 50.
+Never add the totals in your head. If a shell is available, write one line per candidate
+(`name: fit ops rel cost lock team`) and run `python3 scripts/score.py --role <role>`; paste its table.
+Without a shell, write the sum out for every row, not only the chosen one. The lint script recomputes
+every total and flags any that are wrong.
 
 ```text
 Role: relational database   weights: fit 3, ops 2, rel 2, cost 1.5, lock 0.5, team 1
@@ -81,13 +85,18 @@ request limit", "egress cost passes the compute cost". That line becomes the dec
 
 ## 7. Example
 
-A booking API at about 50 requests per second peak, one region, a team of three with Node.js experience:
+A nightly image-resize batch: 200,000 files a night, must finish in 4 hours, team of two. Scores
+come from this workload; a different system gets different scores. Never reuse these numbers.
 
 ```text
-Role: compute   weights: fit 3, ops 2, rel 2, cost 1.5, lock 0.5, team 1
-Candidate                 Fit Ops Rel Cost Lock Team  Total  Verdict
-Serverless containers      5   5   4   4    3    4    44.5   chosen: strong fit
-Platform as a service      4   5   4   4    3    5    42.5   good alternative
-Managed Kubernetes         4   2   4   3    4    2    32.5   platform work not justified
-Stops fitting when: long-lived connections or steady load make reserved instances cheaper
+Role: compute (nightly batch)   weights: fit 3, ops 2, rel 2, cost 1.5, lock 0.5, team 1
+Candidate                   Fit  Ops  Rel Cost Lock Team   Total  Rating
+Serverless containers         5    4    4    4    3    4    42.5  strong fit
+Functions + managed queue     4    5    4    5    3    3    42.0  strong fit
+VMs in a scaling group        4    2    3    4    5    3    33.5  acceptable
+Top: Serverless containers = 5x3 + 4x2 + 4x2 + 4x1.5 + 3x0.5 + 4x1 = 42.5
+Stops fitting when: a single file takes longer than the platform's request or job time limit
 ```
+
+The top two are within one point: say so, and let the tie-breaker be the criterion this system
+cares most about (here, finishing inside the window, which favors no per-invocation time limit).

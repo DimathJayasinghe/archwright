@@ -229,6 +229,46 @@ def check_emoji(text: str) -> list[Finding]:
     return found
 
 
+_SCORE_ROW = re.compile(r"(?:^|\s)([1-5])\s+([1-5])\s+([1-5])\s+([1-5])\s+([1-5])\s+([1-5])\s+(\d{1,2}(?:\.\d+)?)(?:\s|$)")
+_WEIGHT_WORDS = ("fit", "ops", "rel", "cost", "lock", "team")
+DEFAULT_WEIGHTS = (3.0, 2.0, 2.0, 1.5, 0.5, 1.0)
+
+
+def _weights_in(line: str):
+    """Return six weights if the line states them, e.g. 'fit 3, ops 2' or 'Fit(3) Ops(2)'."""
+    low = line.lower()
+    if "weight" not in low and not re.search(r"fit\s*\(\s*\d", low):
+        return None
+    values = []
+    for word in _WEIGHT_WORDS:
+        m = re.search(word + r"\s*(?:\(|=|:)?\s*(\d+(?:\.\d+)?)", low)
+        if not m:
+            return None
+        values.append(float(m.group(1)))
+    return tuple(values)
+
+
+def check_scores(text: str) -> list[Finding]:
+    """Recompute weighted service-fit totals (six 1-5 scores followed by a total)."""
+    found = []
+    weights = DEFAULT_WEIGHTS
+    for number, line in enumerate(_normalize(text).split("\n"), start=1):
+        stated = _weights_in(line)
+        if stated:
+            weights = stated
+            continue
+        m = _SCORE_ROW.search(line)
+        if not m:
+            continue
+        scores = [int(g) for g in m.groups()[:6]]
+        claimed = float(m.group(7))
+        actual = sum(s * w for s, w in zip(scores, weights))
+        if abs(actual - claimed) > 0.05:
+            found.append(Finding("SCORE_MATH", number,
+                                 f"weighted total is {actual:g}, not {claimed:g}; use scripts/score.py"))
+    return found
+
+
 def check_decide_has_block(text: str) -> list[Finding]:
     if _decision_blocks(text):
         return []
@@ -244,6 +284,7 @@ def lint(text: str, depth: str = "standard", max_width: int = 100, mode: str = "
         + check_decisions(text)
         + check_references(text)
         + check_emoji(text)
+        + check_scores(text)
     )
     if mode == "decide":
         found += check_decide_has_block(text)

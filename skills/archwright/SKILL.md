@@ -227,7 +227,8 @@ Script paths below are relative to this skill's folder; prefix that folder's pat
 from another directory (for example `python3 .agents/skills/archwright/scripts/lint_output.py`).
 
 If a shell is available:
-1. `python3 scripts/napkin.py` for the arithmetic, `python3 scripts/diagram.py stack` for aligned boxes.
+1. `python3 scripts/napkin.py` for the arithmetic, `python3 scripts/diagram.py stack` for aligned boxes,
+   `python3 scripts/score.py` for service-fit totals.
 2. Save the answer to a file and run `python3 scripts/lint_output.py <file>`. Add `--depth quick` for
    quick depth and `--mode scaleup|decide|review|cost|cloud` for answers that are not a greenfield
    design. Fix every finding.

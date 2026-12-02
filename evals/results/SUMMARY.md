@@ -99,6 +99,20 @@ decisions judged against the numbers, review findings compared with the planted 
 
 After this check, SKILL.md requires hurried answers to show each rate as arithmetic. Not yet re-tested.
 
+## S-20 production plan (run 1, opencode)
+
+- Baseline: names one AWS stack and a simpler fallback, with no criteria or scores. No numbers. Some
+  edge cases (overbooking, idempotent email, UTC plus venue zone), but no daylight saving, no
+  upload limits, and no failure table. Its detail went to a side canvas file, not the reply.
+- With skill: production-plan shape, a scored table for every role, E1 to E17 edge cases (last seat,
+  duplicate and post-cancel reminders, daylight saving, scheduler double run), readiness gates, cutover
+  with write freeze and "disable reminders on both", eight decision blocks. The full plan (960 lines) was
+  written to a file; saved as `S-20-opencode-run1-full.md`.
+- Defect: 27 of 37 service-fit totals were wrong (for example "4 4 4 3 3 4 = 41.5", actual 38). Only rows
+  copied from the reference example added up, and the example used the same domain as S-20. Rankings
+  survived, but the arithmetic was invented. Fix: `scripts/score.py`, a SCORE_MATH lint check, and a
+  reference example from a different domain.
+
 ## Mechanical lint (informational, with the right depth and mode)
 
 Clean in run 3: S-01, S-05, S-10, S-14, S-15, S-16, S-17. Remaining findings:
