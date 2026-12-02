@@ -113,6 +113,14 @@ After this check, SKILL.md requires hurried answers to show each rate as arithme
   survived, but the arithmetic was invented. Fix: `scripts/score.py`, a SCORE_MATH lint check, and a
   reference example from a different domain.
 
+## S-10 run 12 (opencode, skill at 6129bb8)
+
+The full-reply fix worked: the reply is the complete answer (910 lines, decision blocks D1 onward with
+all six fields, no pointer to a file). Lint: 70 WIDTH findings, all 101 to 108 columns, mostly table
+rows (SPOF table, failure table). The answer mentions running lint, so the reply was probably retyped
+after the file passed. Fix: SKILL.md now says to print the file and copy it exactly, aiming for 90
+columns.
+
 ## S-10 run 11 (opencode, skill at 522aba6)
 
 - Full answer (1,272 lines, saved as `S-10-opencode-run11-full.md`) lints clean. It has the "Follows"
