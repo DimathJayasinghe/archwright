@@ -115,7 +115,8 @@ def render_stack(spec: str, ascii_only: bool = False, max_width: int = 100) -> s
 
     lines: list[str] = []
     for index, (kind, value) in enumerate(items):
-        more_boxes = any(k != "arrow" for k, _ in items[index + 1:])
+        # A bottom tee only where an arrow leaves the box; otherwise it would dangle.
+        more_boxes = index + 1 < len(items) and items[index + 1][0] == "arrow"
         if kind == "box":
             pad = " " * (center - single_w // 2)
             tee = single_w // 2 if more_boxes else None

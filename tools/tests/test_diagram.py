@@ -82,6 +82,12 @@ class DiagramTests(unittest.TestCase):
         out2 = diagram.render_stack("API\n-> x\nA || B\n", ascii_only=True)
         self.assertTrue(all(ord(ch) < 128 for ch in out2))
 
+    def test_no_dangling_tee_without_arrow(self):
+        for spec in ("A || B\nC\n", "A\nB\n", "A\n-> x\nB || C\n"):
+            out = diagram.render_stack(spec)
+            self.assertNotIn("┴", out.split("\n")[-1])
+            self.assertNotIn("┬", out.split("\n")[-1], spec)
+
     def test_arrow_between_two_rows_rejected(self):
         with self.assertRaises(ValueError):
             diagram.render_stack("A || B\n-> x\nC || D\n")
