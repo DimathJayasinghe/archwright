@@ -113,6 +113,13 @@ After this check, SKILL.md requires hurried answers to show each rate as arithme
   survived, but the arithmetic was invented. Fix: `scripts/score.py`, a SCORE_MATH lint check, and a
   reference example from a different domain.
 
+## S-21 feature design (run 2, opencode)
+
+The agent wrote its full answer (1,180 lines) and ran the lint script ("LINT_OK"), then asked for web
+search, which the non-interactive run cancels, so the harness saved nothing. The answer file was
+recovered as `S-21-opencode-run2-full.md`. Lint: zero findings (run 1 had about 120 width findings).
+It has the "Follows" line, a single point of failure pass, and email bounce handling.
+
 ## Note on NO_SPOF_PASS (added 2026-12-02)
 
 The lint check for a single point of failure pass was added after runs up to S-21 run 1. 29 earlier
