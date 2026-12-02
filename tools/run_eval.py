@@ -76,6 +76,18 @@ def clean_opencode_output(text: str):
     return model, "\n".join(lines).strip()
 
 
+def skill_version() -> str:
+    """Short git commit of the repository, with '+dirty' when skills/ has uncommitted changes."""
+    try:
+        sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True,
+                             text=True, check=True).stdout.strip()
+        dirty = subprocess.run(["git", "status", "--porcelain", "--", "skills"], cwd=ROOT,
+                               capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+    return sha + ("+dirty" if dirty else "")
+
+
 def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int) -> str:
     prompt = load_prompt(scenario)
     outdir = os.path.join(ROOT, "evals", "baselines" if variant == "baseline" else "results")
@@ -112,6 +124,7 @@ def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int) -> 
     header = (
         f"<!-- scenario: {scenario} | agent: {agent} | variant: {variant} | run: {run}\n"
         f"     date: {datetime.date.today().isoformat()} | exit: {code} | seconds: {elapsed:.0f}"
+        f" | skill: {skill_version() if variant == 'skill' else 'none'}"
         f"{' | model: ' + model if model else ''}\n"
         f"     prompt: {prompt} -->\n\n"
     )

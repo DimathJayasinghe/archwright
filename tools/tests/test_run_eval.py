@@ -32,6 +32,12 @@ class CleanOpencodeOutputTests(unittest.TestCase):
         self.assertEqual(cmd[-1], "hello")
 
 
+class SkillVersionTests(unittest.TestCase):
+    def test_version_is_short_sha_or_unknown(self):
+        version = run_eval.skill_version()
+        self.assertRegex(version, r"^([0-9a-f]{7,}(\+dirty)?|unknown)$")
+
+
 class ScenarioIdTests(unittest.TestCase):
     def test_ids_for_each_agent(self):
         for name in ("S-09-opencode-run1.md", "S-09-codex-run2.md", "S-09-gemini-run1.md"):
