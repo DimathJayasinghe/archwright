@@ -57,8 +57,12 @@ def build_command(agent: str, prompt: str, workdir: str, last_message_file: str)
         # Uses the logged-in session. --setting-sources project skips the author's user settings
         # (hooks, plugins, output styles) and --strict-mcp-config skips their MCP servers; project
         # skills still load. Checked 2026-12-02: the run saw archwright and none of the author's
-        # plugins. Default permission mode in -p denies writes and shell, keeping it read-only.
-        return ["claude", "-p", "--setting-sources", "project", "--strict-mcp-config", prompt]
+        # plugins. acceptEdits confines writes to the temporary workdir (for the scratch file), and
+        # shell access is limited to the skill's own scripts, by relative and absolute path.
+        scripts = ".claude/skills/archwright/scripts"
+        allowed = [f"Bash(python3 {scripts}/*)", f"Bash(python3 {os.path.join(workdir, scripts)}/*)"]
+        return ["claude", "-p", "--setting-sources", "project", "--strict-mcp-config",
+                "--permission-mode", "acceptEdits", "--allowedTools", *allowed, "--", prompt]
     if agent == "cursor":
         # Ask mode is read-only. Needs a prior `agent login` or CURSOR_API_KEY.
         return ["cursor-agent", "-p", "--mode", "ask", "--output-format", "text", prompt]
