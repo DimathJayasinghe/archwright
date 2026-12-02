@@ -96,7 +96,7 @@ complete quick answer (with a requested technology); copy its shape. Fill every 
 | Cost review | Cost drivers ranked, savings with risk, verify list |
 | Cloud mapping | Neutral design, then sections 3, 9, and 10 in full |
 | Feature design | Requirements served, feature sheet, state and sequence diagrams, endpoint and job cards, edge cases, decisions, tests (`references/system-blueprint.md` section 7) |
-| Production plan | The nine parts in section 9 of `references/production-planning.md`: requirements with numbers, how the hosting model runs this app, scored service table per role, deployment diagram, edge cases and failures, readiness gates, go-live and cutover with rollback, operations, decision blocks |
+| Production plan | The parts in section 9 of `references/production-planning.md`: requirements with numbers, how the hosting model runs this app, scored service table per role, deployment diagram, single point of failure table, failure table and edge cases, data protection table (RPO, RTO), readiness gates, go-live and cutover with rollback, operations, decision blocks |
 
 A diagnostic question ("our database is at 90% CPU") is the scale-up shape: what to measure first,
 the arithmetic, a small text diagram or option table with triggers, then the ordered steps with

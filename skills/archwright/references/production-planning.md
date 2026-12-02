@@ -107,15 +107,20 @@ a failover drill within the first month.
 
 ## 9. Output shape for a production plan
 
-Mode line "Production plan". Then:
+Mode line "Production plan", then a "Follows:" line. Then these parts, in order, each as a
+numbered heading:
 1. Production requirements: targets, data classes, constraints, numbers (with arithmetic).
 2. Hosting model and how it runs this app: the table row from section 2 applied to this system.
 3. Service selection: the scored table from `service-selection.md`, one row per role, plus where each
    choice stops fitting.
 4. Production architecture: text diagram with zones, network boundaries, and managed services.
-5. Edge cases and failure modes: the pass from `edge-cases.md` plus the failure table.
-6. Readiness gates: the table in section 5, filled for this system.
-7. Go-live plan: phases with exit criteria and rollback; the cutover steps.
-8. Operations: SLOs, alerts, on-call, cost budget; first-weeks plan.
-9. Decisions: six-field blocks for the hosting model, the database, and any choice the user may question.
+5. Failure: the single point of failure table (`design-review-checklist.md`), the failure table, and
+   the edge cases from `edge-cases.md`.
+6. Data protection: the table from `data-management.md` (backup method, copies and places, RPO,
+   RTO, tested), following 3-2-1 with an immutable copy.
+7. Readiness gates: the table in section 5, filled for this system.
+8. Go-live plan: phases with exit criteria and rollback; the cutover steps.
+9. Operations: SLOs, alerts, on-call, cost budget; first-weeks plan.
+10. Decisions: six-field blocks for the hosting model, the database, and any choice the user may
+    question.
 Mark every price, limit, and SLA "verify against provider docs".
