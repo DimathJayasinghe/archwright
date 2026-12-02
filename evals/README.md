@@ -34,6 +34,8 @@ workspace skills (Gemini CLI documents the same alias; opencode was seen to find
 | S-15 | Explain mode on the same fixture |
 | S-16 | Cost review |
 | S-17 | Architecture style choice with a leading question |
+| S-18 | Retrieval assistant over permissioned documents on Azure |
+| S-19 | Analytics pipeline with vague "real-time" wording |
 
 Lint every saved output with the right depth and mode: `python3 tools/lint_results.py evals/results`.
 Lint findings are a mechanical check only; rubric items R3, R5, R11, and others need a reader.
