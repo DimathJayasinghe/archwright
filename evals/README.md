@@ -37,6 +37,7 @@ workspace skills (Gemini CLI documents the same alias; opencode was seen to find
 | S-18 | Retrieval assistant over permissioned documents on Azure |
 | S-19 | Analytics pipeline with vague "real-time" wording |
 | S-20 | Plan the move to production: hosting, service fit, launch, edge cases |
+| S-21 | Design one feature end to end: communication, endpoints, jobs, edge cases |
 
 Lint every saved output with the right depth and mode: `python3 tools/lint_results.py evals/results`.
 Lint findings are a mechanical check only; rubric items R3, R5, R11, and others need a reader.

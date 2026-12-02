@@ -20,6 +20,7 @@ Write only the files the request needs. Match the request to a set:
 | "Plan production" or "go-live plan" | `production-plan.md`, `edge-cases.md`, `runbooks.md`, plus `diagrams.md` with the deployment view and rollout timeline |
 | "Generate diagrams" or a named diagram type | `diagrams.md` with the requested views (see `diagram-types.md`) |
 | "Record this decision" | One ADR file |
+| "Design this feature" or an endpoint | `features/<feature>.md` |
 | A review of an existing system | `review.md` with the as-is diagram, risk table, and ordered fixes |
 
 If the repository already has a docs folder or an ADR folder, write there and follow its numbering and
@@ -34,6 +35,7 @@ docs/architecture/
   production-plan.md     hosting, service selection, readiness gates, go-live, cutover, operations
   edge-cases.md          the E1..En table and the full list
   runbooks.md            one section per top failure row: symptom, check, action, escalate
+  features/<feature>.md  feature sheet, state and sequence diagrams, endpoint and job cards
   adr/
     0001-<short-title>.md
     0002-<short-title>.md

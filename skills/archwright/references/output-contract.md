@@ -39,8 +39,8 @@ words in the second column.
 | 0 | Header and summary | Title, mode, depth, scale tier, platform. Three-line summary. |
 | 1 | REQUIREMENTS AND NFRS | Functional and non-functional requirements with measures, constraints, non-goals, assumptions |
 | 2 | NAPKIN MATH | Inputs, arithmetic, "this forces..." conclusions |
-| 3 | ARCHITECTURE | Container-level text diagram with numbered steps; a context diagram for large systems |
-| 4 | DATA MODEL AND API | Entities, keys, indexes, access patterns, consistency per operation, endpoints or events, idempotency and errors |
+| 3 | ARCHITECTURE | Container-level text diagram with numbered steps; a context diagram for large systems; the communication map (`system-blueprint.md`) |
+| 4 | DATA MODEL AND API | Feature sheets and endpoint cards for the main features (`system-blueprint.md`). Entities, keys, indexes, access patterns, consistency per operation, endpoints or events, idempotency and errors |
 | 5 | REQUEST FLOWS | Sequence diagrams for the main read path, main write path, and any critical asynchronous flow |
 | 6 | DECISIONS | One decision block per key decision |
 | 7 | FAILURE MODES | Table with component, failure, effect, detection, mitigation; residual risk below it. Standard and deep depth add the top edge cases (E1, E2, ...) from `edge-cases.md` as a second table |

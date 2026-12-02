@@ -13,7 +13,11 @@ Added:
 - `diagram-types.md`: context, container, sequence, activity, state, ER, deployment, and rollout views,
   text first and Mermaid second.
 - `design-docs.md`: writing the design as files (overview, diagrams, ADRs, production plan, runbooks).
-- Eval scenario S-20 (plan the move to production).
+- `system-blueprint.md` and a feature-design mode: four zoom levels (system, communication, feature,
+  endpoint), a communication map, feature sheets, endpoint cards with ordered steps and transaction
+  boundaries, and job and event handler cards.
+- `scripts/score.py` and a SCORE_MATH lint check for service-fit totals.
+- Eval scenarios S-20 (plan the move to production) and S-21 (design one feature end to end).
 
 Changed:
 - Hurried answers must still show each rate as arithmetic.

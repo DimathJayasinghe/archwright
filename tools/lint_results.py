@@ -32,6 +32,7 @@ SHAPES = {
     "S-18": ("standard", "greenfield"),
     "S-19": ("standard", "greenfield"),
     "S-20": ("standard", "production"),
+    "S-21": ("standard", "feature"),
 }
 
 

@@ -4,7 +4,7 @@
 Usage:
     python3 lint_output.py [--depth quick|standard|deep] [--mode MODE] [--max-width N] [FILE]
 
-MODE is greenfield (default), scaleup, decide, review, cost, or cloud. Section headings are
+MODE is greenfield (default), scaleup, decide, review, cost, cloud, production, or feature. Section headings are
 required for greenfield (by depth) and cloud; decide requires one decision block.
 
 Reads FILE (or stdin when FILE is omitted or "-"), prints one line per problem as
@@ -34,6 +34,8 @@ MODE_SECTIONS = {
     "review": [],
     "cost": [],
     "cloud": ["ARCHITECTURE", "DEPLOYMENT", "OPERATIONS"],
+    "production": [],
+    "feature": [],
 }
 
 DECISION_FIELDS = ["Context", "Options", "Chosen", "Because", "Gave up", "Revisit if"]

@@ -26,7 +26,8 @@ Name the mode in the first line of the answer. Read `references/workflow.md` for
 
 | If the user wants | Mode |
 | - | - |
-| A new system or feature designed | Greenfield design |
+| A new system designed | Greenfield design |
+| One feature, flow, or endpoint designed in detail | Feature design (`references/system-blueprint.md`) |
 | An existing repo or architecture judged | Review (`references/review-mode.md`) |
 | An existing codebase explained or visualized | Explain (`references/review-mode.md`) |
 | Help with a slow, costly, or failing system, or a move to the cloud | Scale-up or migration |
@@ -53,8 +54,8 @@ lint script can find them:
 ```text
 ## 1. REQUIREMENTS AND NFRS      measurable targets, non-goals, labeled assumptions (F1, N1, A1)
 ## 2. NAPKIN MATH                inputs, arithmetic, what each number forces (estimation.md)
-## 3. ARCHITECTURE               text diagram, numbered and labeled arrows (diagrams.md)
-## 4. DATA MODEL AND API         entities, keys, access patterns, consistency per operation
+## 3. ARCHITECTURE               text diagram, labeled arrows, communication map
+## 4. DATA MODEL AND API         entities, access patterns, feature sheets, endpoint cards
 ## 5. REQUEST FLOWS              text sequence diagrams for the main paths
 ## 6. DECISIONS                  one block per key decision (section 3 below)
 ## 7. FAILURE MODES              failure table plus edge cases E1, E2 (edge-cases.md)
@@ -91,6 +92,7 @@ complete quick answer (with a requested technology); copy its shape. Fill every 
 | Review, explain | `references/review-mode.md`: as-is diagram, flows, risk table, ordered fixes |
 | Cost review | Cost drivers ranked, savings with risk, verify list |
 | Cloud mapping | Neutral design, then sections 3, 9, and 10 in full |
+| Feature design | Requirements served, feature sheet, state and sequence diagrams, endpoint and job cards, edge cases, decisions, tests (`references/system-blueprint.md` section 7) |
 | Production plan | The nine parts in section 9 of `references/production-planning.md`: requirements with numbers, how the hosting model runs this app, scored service table per role, deployment diagram, edge cases and failures, readiness gates, go-live and cutover with rollback, operations, decision blocks |
 
 A diagnostic question ("our database is at 90% CPU") is the scale-up shape: what to measure first,
@@ -193,6 +195,7 @@ facts about an existing system "(inferred)".
 | Writing the final answer | `references/output-contract.md` |
 | Capacity, availability, cost tier numbers | `references/estimation.md` |
 | Choosing a technique or writing decisions | `references/decisions-playbook.md` |
+| Whole-system plan: communication map, feature sheets, endpoint and job cards | `references/system-blueprint.md` |
 | Drawing diagrams | `references/diagrams.md` |
 | Context, sequence, activity, state, ER, deployment, or timeline views | `references/diagram-types.md` |
 | Going live: how hosting runs the app, readiness gates, cutover, launch | `references/production-planning.md` |
@@ -230,7 +233,7 @@ If a shell is available:
 1. `python3 scripts/napkin.py` for the arithmetic, `python3 scripts/diagram.py stack` for aligned boxes,
    `python3 scripts/score.py` for service-fit totals.
 2. Save the answer to a file and run `python3 scripts/lint_output.py <file>`. Add `--depth quick` for
-   quick depth and `--mode scaleup|decide|review|cost|cloud` for answers that are not a greenfield
+   quick depth and `--mode scaleup|decide|review|cost|cloud|production|feature` for answers that are not a greenfield
    design. Fix every finding.
 
 Without a shell, check by hand: all sections in order, lines under 100 columns, aligned box borders,
