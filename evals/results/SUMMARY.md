@@ -15,8 +15,9 @@ The output headers do not record the skill version. By commit:
 | run 2 (all seven) | heading-pin commit; quick depth defined three ways |
 | run 3 (all twelve) | pinned headings, mode shapes, one quick-depth definition, constraint block |
 | S-09 runs 4 to 7 | adds the quick worked example, then a "fewer words, same format" sentence |
+| run 4 of S-02, S-06, S-11 | adds the open-box diagram guidance and the reference packs |
 
-Not yet tested at all: the open-box diagram guidance (the agent hit its usage limit; see below).
+The `diagram.py` row feature (boxes side by side) was added after run 4 and is not yet tested on an agent.
 
 ## Rubric score, baseline versus with skill (first seven scenarios)
 
@@ -71,8 +72,11 @@ Clean in run 3: S-01, S-05, S-10, S-14, S-15, S-16, S-17. Remaining findings:
    decision-block format or the constraint block, even after adding a quick-depth worked example. It does
    name the simpler alternative, the cost, and the numbers. The agent reads a hurried request as a
    request for compact prose. Accepted as a known limit for this host; do not claim the format is met.
-2. Box alignment: the helper script cannot run in a read-only host. The open-box style is the proposed
-   remedy and is **untested**: Codex hit its usage limit (reset time shown as 5:04 AM) before the check.
+2. Box alignment: fixed in run 4. With the open-box guidance, S-02, S-06, and S-11 had no misaligned
+   boxes (each had one to two in run 3). The agent drew a stack of equal-width boxes and put side flows
+   on plain arrow lines below it. S-02 linted clean. One run each, so this is a direction, not proof.
+   S-11 run 4 instead dropped all section headings (a short, prose-style answer); runs 1 to 3 had them,
+   so this looks like variance on a small prompt and needs more runs.
 3. Codex often renders section headings as bold titles. Lint accepts that; the numbering is mostly kept.
 4. Gemini CLI and Claude Code could not serve as clean test subjects (see `evals/README.md`), so nothing
    here shows the skill works on other agents. Cross-agent smoke tests remain open.
@@ -81,6 +85,6 @@ Clean in run 3: S-01, S-05, S-10, S-14, S-15, S-16, S-17. Remaining findings:
 
 ## Next checks
 
-- Re-run S-11, S-06, and S-02 with the open-box guidance once Codex is available again.
+- Re-run S-11 two more times to see whether the dropped headings repeat.
 - Run each scenario three times on one skill version to measure variance.
 - Test on at least one more agent (Gemini CLI when access is fixed; Claude Code with an API key).
