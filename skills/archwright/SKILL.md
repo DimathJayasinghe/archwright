@@ -8,7 +8,7 @@ description: >-
   terminal-readable architecture: text diagrams, decision records, failure modes, and a code skeleton.
 license: MIT
 metadata:
-  version: "0.1"
+  version: "0.1.0"
 ---
 
 # Archwright

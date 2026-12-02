@@ -52,7 +52,23 @@ It is meant to work on every frontier coding agent that supports the open
 
 ## Install (v0.1)
 
+One command, with the open `skills` CLI (needs Node.js; it supports Claude Code, Codex, Cursor, OpenCode,
+and many other agents and writes to each one's skills folder):
+
 ```bash
+npx skills add DimathJayasinghe/archwright        # into the current project
+npx skills add DimathJayasinghe/archwright -g     # for all your projects
+```
+
+Manual install: download `archwright-v0.1.0.zip` from the
+[releases page](https://github.com/DimathJayasinghe/archwright/releases) and unzip it into your agent's
+skills folder (for example `~/.agents/skills/` or `~/.claude/skills/`), so the result is
+`<skills folder>/archwright/SKILL.md`.
+
+Without Node.js, clone the repository and use the bundled installer:
+
+```bash
+git clone https://github.com/DimathJayasinghe/archwright && cd archwright
 bash tools/install.sh --agent claude --scope user      # ~/.claude/skills/archwright
 bash tools/install.sh --agent codex  --scope user      # ~/.agents/skills/archwright
 bash tools/install.sh --agent gemini --scope user      # ~/.agents/skills/archwright (alias)
