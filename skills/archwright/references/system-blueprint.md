@@ -35,12 +35,12 @@ One row per edge in the container diagram. Every arrow in the diagram has a row;
 arrow.
 
 ```text
-#   From -> To            Style  Protocol     Timeout  Retry            Idempotent by     On failure
-C1  Web -> API            sync   HTTPS JSON   10 s     client, 1x       Idempotency-Key   show error
-C2  API -> Database       sync   SQL pool     2 s      none             transaction       503
-C3  API -> Queue          async  outbox+poll  -        relay retries    event id          retried later
-C4  Worker -> Email API   sync   HTTPS        5 s      3x backoff+jit   message key       DLQ, alert
-C5  Payment -> API        async  webhook      -        provider retries event id + sig    200 after store
+#   From -> To       Style  Protocol    Timeout  Retry       Idempotent by    On failure
+C1  Web -> API       sync   HTTPS JSON  10 s     client 1x   Idempotency-Key  show error
+C2  API -> Database  sync   SQL pool    2 s      none        transaction      503
+C3  API -> Queue     async  outbox      -        relay       event id         retry later
+C4  Worker -> Email  sync   HTTPS       5 s      3x backoff  message key      DLQ, alert
+C5  Payment -> API   async  webhook     -        provider    event id + sig   200 once stored
 ```
 
 Rules for choosing the style:
@@ -99,7 +99,8 @@ Steps      : 1 validate input                         -> 400 on bad id or missin
             10 COMMIT
 Response   : 201 {booking_id, status, class_starts_at (venue time + zone)}
 Side effects: after commit only, via outbox: confirmation email, roster update
-Errors     : 400 invalid, 401 no token, 404 unknown or other gym, 409 as above, 429, 503 on DB timeout
+Errors     : 400 invalid, 401 no token, 404 unknown or other gym, 409 as above, 429,
+             503 on database timeout
 Retry safe : yes, by Idempotency-Key (kept 24 h)
 Budget     : p95 < 300 ms; DB time < 50 ms
 Observe    : log booking_id, class_id, outcome code; metric bookings{outcome}; trace span per step
