@@ -19,13 +19,6 @@ opencode have fewer scenarios.
 Known limitation: under strong time pressure ("fast, no explanations") Codex keeps the arithmetic
 but may rename sections and skip decision blocks.
 
-## How this was built
-
-archwright was built with AI coding agents in two days; every commit carries an agent co-author
-trailer. The skill is measured, not assumed: scenario prompts run with and without it and are scored
-against a fixed rubric, and the results are kept in `evals/results/`. The scoring is by one person
-(the author), so read the numbers as a first measurement, not a benchmark.
-
 ## What archwright will do
 
 Given a requirement, a scope, or an existing codebase, an agent with this skill will:
