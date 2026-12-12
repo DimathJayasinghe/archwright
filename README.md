@@ -3,9 +3,11 @@
 > An agent skill that turns a vague product idea into a durable, reliable, industry-ready backend
 > architecture, and shows its reasoning in the terminal.
 
-**Status: v1.0.0 (stable, public).** Installable with one command, helper scripts tested
-(`python3 -m unittest discover -s tools/tests`), and evaluated against scenario prompts with and
-without the skill (`evals/results/SUMMARY.md`).
+**Status: v1.0.0, public.** Installable with one command, helper scripts tested
+(`python3 -m unittest discover -s tools/tests`), and evaluated on seven scenarios with and without
+the skill (`evals/results/SUMMARY.md`): 27% of the rubric without the skill, 84% with it, scored by
+the author, against a 90% target that is not met yet. Most runs used Codex CLI; Claude Code and
+opencode have fewer scenarios.
 
 | Agent | Status (checked 2026-12-02) |
 | - | - |
@@ -16,6 +18,13 @@ without the skill (`evals/results/SUMMARY.md`).
 
 Known limitation: under strong time pressure ("fast, no explanations") Codex keeps the arithmetic
 but may rename sections and skip decision blocks.
+
+## How this was built
+
+archwright was built with AI coding agents in two days; every commit carries an agent co-author
+trailer. The skill is measured, not assumed: scenario prompts run with and without it and are scored
+against a fixed rubric, and the results are kept in `evals/results/`. The scoring is by one person
+(the author), so read the numbers as a first measurement, not a benchmark.
 
 ## What archwright will do
 
