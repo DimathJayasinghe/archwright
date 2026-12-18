@@ -18,6 +18,8 @@ import re
 import sys
 from dataclasses import dataclass
 
+import score
+
 STANDARD_SECTIONS = [
     "REQUIREMENTS", "NAPKIN", "ARCHITECTURE", "DATA MODEL", "FLOW", "DECISIONS",
     "FAILURE", "SECURITY", "DEPLOYMENT", "OPERATIONS", "CODE SKELETON", "EVOLUTION",
@@ -164,7 +166,14 @@ def check_sections(text: str, depth: str, mode: str = "greenfield") -> list[Find
         stem = re.escape(keyword[:-1] if keyword.endswith("S") else keyword)
         if keyword == "FLOW":
             stem = r"(?:REQUEST\s+)?FLOW"
-        pattern = r"^\s*(?:#{1,6}\s*)?(?:\*\*|__)?\s*(?:\d+\.\s*)?" + stem + r"S?(?![A-Za-z])"
+        # A section must start a heading line (Markdown heading, bold title, or numbered
+        # heading). A prose sentence that merely contains the word does not count.
+        pattern = (
+            r"^\s*(?:(?:#{1,6}\s+|\d+[.)]\s+)(?:\*\*|__)?|(?:\*\*|__)\s*)"
+            r"(?:\d+[.)]\s+)?(?:\*\*|__)?"
+            + stem
+            + r"S?(?![A-Za-z])"
+        )
         if not re.search(pattern, body, re.IGNORECASE | re.MULTILINE):
             found.append(Finding("MISSING_SECTION", 1,
                                  f"missing section: {keyword}; use the heading '{HEADINGS[keyword]}'"
@@ -240,43 +249,51 @@ def check_emoji(text: str) -> list[Finding]:
     return found
 
 
-_SCORE_ROW = re.compile(r"(?:^|\s)([1-5])\s+([1-5])\s+([1-5])\s+([1-5])\s+([1-5])\s+([1-5])\s+(\d{1,2}(?:\.\d+)?)(?:\s|$)")
-_WEIGHT_WORDS = ("fit", "ops", "rel", "cost", "lock", "team")
-DEFAULT_WEIGHTS = (3.0, 2.0, 2.0, 1.5, 0.5, 1.0)
-
-
-def _weights_in(line: str):
-    """Return six weights if the line states them, e.g. 'fit 3, ops 2' or 'Fit(3) Ops(2)'."""
-    low = line.lower()
-    if "weight" not in low and not re.search(r"fit\s*\(\s*\d", low):
-        return None
-    values = []
-    for word in _WEIGHT_WORDS:
-        m = re.search(word + r"\s*(?:\(|=|:)?\s*(\d+(?:\.\d+)?)", low)
-        if not m:
-            return None
-        values.append(float(m.group(1)))
-    return tuple(values)
-
-
 def check_scores(text: str) -> list[Finding]:
-    """Recompute weighted service-fit totals (six 1-5 scores followed by a total)."""
+    """Recompute weighted service-fit totals through the shared calculator in score.py."""
+    return [Finding(issue.code, issue.line, issue.message) for issue in score.verify_text(text)]
+
+
+# Explicit arithmetic of the form "100,000 / 86,400 = 1.16". This is deliberately narrow: it checks
+# arithmetic the answer actually shows, not numbers buried in prose. A number stated without its
+# inputs cannot be validated by a regular expression; the structured `napkin.py check` route is the
+# transparent boundary for those claims.
+_RATE_LINE = re.compile(
+    r"(?<![\d.])(\d[\d,]*(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*/\s*"
+    r"(\d[\d,]*(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*[=≈~]\s*"
+    r"(\d[\d,]*(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*(%)?"
+)
+
+
+def _number(text: str) -> float:
+    return float(text.replace(",", ""))
+
+
+def check_rate_math(text: str) -> list[Finding]:
+    """Check shown divisions such as daily total / 86,400 = per-second rate."""
     found = []
-    weights = DEFAULT_WEIGHTS
     for number, line in enumerate(_normalize(text).split("\n"), start=1):
-        stated = _weights_in(line)
-        if stated:
-            weights = stated
-            continue
-        m = _SCORE_ROW.search(line)
-        if not m:
-            continue
-        scores = [int(g) for g in m.groups()[:6]]
-        claimed = float(m.group(7))
-        actual = sum(s * w for s, w in zip(scores, weights))
-        if abs(actual - claimed) > 0.05:
-            found.append(Finding("SCORE_MATH", number,
-                                 f"weighted total is {actual:g}, not {claimed:g}; use scripts/score.py"))
+        for match in _RATE_LINE.finditer(line):
+            prefix = line[:match.start(1)].rstrip()
+            # Do not read the tail of a product or ratio chain ("x 20 / 86,400 = 231") as a
+            # standalone division: the multiplier is part of the stated formula.
+            if prefix.endswith(("\u00d7", "*", "\u00b7", "/")) or re.search(r"(?:^|\s)x$", prefix):
+                continue
+            numerator, denominator, claimed = (_number(g) for g in match.groups()[:3])
+            is_percent = bool(match.group(4))
+            if denominator == 0:
+                found.append(Finding("RATE_MATH", number, "division by zero in a stated rate"))
+                continue
+            actual = numerator / denominator * (100 if is_percent else 1)
+            unit = "%" if is_percent else ""
+            # Allow rounding to two significant figures and thousands separators.
+            tolerance = max(abs(actual) * 0.05, 0.05)
+            if abs(actual - claimed) > tolerance:
+                found.append(Finding(
+                    "RATE_MATH", number,
+                    f"stated {numerator:g} / {denominator:g} = {claimed:g}{unit}, but the result is "
+                    f"{actual:.6g}{unit}; show the correct arithmetic or state the assumption that changes it",
+                ))
     return found
 
 
@@ -319,6 +336,7 @@ def lint(text: str, depth: str = "standard", max_width: int = 100, mode: str = "
         + check_references(text)
         + check_emoji(text)
         + check_scores(text)
+        + check_rate_math(text)
         + check_spof(text, depth, mode)
         + check_data_protection(text, depth, mode)
     )

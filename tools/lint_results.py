@@ -34,7 +34,36 @@ SHAPES = {
     "S-20": ("standard", "production"),
     "S-21": ("standard", "feature"),
     "S-22": ("standard", "production"),
+    "S-23": ("standard", "decide"),
+    "S-24": ("standard", "scaleup"),
+    "S-25": ("standard", "scaleup"),
+    "S-26": ("standard", "greenfield"),
+    "S-27": ("standard", "greenfield"),
+    "S-28": ("standard", "greenfield"),
+    "S-29": ("standard", "greenfield"),
+    "S-30": ("standard", "greenfield"),
+    "S-31": ("standard", "greenfield"),
+    "S-32": ("standard", "greenfield"),
+    "S-33": ("standard", "feature"),
+    "S-34": ("standard", "scaleup"),
+    "S-35": ("standard", "greenfield"),
 }
+
+
+def scenario_shape(scenario: str) -> tuple[str, str]:
+    """Read Depth/Mode metadata from the scenario file, falling back to the table."""
+    path = os.path.join(ROOT, "evals", "scenarios", f"{scenario}.md")
+    depth = mode = None
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as handle:
+            text = handle.read()
+        depth_match = re.search(r"^Depth:\s*(\S+)\s*$", text, re.MULTILINE)
+        mode_match = re.search(r"^Mode:\s*(\S+)\s*$", text, re.MULTILINE)
+        if depth_match and mode_match:
+            depth, mode = depth_match.group(1), mode_match.group(1)
+    if depth and mode:
+        return depth, mode
+    return SHAPES.get(scenario, ("standard", "greenfield"))
 
 
 def scenario_id(filename: str) -> str:
@@ -50,7 +79,7 @@ def main(argv=None) -> int:
         for path in sorted(glob.glob(os.path.join(directory, "S-*-run*.md"))):
             name = os.path.basename(path)
             scenario = scenario_id(name)
-            depth, mode = SHAPES.get(scenario, ("standard", "greenfield"))
+            depth, mode = scenario_shape(scenario)
             with open(path, encoding="utf-8") as handle:
                 findings = lint_output.lint(handle.read(), depth, 100, mode)
             counts = collections.Counter(f.code for f in findings)

@@ -54,25 +54,31 @@ Beyond the baseline: cloud and hosting (`hosting-models.md`, `cloud-mapping.md`,
 Beyond the baseline there is also `designs/wallet.md` for money movement and `designs/booking.md`
 for capacity bookings.
 
-Cross-cutting references added after v0.1.0 (checked 2026-12-02):
+Cross-cutting references added after v0.1.0 (checked 2026-12-02, extended 2026-12-18):
 
 | Need | File |
 | - | - |
 | Every backend decision by topic area, in the course order | `backend-decisions-catalog.md` |
 | Database handling, migrations, locking, storage, backups, recovery | `data-management.md` |
 | Going live: hosting behavior, readiness gates, cutover, launch | `production-planning.md` |
-| Scoring service fit | `service-selection.md`, `scripts/score.py` |
+| Scoring service fit (exact totals, normalization, `--verify`) | `service-selection.md`, `scripts/score.py` |
 | Edge cases | `edge-cases.md` |
 | Communication map, feature sheets, endpoint and job cards | `system-blueprint.md` |
 | Standards, principles, patterns, anti-patterns | `standards-and-principles.md` |
 | Single point of failure pass and review checks | `design-review-checklist.md`, `napkin.py chain` |
 | Diagram types | `diagram-types.md` |
 | Design documents as files | `design-docs.md`, `scripts/scaffold_docs.py` |
+| Structured calculation checks (`napkin.py check`), rate/percent/growth/convert | `estimation.md`, `scripts/napkin.py` |
 
 A23 real-time and A24 redundancy are now also covered by `system-blueprint.md` and
 `design-review-checklist.md`; A12 replication, A18 transactions, and A19 files by `data-management.md`.
 
-Known gaps to fill next: deeper real-time (WebSocket gateway, presence);
-multi-region
-active-active data design; IoT ingestion; mobile and offline sync; infrastructure-as-code snippets;
-privacy and compliance regimes (ask the user rather than assume).
+Scenario coverage as of 2026-12-18: 30 scenario files cover 25 categories; see
+`evals/scenarios/COVERAGE.md`. Evaluation integrity tooling (manifest hashes, blind packets, kappa and
+alpha agreement, adjudication) is described in `evals/scoring-protocol.md` and `evals/rubric-v2.md`.
+
+Known gaps to fill next (checked 2026-12-18): live runs and two-scorer validation for the new
+scenarios and instruction changes; deeper multi-region active-active data design; IoT ingestion is now
+an eval scenario (S-27) but still has no dedicated reference pack; mobile offline sync likewise has
+S-32 and topic notes; infrastructure-as-code snippets; privacy and compliance regimes (ask the user
+rather than assume).

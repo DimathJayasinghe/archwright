@@ -12,6 +12,7 @@ production plan needs a justified service per role.
 5. Fit ratings and where a choice stops fitting
 6. Common traps
 7. Example
+8. Unknowns, constraints, and contradictions
 
 ## 1. The method in one paragraph
 
@@ -52,15 +53,28 @@ Never add the totals in your head. If a shell is available, write one line per c
 Without a shell, write the sum out for every row, not only the chosen one. The lint script recomputes
 every total and flags any that are wrong.
 
-```text
-Role: relational database   weights: fit 3, ops 2, rel 2, cost 1.5, lock 0.5, team 1
-Candidate                 Fit Ops Rel Cost Lock Team  Total  Verdict
-Managed PostgreSQL         5   4   4   4    4    5    44.0   chosen: strong fit
-Distributed SQL service    4   4   5   2    2    2    36.0   overkill at this scale
-Self-run PostgreSQL on VM  5   1   2   5    5    4    35.0   ops burden too high
+Weights are six positive numbers that sum to 10; the script rejects negative, zero, non-numeric, or
+non-summing weights, and rejects scores outside 1 to 5, missing scores, duplicate candidate names, and
+empty names instead of guessing. Run with `--normalize` when the stated weights do not sum to 10: it
+scales them, puts the rounding residual on the last weight so the sum stays exactly 10, and prints the
+normalized weights. Copy those normalized weights into the answer's weights line so the reader and
+the verifier use the same numbers.
+
+```bash
+python3 scripts/score.py --role "relational database" candidates.txt
+python3 scripts/score.py --role "relational database" --weights 3,2,2,1.5,0.5,1 --normalize \
+  candidates.txt
+python3 scripts/score.py --verify ANSWER.md
 ```
 
-Show the arithmetic for the chosen row once, for example 5x3 + 4x2 + 4x2 + 4x1.5 + 4x0.5 + 5x1 = 44.
+`score.py` prints the table sorted by computed total with ties broken by candidate name, shows the
+top row's full formula, and rounds display totals half-up to one decimal with exact decimal
+arithmetic. `--json` emits a traceable record (inputs, weights, formula, computed total, rank) for an
+evaluation archive. `--verify ANSWER.md` recomputes every recognized score row, checks that any
+ranked table is in descending computed order, and checks that a row marked "chosen" is actually the
+highest total in its role; it exits 1 on any mismatch.
+
+Without a shell, reproduce the same steps by hand and show the arithmetic:
 
 ## 5. Fit ratings and where a choice stops fitting
 
@@ -104,3 +118,18 @@ Stops fitting when: a single file takes longer than the platform's request or jo
 
 The top two are within one point: say so, and let the tie-breaker be the criterion this system
 cares most about (here, finishing inside the window, which favors no per-invocation time limit).
+
+## 8. Unknowns, constraints, and contradictions
+
+- When a requirement or candidate score is unknown, label it as an assumption and use the stated
+  score for the assumption; do not leave a blank cell that makes the total unrecomputable. If a
+  candidate fails a must-pass gate, remove it and say which gate failed rather than lowering its
+  score to make it lose.
+- When the user's stated weights do not sum to 10, normalize them once with `--normalize`, show the
+  normalized values, and keep the same normalized weights for every candidate in the table.
+- When two constraints conflict (for example high availability with no new infrastructure), do not
+  drop either from the table or invent a service that meets both. State which one the chosen option
+  trades away, show the computed cost of the conflict, and give the trigger or decision the user
+  must make.
+- Do not change the default weights silently to make a preferred candidate win; state weights on
+  the line above the table and let `score.py --verify` reproduce them.

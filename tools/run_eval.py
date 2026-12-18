@@ -24,6 +24,8 @@ import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 
+import eval_manifest as em
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SKILL_SRC = os.path.join(ROOT, "skills", "archwright")
 
@@ -144,6 +146,43 @@ def prepare_workdir(agent: str, workdir: str) -> None:
                 json.dump(OPENCODE_CONFIG, handle, indent=2)
 
 
+def build_metadata(scenario: str, agent: str, variant: str, run: int, prompt: str,
+                   code: int, elapsed: float, model: str, skill_src: str = SKILL_SRC) -> dict:
+    scenario_path = os.path.join(ROOT, "evals", "scenarios", f"{scenario}.md")
+    return {
+        "scenario": scenario,
+        "agent": agent,
+        "variant": variant,
+        "run": run,
+        "date": datetime.date.today().isoformat(),
+        "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "exit": code,
+        "seconds": round(elapsed, 1),
+        "skill_version": skill_version() if variant == "skill" else "none",
+        "skill_tree_sha256": em.skill_tree_sha256(skill_src) if variant == "skill" else "",
+        "skill_src": os.path.relpath(skill_src, ROOT).replace(os.sep, "/")
+        if os.path.abspath(skill_src).startswith(ROOT + os.sep) else "external",
+        "model": model,
+        "prompt_sha256": em.sha256_text(prompt),
+        "scenario_file_sha256": em.sha256_file(scenario_path),
+        "rubric_version": em.RUBRIC_VERSION,
+        "rubric_sha256": em.rubric_sha256(),
+        "manifest_schema": em.MANIFEST_SCHEMA,
+    }
+
+
+def build_header(metadata: dict, prompt: str) -> str:
+    return (
+        f"<!-- scenario: {metadata['scenario']} | agent: {metadata['agent']} | "
+        f"variant: {metadata['variant']} | run: {metadata['run']}\n"
+        f"     date: {metadata['date']} | exit: {metadata['exit']} | "
+        f"seconds: {metadata['seconds']:.0f} | skill: {metadata['skill_version']}"
+        f"{' | model: ' + metadata['model'] if metadata['model'] else ''}\n"
+        f"     prompt: {prompt} -->\n"
+        f"<!-- eval-metadata {json.dumps(metadata, sort_keys=True)} -->\n\n"
+    )
+
+
 def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int,
             skill_src: str = SKILL_SRC) -> str:
     prompt = load_prompt(scenario)
@@ -182,13 +221,8 @@ def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int,
     if code != 0 or not answer.strip():
         raise RuntimeError(f"{agent} failed for {scenario} (exit {code}); nothing saved. "
                            f"stderr tail: {stderr.strip()[-300:]}")
-    header = (
-        f"<!-- scenario: {scenario} | agent: {agent} | variant: {variant} | run: {run}\n"
-        f"     date: {datetime.date.today().isoformat()} | exit: {code} | seconds: {elapsed:.0f}"
-        f" | skill: {skill_version() if variant == 'skill' else 'none'}"
-        f"{' | model: ' + model if model else ''}\n"
-        f"     prompt: {prompt} -->\n\n"
-    )
+    metadata = build_metadata(scenario, agent, variant, run, prompt, code, elapsed, model, skill_src)
+    header = build_header(metadata, prompt)
     with open(out_path, "w", encoding="utf-8") as handle:
         handle.write(header + answer.strip() + "\n")
     return f"{os.path.relpath(out_path, ROOT)} (exit {code}, {elapsed:.0f}s, {len(answer)} chars)"

@@ -65,10 +65,29 @@ python3 scripts/napkin.py storage --records-per-day 3.3e6 --bytes 500 --years 5 
 python3 scripts/napkin.py egress --daily-bytes 2e14
 python3 scripts/napkin.py servers --peak-rps 12000 --per-server 3000
 python3 scripts/napkin.py cache --hit-rate 0.9 --cache-ms 1 --db-ms 20
+python3 scripts/napkin.py percent --part 150 --whole 2000
+python3 scripts/napkin.py convert --value 86400 --from seconds --to days
+python3 scripts/napkin.py growth --start 100 --rate 0.2 --periods 12
+python3 scripts/napkin.py chain 99.9 99.9x2
 ```
 
 Each command prints the formula with the inputs substituted. Paste the lines into the answer. Without a
 shell, show the same arithmetic by hand.
+
+The script rejects non-finite inputs and zero denominators instead of printing a number. Fixed
+constants: 86,400 seconds per day, 30-day months, 365-day years. Availability is computed in
+percentage points, and the `chain` command only reports a single point of failure when some part has
+exactly one copy (a part with `x2` or more is redundant).
+
+For several numbers that must stay tied to their inputs, write a JSON record and run
+`python3 scripts/napkin.py check CALCULATIONS.json`. The record holds `requirement`, `assumptions`,
+and `records`; each record names `id`, `quantity`, `unit`, `operation`, `inputs`, and the `displayed`
+outputs the answer shows. Supported operations are `rps`, `storage`, `egress`, `availability`,
+`chain`, `cache`, `servers`, `percent`, `convert`, and `growth`. The command prints the formula and
+PASS/FAIL per shown value and exits 1 on a mismatch. Availability tolerances are 0.05 percentage
+points, server counts 0.001, and other outputs 5 percent by default unless the record's `tolerance`
+says otherwise. Fix the draft or the input assumption on any FAIL; never edit the displayed number to
+match the script without checking whether the underlying input was wrong.
 
 ## 5. Sanity checks and common mistakes
 
@@ -79,3 +98,8 @@ shell, show the same arithmetic by hand.
 - A throughput number from a blog is not your system's capacity. Mark per-instance capacity as an
   assumption to load test.
 - Do not claim precision: write "about", keep one or two significant figures.
+- Recompute any rate or division you show in the answer ("100,000 / 86,400 = 1.16"); the lint script
+  checks shown divisions and flags a wrong result or a division by zero.
+- Do not invent a unit conversion (for example a "month" of 30 or 31 days) silently; state which
+  constant the script uses, 30 days per month and 365 days per year.
+- A wrong total is worse than no total: rerun the script rather than reasoning about rounding.

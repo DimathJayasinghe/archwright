@@ -264,3 +264,58 @@ Clean in run 3: S-01, S-05, S-10, S-14, S-15, S-16, S-17. Remaining findings:
 - Re-run S-11 after the depth-wording change.
 - Run each scenario three times on one skill version to measure variance.
 - Test on at least one more agent (Gemini CLI when access is fixed; Claude Code with an API key).
+
+---
+
+# Addendum 2026-12-18: scoring integrity and scenario expansion
+
+This addendum records tooling, protocol, and deterministic checks added on branch
+`improvement/principal-audit`. It does not change any historical score or run above.
+
+## What changed
+
+1. **Rubric v2** (`evals/rubric-v2.md`) scores six separate dimensions (Correctness, Quality,
+   Coverage, Decision quality, Operational completeness, Contract compliance) on 0-4 anchors and
+   reports hard-gate flags separately. Legacy R1-R17 runs stay under `evals/rubric.md`.
+2. **Blind independent scoring** is defined in `evals/scoring-protocol.md` and supported by
+   `tools/blind_packets.py` (strips metadata and identifies answers by opaque packet/case ids, with a
+   private `key.json`) and `tools/agreement.py` (weighted Cohen's kappa for two scorers,
+   Krippendorff's alpha for two or more with missing ratings, raw agreement, disagreements, and
+   required adjudication with reasons).
+3. **Reproducibility metadata**: `tools/eval_manifest.py` hashes the skill tree, rubric v2, and every
+   scenario prompt/file; new `tools/run_eval.py` headers include an `eval-metadata` JSON comment.
+   `check-dir` flags historical result files with legacy headers as `WARN` (unverifiable) rather than
+   assuming they match the current tree. Raw `*-full.md` captures have no header and are not run
+   files.
+4. **Deterministic arithmetic**: `scripts/score.py` now computes exact Decimal weighted totals,
+   validates inputs, supports `--normalize`/`--json`, and `--verify` recomputes score rows, ranking
+   order, and chosen rows. `scripts/napkin.py` adds `percent`, `convert`, `growth`, and structured
+   `check` with PASS/FAIL; `lint_output.py` checks shown rate divisions and delegates score math to
+   `score.py`.
+5. **Scenario expansion**: 13 new scenarios (S-23 to S-35) cover contradictory requirements,
+   no-new-infrastructure restraint, zero-downtime migration, caching/hot keys, telemetry ingestion,
+   collaborative editing, event-driven media, billing reconciliation, multi-tenant isolation,
+   offline-first sync, partner APIs/webhooks, residency/DR, and adversarial file sharing. `S-23` and
+   `S-24` target the new pressure guidance directly. `evals/scenarios/COVERAGE.md` maps 25 categories
+   to 30 scenario files.
+
+## Deterministic evidence added
+
+- Unit suite: 163 tests pass (`python3 -m unittest discover -s tools/tests`).
+- Skill validator: exit 0.
+- `score.py --verify evals/results/S-20-opencode-run1-full.md`: reports 27 wrong weighted totals in
+  the saved historical output, matching the defects identified in the audit.
+- Historical lint replay: still reports the same findings on old outputs; the new `RATE_MATH` check
+  has no historical findings (it only checks explicitly shown divisions).
+
+## Limitations (unchanged where not stated)
+
+- No new live agent runs were executed, so no new with-skill vs baseline scores exist. S-23..S-35
+  have no live results yet.
+- Two-scorer agreement has been tested on hand-checked numeric fixtures, not on real independent
+  scorers. If both scorers are the same model or author, the result measures reproducibility, not
+  independent validation.
+- Blind packets prevent identity leakage, not scorer memory. Use scorers who have not already read
+  the runs.
+- Mechanical lint cannot validate a bare rate or fact stated without its inputs; those remain
+  rubric-scored and human-reviewed risks.

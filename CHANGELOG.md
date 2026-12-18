@@ -2,6 +2,36 @@
 
 All notable changes to the archwright skill. Dates are ISO 8601.
 
+## Unreleased (2026-12-18), audit improvements
+
+Changed:
+- `scripts/score.py` computes weighted service-fit totals with exact `Decimal` arithmetic, validates
+  all inputs (positive weights summing to 10, scores 1-5, unique non-empty names), supports
+  `--normalize` and `--json`, and adds `--verify ANSWER.md` to recompute saved tables, ranking order,
+  and chosen rows.
+- `scripts/lint_output.py` delegates score checks to `score.py`, adds `RATE_MATH` checks for shown
+  divisions (including percent and zero denominator), and requires section headings to start heading
+  lines rather than matching prose words.
+- `scripts/napkin.py` fixes `chain` so a single point of failure is reported only for a component
+  with one copy, rejects non-finite inputs and zero denominators, adds `percent`, `convert`, and
+  `growth`, and adds `check JSON` for structured calculation validation.
+- `SKILL.md` and references (`estimation.md`, `service-selection.md`, `output-contract.md`,
+  `decisions-playbook.md`, `workflow.md`) require deterministic arithmetic and score tables, explain
+  weight normalization and invalid-input rejection, and add behavior for contradictory requirements
+  and no-new-infrastructure constraints.
+- `tools/run_eval.py` result headers carry a JSON `eval-metadata` comment with skill/rubric/scenario
+  hashes, and raw `*-full.md` captures are excluded from run-header verification.
+
+Added:
+- `evals/rubric-v2.md` (six dimensions, 0-4 anchors, hard gates) and `evals/scoring-protocol.md`
+  (blind independent scoring, agreement metrics, adjudication, reporting, limitations).
+- `tools/eval_manifest.py`, `tools/blind_packets.py`, `tools/agreement.py` with tests.
+- 13 eval scenarios S-23 to S-35 and `evals/scenarios/COVERAGE.md` mapping 25 categories to 30
+  scenarios.
+- Audit documentation: `docs/audit-report.md`, `docs/findings-register.md`,
+  `docs/architecture-map.md`, `docs/improvement-report.md`, `docs/regression-history.md`, and an
+  addendum to `evals/results/SUMMARY.md`.
+
 ## v1.0.0 (2026-12-02), first stable release
 
 Added:

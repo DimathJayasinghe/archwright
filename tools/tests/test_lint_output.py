@@ -225,5 +225,38 @@ class DataProtectionTests(unittest.TestCase):
         self.assertEqual(L.check_data_protection("x", "quick", "greenfield"), [])
 
 
+class RateMathTests(unittest.TestCase):
+    def test_correct_daily_to_per_second_rate_passes(self):
+        self.assertEqual(L.check_rate_math("100,000 / 86,400 = 1.16 orders/s\n"), [])
+        self.assertEqual(L.check_rate_math("1 / 8 = 12.5%\n"), [])
+
+    def test_invented_rate_is_flagged(self):
+        text = "100,000 / 86,400 = 12 orders/s\n"
+        found = L.check_rate_math(text)
+        self.assertEqual([f.code for f in found], ["RATE_MATH"])
+
+    def test_wrong_percent_is_flagged(self):
+        self.assertEqual([f.code for f in L.check_rate_math("1 / 8 = 50%\n")], ["RATE_MATH"])
+
+    def test_product_chains_are_not_misread_as_plain_division(self):
+        text = "Browse avg 1,000,000 x 20 / 86,400 = 231 reads/s\n"
+        self.assertEqual(L.check_rate_math(text), [])
+
+    def test_zero_denominator_flagged(self):
+        self.assertEqual([f.code for f in L.check_rate_math("1 / 0 = 0\n")], ["RATE_MATH"])
+
+
+class SectionHeadingTests(unittest.TestCase):
+    def test_body_prose_does_not_satisfy_section_headings(self):
+        text = ("Our failure modes and security and deployment are described here. "
+                "Recovery, backups, and operations are discussed too.\n")
+        codes = [f.code for f in L.check_sections(text, "quick")]
+        self.assertEqual(codes, ["MISSING_SECTION"] * len(L.QUICK_SECTIONS))
+
+    def test_numbered_and_bold_headings_still_pass(self):
+        text = "1. REQUIREMENTS\n2. NAPKIN MATH\n3. ARCHITECTURE\n6. DECISIONS\n**7. FAILURE MODES**\n## 8. SECURITY\n9. DEPLOYMENT\n"
+        self.assertEqual(L.check_sections(text, "quick"), [])
+
+
 if __name__ == "__main__":
     unittest.main()
