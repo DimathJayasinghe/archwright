@@ -214,6 +214,12 @@ class SpofTests(unittest.TestCase):
         self.assertEqual(L.check_spof("x", "quick", "greenfield"), [])
         self.assertEqual(L.check_spof("x", "standard", "decide"), [])
 
+    def test_mere_or_negated_spof_mentions_do_not_pass(self):
+        for text in ("we should consider SPOF.", "SPOF table missing.",
+                     "There is no SPOF analysis.", "SPOF is not documented."):
+            self.assertEqual([f.code for f in L.check_spof(text, "standard", "greenfield")],
+                             ["NO_SPOF_PASS"], text)
+
 
 class DataProtectionTests(unittest.TestCase):
     def test_missing_rpo_flagged(self):
@@ -223,6 +229,14 @@ class DataProtectionTests(unittest.TestCase):
     def test_rpo_passes_and_quick_exempt(self):
         self.assertEqual(L.check_data_protection("RPO 5 min", "standard", "production"), [])
         self.assertEqual(L.check_data_protection("x", "quick", "greenfield"), [])
+
+    def test_negated_or_targetless_rpo_mentions_do_not_pass(self):
+        for text in ("RPO is not defined.", "we have no RPO.", "RPO: TBD.", "We should discuss RPO."):
+            self.assertEqual([f.code for f in L.check_data_protection(text, "standard", "production")],
+                             ["NO_DATA_PROTECTION"], text)
+        self.assertEqual(L.check_data_protection("No data loss; RPO 5 min.", "standard", "production"), [])
+        self.assertEqual(L.check_data_protection("| Data | RPO | RTO |\n| Orders | 5 min | 1 h |",
+                                                 "standard", "production"), [])
 
 
 class RateMathTests(unittest.TestCase):
@@ -245,6 +259,25 @@ class RateMathTests(unittest.TestCase):
     def test_zero_denominator_flagged(self):
         self.assertEqual([f.code for f in L.check_rate_math("1 / 0 = 0\n")], ["RATE_MATH"])
 
+    def test_small_wrong_rates_are_flagged(self):
+        for line in ("1 / 1000 = 0.05 req/s\n", "1 / 1000000 = 0.04 x\n"):
+            self.assertEqual([f.code for f in L.check_rate_math(line)], ["RATE_MATH"], line)
+        self.assertEqual(L.check_rate_math("1 / 1000 = 0.001 req/s\n"), [])
+
+    def test_rounded_displayed_rate_is_accepted(self):
+        # Historical S-21 line: 100 / 3,600 is 0.0277..., legitimately printed as 0.03.
+        self.assertEqual(L.check_rate_math("100 / 3,600 = 0.03 per second\n"), [])
+        self.assertEqual(L.check_rate_math("100000 / 86400 = 1.2 orders/s\n"), [])
+
+    def test_compound_expressions_are_not_false_positives(self):
+        self.assertEqual(L.check_rate_math("10 + 100 / 2 = 60 req/s\n"), [])
+        self.assertEqual(L.check_rate_math("10 - 100 / 2 = -40 req/s\n"), [])
+
+    def test_negative_division_is_checked(self):
+        self.assertEqual(L.check_rate_math("-100 / 20 = -5 req/s\n"), [])
+        self.assertEqual([f.code for f in L.check_rate_math("-100 / 20 = 5 req/s\n")],
+                         ["RATE_MATH"])
+
 
 class SectionHeadingTests(unittest.TestCase):
     def test_body_prose_does_not_satisfy_section_headings(self):
@@ -256,6 +289,15 @@ class SectionHeadingTests(unittest.TestCase):
     def test_numbered_and_bold_headings_still_pass(self):
         text = "1. REQUIREMENTS\n2. NAPKIN MATH\n3. ARCHITECTURE\n6. DECISIONS\n**7. FAILURE MODES**\n## 8. SECURITY\n9. DEPLOYMENT\n"
         self.assertEqual(L.check_sections(text, "quick"), [])
+
+    def test_sections_in_wrong_order_are_flagged(self):
+        text = ("1. REQUIREMENTS\n2. ARCHITECTURE\n3. NAPKIN MATH\n6. DECISIONS\n"
+                "7. FAILURE MODES\n8. SECURITY\n9. DEPLOYMENT\n")
+        found = L.check_sections(text, "quick")
+        self.assertEqual([f.code for f in found], ["SECTION_ORDER"])
+        self.assertEqual(found[0].line, 2)
+        self.assertIn("ARCHITECTURE", found[0].message)
+        self.assertIn("NAPKIN", found[0].message)
 
 
 if __name__ == "__main__":

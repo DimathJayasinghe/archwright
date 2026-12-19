@@ -7,10 +7,12 @@ Usage:
     python3 tools/agreement.py disagreements SCORES.json [--json]
     python3 tools/agreement.py finalize SCORES.json ADJUDICATION.json [--out FINAL.json] [--json]
 
-SCORES.json is either {"rubric_version": "...", "scores": [...]} or a CSV with columns
-scorer,case_id,dimension,score[,evidence]. Each item (case_id, dimension) is scored by two or
-more independent scorers. Cohen's kappa needs exactly two scorers (complete pairs are used);
-Krippendorff's alpha supports any number of scorers and missing ratings.
+SCORES.json is either {"rubric_version": "2.0", "scores": [...]} or a CSV with columns
+scorer,case_id,dimension,score,evidence. Each item (case_id, dimension) is scored by two or
+more independent scorers. Scores below 4 require non-empty evidence. JSON input must declare the
+current rubric version; CSV input is accepted for metrics/disagreements but cannot be finalized
+because it does not carry a rubric version. Cohen's kappa needs exactly two scorers (complete
+pairs are used); Krippendorff's alpha supports any number of scorers and missing ratings.
 
 ADJUDICATION.json:
     {"rubric_version": "2.0", "adjudicator": "name",
@@ -31,6 +33,10 @@ from collections import defaultdict
 
 WEIGHT_CHOICES = ("none", "linear", "quadratic")
 ALPHA_METRICS = ("nominal", "interval")
+RUBRIC_MIN = 0
+RUBRIC_MAX = 4
+RUBRIC_VERSION = "2.0"
+RUBRIC_CATEGORIES = tuple(range(RUBRIC_MIN, RUBRIC_MAX + 1))
 
 
 def _clean_number(value) -> int | float:
@@ -46,58 +52,81 @@ def _clean_number(value) -> int | float:
     return value
 
 
+def _rubric_score(value) -> int:
+    number = _clean_number(value)
+    if isinstance(number, float):
+        if not number.is_integer():
+            raise ValueError(f"score must be an integer from {RUBRIC_MIN} to {RUBRIC_MAX}, got {value!r}")
+        number = int(number)
+    if not RUBRIC_MIN <= number <= RUBRIC_MAX:
+        raise ValueError(f"score must be from {RUBRIC_MIN} to {RUBRIC_MAX}, got {value!r}")
+    return number
+
+
+def _identity(item: dict, key: str, index: int) -> str:
+    value = item.get(key)
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"score record {index} needs non-empty string {key}")
+    return value.strip()
+
+
 def load_scores(path: str) -> dict:
     """Load JSON or CSV scores and validate records."""
     if path.lower().endswith(".csv"):
         with open(path, encoding="utf-8", newline="") as handle:
             reader = csv.DictReader(handle)
-            required = {"scorer", "case_id", "dimension", "score"}
+            required = {"scorer", "case_id", "dimension", "score", "evidence"}
             if not reader.fieldnames or not required.issubset(set(reader.fieldnames)):
                 raise ValueError(f"{path} needs columns {', '.join(sorted(required))}")
             raw_scores = list(reader)
-            data = {"scores": raw_scores}
+            data = {"scores": raw_scores, "rubric_version": ""}
     else:
         with open(path, encoding="utf-8") as handle:
             data = json.load(handle)
         if not isinstance(data, dict) or not isinstance(data.get("scores"), list):
             raise ValueError(f"{path} needs a JSON object with a 'scores' list")
+        version = data.get("rubric_version")
+        if version != RUBRIC_VERSION:
+            raise ValueError(f"{path} needs rubric_version {RUBRIC_VERSION!r}, got {version!r}")
         raw_scores = data["scores"]
     records = []
     seen = set()
     for index, item in enumerate(raw_scores):
         if not isinstance(item, dict):
             raise ValueError(f"score record {index} must be an object")
-        scorer = str(item.get("scorer", "")).strip()
-        case_id = str(item.get("case_id", "")).strip()
-        dimension = str(item.get("dimension", "")).strip()
-        if not scorer or not case_id or not dimension:
-            raise ValueError(f"score record {index} needs scorer, case_id, and dimension")
+        scorer = _identity(item, "scorer", index)
+        case_id = _identity(item, "case_id", index)
+        dimension = _identity(item, "dimension", index)
         key = (scorer, case_id, dimension)
         if key in seen:
             raise ValueError(f"duplicate score for {key}")
         seen.add(key)
         try:
-            score = _clean_number(item.get("score"))
+            score = _rubric_score(item.get("score"))
         except ValueError as exc:
             raise ValueError(f"score record {index}: {exc}") from exc
-        record = {"scorer": scorer, "case_id": case_id, "dimension": dimension, "score": score}
         evidence = item.get("evidence")
-        if evidence is not None:
-            record["evidence"] = str(evidence)
+        evidence_text = "" if evidence is None else str(evidence).strip()
+        if score < RUBRIC_MAX and not evidence_text:
+            raise ValueError(
+                f"score record {index}: score {score} is below {RUBRIC_MAX} and needs evidence")
+        record = {"scorer": scorer, "case_id": case_id, "dimension": dimension, "score": score}
+        if evidence_text:
+            record["evidence"] = evidence_text
         records.append(record)
     if not records:
         raise ValueError("no scores in input")
     return {"rubric_version": data.get("rubric_version", ""), "scores": records}
 
 
-def group_items(records: list[dict]) -> dict[tuple[str, str], dict[str, int | float]]:
-    grouped: dict[tuple[str, str], dict[str, int | float]] = defaultdict(dict)
+def group_items(records: list[dict]) -> dict[tuple[str, str], dict[str, int]]:
+    grouped: dict[tuple[str, str], dict[str, int]] = defaultdict(dict)
     for record in records:
-        grouped[(record["case_id"], record["dimension"])][record["scorer"]] = record["score"]
+        grouped[(record["case_id"], record["dimension"])][record["scorer"]] = _rubric_score(record["score"])
     return dict(grouped)
 
 
-def _weight(a, b, categories: list, weights: str) -> float:
+def _weight(a, b, categories: tuple[int, ...], weights: str) -> float:
     if a == b:
         return 0.0
     if weights == "none":
@@ -110,7 +139,11 @@ def _weight(a, b, categories: list, weights: str) -> float:
 
 
 def cohen_kappa(records: list[dict], weights: str = "linear") -> dict:
-    """Cohen's kappa for exactly two scorers, using items both scored."""
+    """Cohen's kappa for exactly two scorers, using items both scored.
+
+    Weighted kappa uses the fixed rubric scale 0-4, not only the observed categories; otherwise a
+    missing middle category would change the distance between ratings such as 0 and 4.
+    """
     if weights not in WEIGHT_CHOICES:
         raise ValueError(f"weights must be one of {', '.join(WEIGHT_CHOICES)}")
     grouped = group_items(records)
@@ -128,14 +161,8 @@ def cohen_kappa(records: list[dict], weights: str = "linear") -> dict:
             missing += 1
     if not pairs:
         raise ValueError("no items scored by both raters")
-    categories = sorted({value for pair in pairs for value in pair})
+    categories = RUBRIC_CATEGORIES
     n = len(pairs)
-    if len(categories) < 2:
-        return {"scorers": scorers, "n_pairs": n, "missing_items": missing,
-                "observed_disagreement": 0.0, "expected_disagreement": 0.0,
-                "kappa": 1.0 if all(a == b for a, b in pairs) else 0.0,
-                "percent_agreement": 100.0 if all(a == b for a, b in pairs) else 0.0,
-                "weights": weights, "note": "only one score category"}
     first_values = [a for a, _ in pairs]
     second_values = [b for _, b in pairs]
     do = sum(_weight(a, b, categories, weights) for a, b in pairs) / n
@@ -171,7 +198,8 @@ def krippendorff_alpha(units: list[list[int | float]], metric: str = "interval")
     """
     if metric not in ALPHA_METRICS:
         raise ValueError(f"metric must be one of {', '.join(ALPHA_METRICS)}")
-    included = [[value for value in unit] for unit in units if len(unit) >= 2]
+    normalized_units = [[_rubric_score(value) for value in unit] for unit in units]
+    included = [unit for unit in normalized_units if len(unit) >= 2]
     unpairable = len(units) - len(included)
     if not included:
         raise ValueError("Krippendorff's alpha needs at least one unit with two or more ratings")
@@ -279,32 +307,51 @@ def disagreements(records: list[dict]) -> list[dict]:
     return found
 
 
-def finalize(records: list[dict], adjudication: dict) -> dict:
+def finalize(records: list[dict], adjudication: dict,
+             source_rubric_version: str | None = None) -> dict:
     """Validate adjudication and produce final per-item scores with reasons."""
     if not isinstance(adjudication, dict) or not isinstance(adjudication.get("decisions"), list):
         raise ValueError("adjudication needs a 'decisions' list")
+    adjudication_version = adjudication.get("rubric_version")
+    if not isinstance(adjudication_version, str) or not adjudication_version.strip():
+        raise ValueError("adjudication needs a non-empty rubric_version")
+    version = adjudication_version.strip()
+    expected_version = RUBRIC_VERSION if source_rubric_version is None else source_rubric_version
+    if not isinstance(expected_version, str) or not expected_version.strip():
+        raise ValueError("score file needs a non-empty rubric_version")
+    if version != expected_version.strip():
+        raise ValueError(
+            f"adjudication rubric_version {version!r} != score file {expected_version.strip()!r}")
+    adjudicator = adjudication.get("adjudicator")
+    if not isinstance(adjudicator, str) or not adjudicator.strip():
+        raise ValueError("adjudication needs a non-empty adjudicator")
+    adjudicator = adjudicator.strip()
+
     grouped = group_items(records)
     decided: dict[tuple[str, str], dict] = {}
     for index, decision in enumerate(adjudication["decisions"]):
         if not isinstance(decision, dict):
             raise ValueError(f"decision {index} must be an object")
-        case_id = str(decision.get("case_id", "")).strip()
-        dimension = str(decision.get("dimension", "")).strip()
-        key = (case_id, dimension)
+        case_id = decision.get("case_id")
+        dimension = decision.get("dimension")
+        if not isinstance(case_id, str) or not case_id.strip() \
+                or not isinstance(dimension, str) or not dimension.strip():
+            raise ValueError(f"decision {index} needs non-empty string case_id and dimension")
+        key = (case_id.strip(), dimension.strip())
         if key in decided:
             raise ValueError(f"duplicate adjudication for {key}")
         if key not in grouped:
             raise ValueError(f"adjudication for unknown item {key}")
         if len(set(grouped[key].values())) <= 1:
             raise ValueError(f"{key} already agrees; no adjudication needed")
-        final_score = _clean_number(decision.get("final_score"))
-        reason = str(decision.get("reason", "")).strip()
-        if not reason:
+        final_score = _rubric_score(decision.get("final_score"))
+        reason = decision.get("reason")
+        if not isinstance(reason, str) or not reason.strip():
             raise ValueError(f"adjudication for {key} needs a non-empty reason")
-        decided[key] = {"final_score": final_score, "reason": reason}
+        decided[key] = {"final_score": final_score, "reason": reason.strip()}
 
     final_items = []
-    dimension_scores: dict[str, list[float]] = defaultdict(list)
+    dimension_scores: dict[str, list[int]] = defaultdict(list)
     adjudicated_count = 0
     for key in sorted(grouped):
         ratings = grouped[key]
@@ -335,10 +382,10 @@ def finalize(records: list[dict], adjudication: dict) -> dict:
             dimension: round(sum(values) / len(values), 4)
             for dimension, values in sorted(dimension_scores.items())
         },
-        "adjudicator": str(adjudication.get("adjudicator", "")),
+        "adjudicator": adjudicator,
     }
     return {
-        "rubric_version": adjudication.get("rubric_version", ""),
+        "rubric_version": version,
         "agreement": report(records),
         "summary": summary,
         "items": final_items,
@@ -404,7 +451,7 @@ def main(argv=None) -> int:
             return 0
         with open(args.adjudication, encoding="utf-8") as handle:
             adjudication = json.load(handle)
-        result = finalize(data["scores"], adjudication)
+        result = finalize(data["scores"], adjudication, data.get("rubric_version", ""))
         if args.out:
             with open(args.out, "w", encoding="utf-8") as handle:
                 json.dump(result, handle, indent=2, sort_keys=True)

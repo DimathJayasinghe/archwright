@@ -22,6 +22,30 @@ Changed:
 - `tools/run_eval.py` result headers carry a JSON `eval-metadata` comment with skill/rubric/scenario
   hashes, and raw `*-full.md` captures are excluded from run-header verification.
 
+Fixed (second audit pass, 2026-12-19):
+- `tools/eval_manifest.py` now requires `manifest_schema`, `prompt_sha256`, `rubric_version`,
+  `rubric_sha256`, `scenario_file_sha256`, and `skill_tree_sha256`; baseline variants must not carry
+  a skill hash. Legacy headers are `ERROR` by default and `WARN` only with `--allow-legacy`.
+- `tools/blind_packets.py` no longer publishes `seed`, `answer_sha256`, or `answer_chars` in
+  `packet.json`, and writes the private key outside the output directory (default
+  `<output>.key.json`). It rejects a key path inside the output or an existing key unless `--force`.
+- `tools/agreement.py` rejects non-integer or out-of-range scores, empty or null identities, scores
+  below 4 without evidence, and JSON input without `rubric_version` 2.0. `finalize` validates the
+  adjudicator, rubric version, reason, item, and score range. Weighted kappa uses the fixed 0-4
+  ordinal scale, so sparse categories no longer distort distances.
+- `scripts/napkin.py` restores `0 < availability target < 100`, uses exact `Decimal` ceilings and
+  conversions, accepts `convert_time(0)`, turns growth overflow into `ValueError`, and validates
+  structured records strictly: allowed keys, ids, unit/dimension compatibility, and relative
+  tolerances (0.05 percentage points for availability, 0.001 for servers).
+- `scripts/lint_output.py` uses signed rate numbers, relative tolerance plus the last displayed
+  decimal unit, skips compound-expression tails, checks section order, and requires a real SPOF
+  table/positive statement and an RPO target rather than a bare or negated keyword.
+- `scripts/score.py --verify` flushes score blocks across blank lines and headings, so rows from
+  separate tables are not compared, and ignores negated "chosen" text.
+- Corrected the S-29 scorer note to separate 250 GB/day average volume from 10x burst bandwidth,
+  required all six rubric-v2 dimensions (silence is 0, not `NA`), and updated stale test counts,
+  key paths, legacy semantics, and tolerance wording in the documentation.
+
 Added:
 - `evals/rubric-v2.md` (six dimensions, 0-4 anchors, hard gates) and `evals/scoring-protocol.md`
   (blind independent scoring, agreement metrics, adjudication, reporting, limitations).

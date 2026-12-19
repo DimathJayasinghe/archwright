@@ -3,13 +3,14 @@
 
 Usage:
     python3 tools/eval_manifest.py build [--out evals/manifest.json] [--skill-src PATH]
-    python3 tools/eval_manifest.py verify RESULT.md [RESULT.md ...]
+    python3 tools/eval_manifest.py verify RESULT.md [RESULT.md ...] [--allow-legacy]
     python3 tools/eval_manifest.py check-dir DIR [--allow-legacy]
 
 `build` writes a deterministic manifest of the current skill tree, rubric, scenarios, and prompts.
 `verify` compares a saved result header with the current scenario prompt and rubric. Result headers
-written after this tool exists carry a JSON `eval-metadata` comment; historical results use a legacy
-plain-text header and are reported as unverifiable rather than silently treated as verified.
+written after this tool exists carry a JSON `eval-metadata` comment and must include every provenance
+field. Historical results use a legacy plain-text header and are an ERROR by default; `--allow-legacy`
+reports them as unverifiable warnings instead of silently treating them as verified.
 
 Dev tool, standard library only.
 """
@@ -184,8 +185,13 @@ def result_metadata(text: str) -> dict:
     return fields
 
 
-def verify_result(path: str) -> list[str]:
-    """Return problems for one result file. Legacy headers return a warning string prefixed WARN."""
+def verify_result(path: str, allow_legacy: bool = False) -> list[str]:
+    """Return problems for one result file.
+
+    Legacy headers cannot prove prompt, rubric, or skill provenance. They are an ERROR by default
+    and a WARN when `allow_legacy` is true. Current JSON metadata must include every provenance
+    field; a missing field is an error, not a silent skip.
+    """
     with open(path, encoding="utf-8") as handle:
         text = handle.read()
     try:
@@ -193,24 +199,47 @@ def verify_result(path: str) -> list[str]:
     except ValueError as exc:
         return [f"ERROR {path}: {exc}"]
     if meta.get("_format") == "legacy":
-        return [f"WARN {path}: legacy header, prompt/rubric hashes cannot be verified"]
+        level = "WARN" if allow_legacy else "ERROR"
+        return [f"{level} {path}: legacy header, prompt/rubric hashes cannot be verified"]
     problems: list[str] = []
     scenario = meta.get("scenario")
     if not isinstance(scenario, str) or not scenario:
         return [f"ERROR {path}: metadata has no scenario"]
-    if not os.path.exists(os.path.join(SCENARIOS_DIR, f"{scenario}.md")):
+    scenario_path = os.path.join(SCENARIOS_DIR, f"{scenario}.md")
+    if not os.path.exists(scenario_path):
         return [f"ERROR {path}: scenario {scenario} does not exist"]
+
+    schema = meta.get("manifest_schema")
+    if isinstance(schema, bool) or schema != MANIFEST_SCHEMA:
+        problems.append(f"ERROR {path}: manifest_schema {schema!r} != {MANIFEST_SCHEMA}")
+
+    for field in ("prompt_sha256", "rubric_sha256", "scenario_file_sha256", "skill_tree_sha256"):
+        if not isinstance(meta.get(field), str):
+            problems.append(f"ERROR {path}: metadata missing string field {field}")
+
     current_prompt_hash = sha256_text(scenario_prompt(scenario))
-    if meta.get("prompt_sha256") != current_prompt_hash:
-        problems.append(f"ERROR {path}: prompt hash differs from current {scenario} prompt")
-    if meta.get("rubric_version") != RUBRIC_VERSION:
-        problems.append(f"ERROR {path}: rubric version {meta.get('rubric_version')!r} != {RUBRIC_VERSION!r}")
-    if meta.get("rubric_sha256") and meta.get("rubric_sha256") != rubric_sha256():
-        problems.append(f"ERROR {path}: rubric hash differs from current evals/rubric-v2.md")
-    if meta.get("scenario_file_sha256"):
-        scenario_path = os.path.join(SCENARIOS_DIR, f"{scenario}.md")
-        if meta["scenario_file_sha256"] != sha256_file(scenario_path):
-            problems.append(f"WARN {path}: scenario file notes/metadata changed since run")
+    prompt_hash = meta.get("prompt_sha256")
+    if isinstance(prompt_hash, str) and prompt_hash != current_prompt_hash:
+        problems.append(f"ERROR {path}: prompt_sha256 differs from current {scenario} prompt")
+    version = meta.get("rubric_version")
+    if version != RUBRIC_VERSION:
+        problems.append(f"ERROR {path}: rubric_version {version!r} != {RUBRIC_VERSION!r}")
+    rubric_hash = meta.get("rubric_sha256")
+    if isinstance(rubric_hash, str) and rubric_hash != rubric_sha256():
+        problems.append(f"ERROR {path}: rubric_sha256 differs from current evals/rubric-v2.md")
+    scenario_hash = meta.get("scenario_file_sha256")
+    if isinstance(scenario_hash, str) and scenario_hash != sha256_file(scenario_path):
+        problems.append(f"WARN {path}: scenario_file_sha256 changed (notes/metadata since run)")
+
+    variant = meta.get("variant")
+    skill_hash = meta.get("skill_tree_sha256")
+    if variant == "skill":
+        if isinstance(skill_hash, str) and not re.fullmatch(r"[0-9a-f]{64}", skill_hash):
+            problems.append(f"ERROR {path}: skill_tree_sha256 is not a SHA-256 hex digest")
+        elif isinstance(skill_hash, str) and skill_hash != skill_tree_sha256():
+            problems.append(f"WARN {path}: skill tree differs from current skills/archwright")
+    elif isinstance(skill_hash, str) and skill_hash:
+        problems.append(f"ERROR {path}: non-skill variant records a skill_tree_sha256")
     return problems
 
 
@@ -222,10 +251,12 @@ def main(argv=None) -> int:
     p.add_argument("--skill-src", default=SKILL_SRC)
     p = sub.add_parser("verify")
     p.add_argument("files", nargs="+")
+    p.add_argument("--allow-legacy", action="store_true",
+                   help="report legacy headers as WARN instead of ERROR")
     p = sub.add_parser("check-dir")
     p.add_argument("dir", default=os.path.join(ROOT, "evals", "results"), nargs="?")
     p.add_argument("--allow-legacy", action="store_true",
-                   help="treat legacy headers as accepted warnings (default for informational runs)")
+                   help="report legacy headers as WARN instead of ERROR")
     args = parser.parse_args(argv)
     if args.command == "build":
         manifest = write_manifest(args.out, args.skill_src)
@@ -237,7 +268,7 @@ def main(argv=None) -> int:
         if not p.endswith("-full.md"))
     errors = 0
     for path in files:
-        for line in verify_result(path):
+        for line in verify_result(path, args.allow_legacy):
             print(line)
             if line.startswith("ERROR"):
                 errors += 1

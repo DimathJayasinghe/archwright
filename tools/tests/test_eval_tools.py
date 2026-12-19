@@ -42,7 +42,7 @@ class ManifestTests(unittest.TestCase):
             with open(path, "w", encoding="utf-8") as h:
                 h.write(run_eval.build_header(meta, prompt) + "Answer\n")
             problems = em.verify_result(path)
-            self.assertTrue(any(p.startswith("ERROR") and "prompt hash" in p for p in problems), problems)
+            self.assertTrue(any(p.startswith("ERROR") and "prompt_sha256" in p for p in problems), problems)
         finally:
             os.unlink(path)
 
@@ -57,9 +57,66 @@ class ManifestTests(unittest.TestCase):
             h.write(text)
             path = h.name
         try:
-            problems = em.verify_result(path)
-            self.assertEqual(len(problems), 1)
-            self.assertTrue(problems[0].startswith("WARN"))
+            strict = em.verify_result(path)
+            self.assertEqual(len(strict), 1)
+            self.assertTrue(strict[0].startswith("ERROR"))
+            allowed = em.verify_result(path, allow_legacy=True)
+            self.assertEqual(len(allowed), 1)
+            self.assertTrue(allowed[0].startswith("WARN"))
+        finally:
+            os.unlink(path)
+
+    def test_verify_requires_every_provenance_field(self):
+        prompt = em.scenario_prompt("S-01")
+        base = run_eval.build_metadata("S-01", "codex", "skill", 1, prompt, 0, 12.0, "")
+        required = ("prompt_sha256", "rubric_version", "rubric_sha256",
+                    "scenario_file_sha256", "skill_tree_sha256", "manifest_schema")
+        for field in required:
+            meta = dict(base)
+            del meta[field]
+            with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as h:
+                h.write(run_eval.build_header(meta, prompt) + "Answer\n")
+                path = h.name
+            try:
+                problems = em.verify_result(path)
+                self.assertTrue(any(p.startswith("ERROR") and field in p for p in problems),
+                                (field, problems))
+            finally:
+                os.unlink(path)
+
+    def test_verify_checks_rubric_schema_and_skill_provenance(self):
+        prompt = em.scenario_prompt("S-01")
+        base = run_eval.build_metadata("S-01", "codex", "skill", 1, prompt, 0, 12.0, "")
+        cases = {
+            "stale rubric": (dict(base, rubric_sha256="0" * 64), "ERROR", "rubric_sha256"),
+            "bad schema": (dict(base, manifest_schema=99), "ERROR", "manifest_schema"),
+            "changed scenario notes": (dict(base, scenario_file_sha256="0" * 64), "WARN", "scenario_file_sha256"),
+            "changed skill": (dict(base, skill_tree_sha256="0" * 64), "WARN", "skill tree"),
+        }
+        for name, (meta, level, needle) in cases.items():
+            with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as h:
+                h.write(run_eval.build_header(meta, prompt) + "Answer\n")
+                path = h.name
+            try:
+                problems = em.verify_result(path)
+                self.assertTrue(any(p.startswith(level) and needle in p for p in problems),
+                                (name, problems))
+            finally:
+                os.unlink(path)
+
+    def test_baseline_metadata_accepts_empty_skill_tree_only_for_baseline(self):
+        prompt = em.scenario_prompt("S-01")
+        meta = run_eval.build_metadata("S-01", "codex", "baseline", 1, prompt, 0, 12.0, "")
+        self.assertEqual(meta["skill_tree_sha256"], "")
+        with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as h:
+            h.write(run_eval.build_header(meta, prompt) + "Answer\n")
+            path = h.name
+        try:
+            self.assertEqual(em.verify_result(path), [])
+            meta["skill_tree_sha256"] = "a" * 64
+            with open(path, "w", encoding="utf-8") as h:
+                h.write(run_eval.build_header(meta, prompt) + "Answer\n")
+            self.assertTrue(any("non-skill" in p for p in em.verify_result(path)))
         finally:
             os.unlink(path)
 
@@ -87,6 +144,11 @@ class BlindPacketTests(unittest.TestCase):
             self.assertTrue(all(item["case_id"].startswith("C-") for item in p1["items"]))
             self.assertNotIn("codex", json.dumps(p1))
             self.assertIn("codex", json.dumps(k1))
+            self.assertNotIn("seed-1", json.dumps(p1))
+            self.assertNotIn("seed", p1)
+            self.assertNotIn("answer_sha256", json.dumps(p1))
+            self.assertNotIn("answer_chars", json.dumps(p1))
+            self.assertIn("answer_sha256", json.dumps(k1))
             answers = {}
             for item in p1["items"]:
                 source = k1["items"][item["packet_id"]]["source"]
@@ -98,16 +160,26 @@ class BlindPacketTests(unittest.TestCase):
             self.assertNotEqual([i["packet_id"] for i in p1["items"]],
                                 [i["packet_id"] for i in p3["items"]])
 
-    def test_write_packet_refuses_nonempty_without_force(self):
-        packet = {"schema": 1, "seed": "s", "instructions": "", "cases": {},
-                  "items": [{"packet_id": "P-1", "case_id": "C-1", "answer_file": "answers/P-1.md",
-                             "answer_sha256": "x", "answer_chars": 1}]}
-        key = {"schema": 1, "seed": "s", "output": "o", "warning": "", "items": {}}
-        with tempfile.TemporaryDirectory() as d:
-            blind_packets.write_packet(packet, key, {"P-1": "Answer\n"}, d)
+    def test_write_packet_keeps_key_outside_output_and_refuses_nonempty(self):
+        packet = {"schema": 1, "instructions": "", "cases": {},
+                  "items": [{"packet_id": "P-1", "case_id": "C-1",
+                             "answer_file": "answers/P-1.md"}]}
+        key = {"schema": 1, "seed": "s", "output": "packet", "warning": "", "items": {}}
+        with tempfile.TemporaryDirectory() as parent:
+            out = os.path.join(parent, "packet")
+            blind_packets.write_packet(packet, key, {"P-1": "Answer\n"}, out)
+            self.assertTrue(os.path.exists(os.path.join(parent, "packet.key.json")))
+            self.assertFalse(os.path.exists(os.path.join(out, "key.json")))
+            with open(os.path.join(out, "packet.json"), encoding="utf-8") as h:
+                public = h.read()
+            self.assertNotIn("seed", public)
             with self.assertRaises(ValueError):
-                blind_packets.write_packet(packet, key, {"P-1": "Answer\n"}, d)
-            blind_packets.write_packet(packet, key, {"P-1": "Answer\n"}, d, force=True)
+                blind_packets.write_packet(packet, key, {"P-1": "Answer\n"}, out)
+            blind_packets.write_packet(packet, key, {"P-1": "Answer\n"}, out, force=True)
+            with self.assertRaises(ValueError):
+                blind_packets.write_packet(packet, key, {"P-1": "Answer\n"},
+                                           os.path.join(parent, "other"),
+                                           key_path=os.path.join(parent, "other", "key.json"))
 
 
 class AgreementTests(unittest.TestCase):
@@ -122,6 +194,19 @@ class AgreementTests(unittest.TestCase):
         self.assertAlmostEqual(result["kappa"], 0.6, places=6)
         self.assertAlmostEqual(result["percent_agreement"], 80.0, places=3)
         self.assertEqual(result["n_pairs"], 10)
+
+    def test_weighted_kappa_uses_full_ordinal_scale(self):
+        # The observed categories are {0, 1, 4}; category 4 must stay four steps from 0,
+        # not two steps away because categories 2 and 3 are absent.
+        records = []
+        pairs = [(0, 1), (4, 4), (0, 0), (4, 4), (1, 0)]
+        for i, (x, y) in enumerate(pairs, start=1):
+            records.append({"scorer": "A", "case_id": f"C{i}", "dimension": "quality", "score": x})
+            records.append({"scorer": "B", "case_id": f"C{i}", "dimension": "quality", "score": y})
+        result = agreement.cohen_kappa(records, "linear")
+        self.assertAlmostEqual(result["observed_disagreement"], 0.1, places=8)
+        self.assertAlmostEqual(result["expected_disagreement"], 0.48, places=8)
+        self.assertAlmostEqual(result["kappa"], 1 - 0.1 / 0.48, places=7)
 
     def test_weighted_kappa_perfect_and_symmetric(self):
         records = []
@@ -139,6 +224,14 @@ class AgreementTests(unittest.TestCase):
 
     def test_kappa_requires_two_scorers(self):
         records = [{"scorer": "A", "case_id": "C1", "dimension": "quality", "score": 3}]
+        with self.assertRaises(ValueError):
+            agreement.cohen_kappa(records)
+
+    def test_kappa_rejects_out_of_range_scores(self):
+        records = [
+            {"scorer": "A", "case_id": "C1", "dimension": "quality", "score": 5},
+            {"scorer": "B", "case_id": "C1", "dimension": "quality", "score": 5},
+        ]
         with self.assertRaises(ValueError):
             agreement.cohen_kappa(records)
 
@@ -174,15 +267,15 @@ class AgreementTests(unittest.TestCase):
             {"case_id": "C1", "dimension": "quality", "final_score": 3, "reason": "split"}]}
         with self.assertRaises(ValueError):
             agreement.finalize(records, bad)
-        bad_extra = {"adjudicator": "j", "decisions": [
+        good_decisions = [
+            {"case_id": "C1", "dimension": "quality", "final_score": 3, "reason": "split"},
+            {"case_id": "C2", "dimension": "correctness", "final_score": 3, "reason": "missing step"}]
+        bad_extra = {"adjudicator": "j", "rubric_version": "2.0", "decisions": [
             {"case_id": "C1", "dimension": "correctness", "final_score": 3, "reason": "no"},
-            {"case_id": "C1", "dimension": "quality", "final_score": 3, "reason": "split"},
-            {"case_id": "C2", "dimension": "correctness", "final_score": 3, "reason": "split"}]}
+            *good_decisions]}
         with self.assertRaises(ValueError):
-            agreement.finalize(records, bad_extra)
-        good = {"adjudicator": "j", "rubric_version": "2.0", "decisions": [
-            {"case_id": "C1", "dimension": "quality", "final_score": 3, "reason": "split"},
-            {"case_id": "C2", "dimension": "correctness", "final_score": 3, "reason": "missing step"}]}
+            agreement.finalize(records, bad_extra, "2.0")
+        good = {"adjudicator": "j", "rubric_version": "2.0", "decisions": good_decisions}
         final = agreement.finalize(records, good)
         self.assertEqual(final["summary"]["n_disagreements_adjudicated"], 2)
         self.assertEqual(final["summary"]["dimension_means"],
@@ -190,21 +283,92 @@ class AgreementTests(unittest.TestCase):
         original = {(i["case_id"], i["dimension"]): i["original_scores"] for i in final["items"]}
         self.assertEqual(original[("C1", "quality")], {"s1": 2, "s2": 4})
 
+    def test_finalize_validates_adjudicator_version_and_scores(self):
+        records = []
+        for i, (case, dim, a, b) in enumerate([("C1", "quality", 2, 4)], start=1):
+            records.append({"scorer": "s1", "case_id": case, "dimension": dim, "score": a})
+            records.append({"scorer": "s2", "case_id": case, "dimension": dim, "score": b})
+        decision = {"case_id": "C1", "dimension": "quality", "final_score": 3, "reason": "split"}
+        bad = [
+            {"rubric_version": "2.0", "decisions": [decision]},
+            {"adjudicator": "  ", "rubric_version": "2.0", "decisions": [decision]},
+            {"adjudicator": "j", "rubric_version": "1.0", "decisions": [decision]},
+            {"adjudicator": "j", "decisions": [decision]},
+            {"adjudicator": "j", "rubric_version": "2.0", "decisions": [dict(decision, final_score=9)]},
+            {"adjudicator": "j", "rubric_version": "2.0", "decisions": [dict(decision, final_score=2.5)]},
+            {"adjudicator": "j", "rubric_version": "2.0", "decisions": [dict(decision, final_score=None)]},
+            {"adjudicator": "j", "rubric_version": "2.0", "decisions": [dict(decision, reason=" ")]},
+        ]
+        for adjudication in bad:
+            with self.assertRaises(ValueError, msg=adjudication):
+                agreement.finalize(records, adjudication, "2.0")
+
+    def test_load_scores_rejects_null_or_empty_identities(self):
+        cases = [
+            {"scorer": None, "case_id": "C1", "dimension": "quality", "score": 4},
+            {"scorer": "s1", "case_id": " ", "dimension": "quality", "score": 4},
+            {"scorer": "s1", "case_id": "C1", "dimension": "quality", "score": None},
+            {"scorer": "s1", "case_id": "C1", "dimension": "quality", "score": 5},
+        ]
+        for record in cases:
+            data = {"rubric_version": "2.0", "scores": [record]}
+            with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as h:
+                json.dump(data, h)
+                path = h.name
+            try:
+                with self.assertRaises(ValueError, msg=data):
+                    agreement.load_scores(path)
+            finally:
+                os.unlink(path)
+
     def test_load_scores_csv(self):
         with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False, encoding="utf-8") as h:
-            h.write("scorer,case_id,dimension,score\ns1,C1,quality,3\n")
+            h.write("scorer,case_id,dimension,score,evidence\ns1,C1,quality,3,line 4\n")
             path = h.name
         try:
             data = agreement.load_scores(path)
             self.assertEqual(data["scores"][0]["score"], 3)
+            self.assertEqual(data["scores"][0]["evidence"], "line 4")
         finally:
             os.unlink(path)
 
+    def test_load_scores_requires_evidence_below_four_and_rubric_version(self):
+        arrays = [
+            [{"scorer": "s1", "case_id": "C1", "dimension": "quality", "score": 3}],
+            [{"scorer": "s1", "case_id": "C1", "dimension": "quality", "score": 3,
+              "evidence": " "}],
+        ]
+        for scores in arrays:
+            with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as h:
+                json.dump({"rubric_version": "2.0", "scores": scores}, h)
+                path = h.name
+            try:
+                with self.assertRaises(ValueError, msg=scores):
+                    agreement.load_scores(path)
+            finally:
+                os.unlink(path)
+        for payload in (
+            {"scores": [{"scorer": "s1", "case_id": "C1", "dimension": "quality",
+                         "score": 4}]},
+            {"rubric_version": "1.0", "scores": [{"scorer": "s1", "case_id": "C1",
+                "dimension": "quality", "score": 4}]},
+        ):
+            with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as h:
+                json.dump(payload, h)
+                path = h.name
+            try:
+                with self.assertRaises(ValueError, msg=payload):
+                    agreement.load_scores(path)
+            finally:
+                os.unlink(path)
+
     def test_cli_metrics_json(self):
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as h:
-            json.dump({"scores": [
-                {"scorer": "s1", "case_id": "C1", "dimension": "quality", "score": 3},
-                {"scorer": "s2", "case_id": "C1", "dimension": "quality", "score": 3},
+            json.dump({"rubric_version": "2.0", "scores": [
+                {"scorer": "s1", "case_id": "C1", "dimension": "quality", "score": 3,
+                 "evidence": "line 4"},
+                {"scorer": "s2", "case_id": "C1", "dimension": "quality", "score": 3,
+                 "evidence": "line 4"},
             ]}, h)
             path = h.name
         import subprocess
@@ -216,6 +380,33 @@ class AgreementTests(unittest.TestCase):
             self.assertEqual(data["by_dimension"]["quality"]["kappa"]["kappa"], 1.0)
         finally:
             os.unlink(path)
+
+    def test_cli_finalize_requires_json_version_and_reports_audit(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as d:
+            scores = os.path.join(d, "scores.json")
+            adjudication = os.path.join(d, "adj.json")
+            out = os.path.join(d, "final.json")
+            with open(scores, "w", encoding="utf-8") as h:
+                json.dump({"rubric_version": "2.0", "scores": [
+                    {"scorer": "s1", "case_id": "C1", "dimension": "quality", "score": 2,
+                     "evidence": "line 4"},
+                    {"scorer": "s2", "case_id": "C1", "dimension": "quality", "score": 4,
+                     "evidence": "line 9"},
+                ]}, h)
+            with open(adjudication, "w", encoding="utf-8") as h:
+                json.dump({"rubric_version": "2.0", "adjudicator": "j1", "decisions": [
+                    {"case_id": "C1", "dimension": "quality", "final_score": 3,
+                     "reason": "line 9 is the current contract"},
+                ]}, h)
+            r = subprocess.run([sys.executable, os.path.join(TOOLS, "agreement.py"),
+                                "finalize", scores, adjudication, "--out", out],
+                               capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            with open(out, encoding="utf-8") as h:
+                final = json.load(h)
+            self.assertEqual(final["items"][0]["final_score"], 3)
+            self.assertEqual(final["items"][0]["original_scores"], {"s1": 2, "s2": 4})
 
 
 class ScenarioAndManifestCliTests(unittest.TestCase):
@@ -251,11 +442,16 @@ class ScenarioAndManifestCliTests(unittest.TestCase):
                 h.write("# Raw capture without header\n")
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
-                code = em.main(["check-dir", d])
+                code = em.main(["check-dir", d, "--allow-legacy"])
             self.assertEqual(code, 0)
             self.assertIn("WARN", out.getvalue())
             self.assertNotIn("ERROR", out.getvalue())
             self.assertNotIn("run1-full", out.getvalue())
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = em.main(["check-dir", d])
+            self.assertEqual(code, 1)
+            self.assertIn("ERROR", out.getvalue())
             self.assertEqual(em.verify_result(os.path.join(d, "S-01-codex-run1-full.md"))[0][:5],
                              "ERROR")
 

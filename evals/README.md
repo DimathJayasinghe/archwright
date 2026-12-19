@@ -34,17 +34,19 @@ python3 tools/eval_manifest.py build
 python3 tools/eval_manifest.py verify evals/results/S-01-codex-run1.md
 ```
 
-Historical results have legacy headers; `eval_manifest.py` marks those unverifiable rather than
-assuming their prompt or rubric matched the current tree.
+Historical results have legacy headers; `eval_manifest.py verify` fails on them by default and
+`--allow-legacy` reports them as unverifiable warnings rather than assuming their prompt or rubric
+matched the current tree.
 
 ## Independent scoring workflow
 
 ```bash
-# 1. Build blinded packets (do not share key.json with scorers)
+# 1. Build blinded packets (private key defaults to evals/packets/round1.key.json)
 python3 tools/blind_packets.py --output evals/packets/round1 --seed round1 \
   evals/results/S-01-codex-run1.md evals/baselines/S-01-codex-run1.md
 
-# 2. Two or more scorers fill score records (JSON or CSV); combine them, then:
+# 2. Two or more scorers fill score records (JSON with rubric_version "2.0"; CSV for metrics
+#    only, because it cannot carry the top-level version); combine them, then:
 python3 tools/agreement.py metrics combined-scores.json --weights linear --alpha-metric interval
 python3 tools/agreement.py disagreements combined-scores.json
 
@@ -53,9 +55,12 @@ python3 tools/agreement.py finalize combined-scores.json adjudication.json --out
 ```
 
 `tools/agreement.py` reports Cohen's weighted kappa for two scorers and Krippendorff's alpha for
-two or more scorers with missing ratings, plus raw agreement. `finalize` requires an adjudicated
-score and reason for every disagreement, rejects decisions on already-agreeing items, and preserves
-the original scores. See `scoring-protocol.md` for the full rules.
+two or more scorers with missing ratings, plus raw agreement. Score records below 4 require
+non-empty evidence, scores must be integers from 0 to 4, and JSON score files must declare
+`rubric_version` "2.0"; `finalize` requires a JSON score file plus an adjudicated score and reason
+for every disagreement, rejects decisions on already-agreeing items, and preserves the original
+scores. The public `packet.json` omits the seed and answer hashes, and the private key is written
+outside the packet directory. See `scoring-protocol.md` for the full rules.
 
 ## Scenarios
 

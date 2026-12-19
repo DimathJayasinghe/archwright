@@ -134,6 +134,33 @@ class ScoreTests(unittest.TestCase):
                 "| Managed PostgreSQL | 5 | 4 | 4 | 4 | 4 | 5 | 44.0 |\n")
         self.assertEqual(S.verify_text(text), [])
 
+    def test_verify_does_not_compare_across_separate_tables(self):
+        text = ("## First table\n"
+                "| A | 5 | 5 | 5 | 5 | 5 | 5 | 50 |\n\n"
+                "## Second table\n"
+                "| B | 2 | 2 | 2 | 2 | 2 | 2 | 20 chosen |\n")
+        self.assertEqual(S.verify_text(text), [])
+        ranked = ("1. A 4 4 4 4 4 4 40\n\n"
+                  "2. B 5 5 5 5 5 5 50\n")
+        self.assertEqual(S.verify_text(ranked), [])
+        pipe = ("| A | 5 | 5 | 5 | 5 | 5 | 5 | 50 |\n"
+                "| B | 2 | 2 | 2 | 2 | 2 | 2 | 20 chosen |\n")
+        self.assertEqual([i.code for i in S.verify_text(pipe)], ["SCORE_CHOICE"])
+
+    def test_verify_ignores_negated_chosen_text(self):
+        text = ("weights: fit 3, ops 2, rel 2, cost 1.5, lock 0.5, team 1\n"
+                "A   5 5 5 5 5 5  50\n"
+                "B   2 2 2 2 2 2  20 not chosen\n")
+        self.assertEqual(S.verify_text(text), [])
+
+    def test_verify_weights_accept_exponents_and_reject_negatives(self):
+        good = ("weights: fit 3e0, ops 2, rel 2, cost 1.5, lock 0.5, team 1\n"
+                "A   5 4 4 4 4 5  44\n")
+        self.assertEqual(S.verify_text(good), [])
+        bad = ("weights: fit -3, ops 2, rel 2, cost 1.5, lock 0.5, team 1\n"
+               "A   5 4 4 4 4 5  44\n")
+        self.assertEqual([i.code for i in S.verify_text(bad)], ["SCORE_WEIGHTS"])
+
 
 class ScoreLintTests(unittest.TestCase):
     def test_flags_wrong_total(self):

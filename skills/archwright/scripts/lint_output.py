@@ -14,9 +14,11 @@ Standard library only.
 from __future__ import annotations
 
 import argparse
+import math
 import re
 import sys
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 
 import score
 
@@ -162,6 +164,8 @@ def check_sections(text: str, depth: str, mode: str = "greenfield") -> list[Find
     body = _normalize(text)
     found = []
     required = DEPTHS[depth] if MODE_SECTIONS[mode] is None else MODE_SECTIONS[mode]
+    last_pos: int | None = None
+    last_keyword = ""
     for keyword in required:
         stem = re.escape(keyword[:-1] if keyword.endswith("S") else keyword)
         if keyword == "FLOW":
@@ -174,10 +178,21 @@ def check_sections(text: str, depth: str, mode: str = "greenfield") -> list[Find
             + stem
             + r"S?(?![A-Za-z])"
         )
-        if not re.search(pattern, body, re.IGNORECASE | re.MULTILINE):
+        match = re.search(pattern, body, re.IGNORECASE | re.MULTILINE)
+        if not match:
             found.append(Finding("MISSING_SECTION", 1,
                                  f"missing section: {keyword}; use the heading '{HEADINGS[keyword]}'"
                                  " exactly, do not rename it"))
+            continue
+        if last_pos is not None and match.start() < last_pos:
+            line = body.count("\n", 0, match.start()) + 1
+            found.append(Finding(
+                "SECTION_ORDER", line,
+                f"section {keyword} appears before {last_keyword}; keep the contract section order",
+            ))
+        if last_pos is None or match.start() >= last_pos:
+            last_pos = match.start()
+            last_keyword = keyword
     return found
 
 
@@ -258,10 +273,11 @@ def check_scores(text: str) -> list[Finding]:
 # arithmetic the answer actually shows, not numbers buried in prose. A number stated without its
 # inputs cannot be validated by a regular expression; the structured `napkin.py check` route is the
 # transparent boundary for those claims.
+_RATE_NUMBER = r"-?(?:\d[\d,]*(?:\.\d+)?(?:[eE][+-]?\d+)?|\.\d+(?:[eE][+-]?\d+)?)"
 _RATE_LINE = re.compile(
-    r"(?<![\d.])(\d[\d,]*(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*/\s*"
-    r"(\d[\d,]*(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*[=≈~]\s*"
-    r"(\d[\d,]*(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*(%)?"
+    r"(?<![\d.])(?P<num>" + _RATE_NUMBER + r")\s*/\s*"
+    r"(?P<den>" + _RATE_NUMBER + r")\s*[=≈~]\s*"
+    r"(?P<claimed>" + _RATE_NUMBER + r")\s*(?P<percent>%)?"
 )
 
 
@@ -274,20 +290,35 @@ def check_rate_math(text: str) -> list[Finding]:
     found = []
     for number, line in enumerate(_normalize(text).split("\n"), start=1):
         for match in _RATE_LINE.finditer(line):
-            prefix = line[:match.start(1)].rstrip()
-            # Do not read the tail of a product or ratio chain ("x 20 / 86,400 = 231") as a
-            # standalone division: the multiplier is part of the stated formula.
-            if prefix.endswith(("\u00d7", "*", "\u00b7", "/")) or re.search(r"(?:^|\s)x$", prefix):
+            prefix = line[:match.start("num")].rstrip()
+            # Do not read the tail of a product, ratio chain, or additive expression as a
+            # standalone division: the other operands are part of the stated formula.
+            if prefix.endswith(("\u00d7", "*", "\u00b7", "/", "+", "-", "(")) \
+                    or re.search(r"(?:^|\s)x$", prefix):
                 continue
-            numerator, denominator, claimed = (_number(g) for g in match.groups()[:3])
-            is_percent = bool(match.group(4))
+            numerator = _number(match.group("num"))
+            denominator = _number(match.group("den"))
+            claimed = _number(match.group("claimed"))
+            is_percent = bool(match.group("percent"))
             if denominator == 0:
                 found.append(Finding("RATE_MATH", number, "division by zero in a stated rate"))
                 continue
             actual = numerator / denominator * (100 if is_percent else 1)
             unit = "%" if is_percent else ""
-            # Allow rounding to two significant figures and thousands separators.
-            tolerance = max(abs(actual) * 0.05, 0.05)
+            if not all(map(math.isfinite, (numerator, denominator, actual, claimed))):
+                found.append(Finding("RATE_MATH", number, "stated rate arithmetic is not finite"))
+                continue
+            # Allow five percent relative error plus half a unit in the last decimal place
+            # actually printed, so 0.0278 written as 0.03 is accepted. Do not use a broad
+            # absolute floor: 1 / 1000 = 0.05 must still fail.
+            try:
+                shown = Decimal(match.group("claimed").replace(",", ""))
+                exponent = shown.as_tuple().exponent
+                half_unit = float(Decimal(5) * (Decimal(10) ** (exponent - 1))) \
+                    if isinstance(exponent, int) else 0.0
+            except (InvalidOperation, OverflowError, ValueError):
+                half_unit = 0.0
+            tolerance = max(abs(actual) * 0.05, half_unit) + 1e-12
             if abs(actual - claimed) > tolerance:
                 found.append(Finding(
                     "RATE_MATH", number,
@@ -297,26 +328,69 @@ def check_rate_math(text: str) -> list[Finding]:
     return found
 
 
-_SPOF = re.compile(r"\bSPOF\b|single points? of failure|\|\s*Redundancy\b|^\s*Component\s+Copies\b",
-                   re.IGNORECASE | re.MULTILINE)
+_SPOF_STRUCTURE = re.compile(
+    r"^\s*Component\b.*\b(?:Copies|Zones|SPOF)\b|\|\s*(?:SPOF\?|Redundancy|Copies|Zones)\b",
+    re.IGNORECASE | re.MULTILINE,
+)
+_SPOF_POSITIVE = re.compile(
+    r"\bno\s+(?:single[-\s]+)?(?:point\s+of\s+failure|SPOF)\b"
+    r"|\b(?:SPOF|single\s+point\s+of\s+failure)\s+(?:table|pass|check)\b",
+    re.IGNORECASE,
+)
+_SPOF_NEGATION = re.compile(
+    r"\b(?:no|not|without|missing|lacks?|absent|omitted|none|need(?:s|ed)?|require(?:s|d)?)\b"
+    r"[^.;\n]{0,30}\b(?:SPOF|single\s+point\s+of\s+failure)\b"
+    r"[^.;\n]{0,30}\b(?:table|analysis|pass|section|check|row|list|documented|provided|included)\b"
+    r"|\b(?:SPOF|single\s+point\s+of\s+failure)\b[^.;\n]{0,25}"
+    r"\b(?:table|analysis|pass|section|check|row|list)?\s*(?:is|are)?\s*"
+    r"(?:not\s+(?:present|included|provided|documented|covered|shown|analyzed)|"
+    r"missing|absent|omitted|undefined|tbd|n/?a|lacking|required)\b",
+    re.IGNORECASE,
+)
+_RPO = re.compile(r"\bRPO\b", re.IGNORECASE)
+_RPO_NEGATION = re.compile(
+    r"\bno\s+(?:defined\s+|stated\s+|specified\s+|explicit\s+)?RPO\b"
+    r"|\b(?:not|without|missing|lacks?|absent|omitted|none)\b[^.;\n]{0,20}\bRPO\b"
+    r"|\bRPO\b[^.;\n]{0,25}\b(?:is|are)?\s*"
+    r"(?:not\s+(?:defined|set|specified|stated|given|present|included)|"
+    r"missing|absent|omitted|undefined|tbd|unknown|n/?a|lacking|none)\b",
+    re.IGNORECASE,
+)
+_RPO_TARGET_WORD = re.compile(
+    r"\d|\b(?:zero|no\s+(?:data\s+)?loss|seconds?|minutes?|hours?|days?)\b",
+    re.IGNORECASE,
+)
 
 
 def check_spof(text: str, depth: str, mode: str) -> list[Finding]:
-    """Standard and deep greenfield designs and production plans need the single point of failure pass."""
+    """Standard and deep greenfield designs and production plans need the single point of failure pass.
+
+    A bare keyword is not a pass: the text needs a SPOF table/header shape, a positive no-SPOF
+    statement, or an explicit SPOF pass/check statement, and a negated mention does not count.
+    """
     needed = (mode == "greenfield" and depth in ("standard", "deep")) or mode == "production"
-    if not needed or _SPOF.search(text):
+    if not needed:
+        return []
+    body = _normalize(text)
+    non_negated = "\n".join(line for line in body.split("\n")
+                            if not _SPOF_NEGATION.search(line))
+    if _SPOF_STRUCTURE.search(non_negated) or _SPOF_POSITIVE.search(non_negated):
         return []
     return [Finding("NO_SPOF_PASS", 1, "no single point of failure (SPOF) table; see design-review-checklist.md")]
-
-
-_RPO = re.compile(r"\bRPO\b")
 
 
 def check_data_protection(text: str, depth: str, mode: str) -> list[Finding]:
     """Standard and deep designs and production plans must state backup targets (RPO)."""
     needed = (mode == "greenfield" and depth in ("standard", "deep")) or mode == "production"
-    if not needed or _RPO.search(text):
+    if not needed:
         return []
+    lines = _normalize(text).split("\n")
+    for index, line in enumerate(lines):
+        if not _RPO.search(line) or _RPO_NEGATION.search(line):
+            continue
+        next_line = lines[index + 1] if index + 1 < len(lines) else ""
+        if _RPO_TARGET_WORD.search(line + " " + next_line):
+            return []
     return [Finding("NO_DATA_PROTECTION", 1, "no RPO stated; add the data protection table (data-management.md)")]
 
 

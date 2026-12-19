@@ -12,8 +12,10 @@ Before scoring, record:
 3. The skill tree hash and git commit (`run_eval.py` writes these into each new result header).
 4. The scenario prompt hash and scenario file hash (also in the result header).
 
-Use `python3 tools/eval_manifest.py verify RESULT.md` to check a new result. Historical results
-with legacy headers are marked unverifiable rather than assumed valid.
+Use `python3 tools/eval_manifest.py verify RESULT.md` to check a new result. Verification requires
+all provenance fields and fails on missing or mismatched hashes. Historical results with legacy
+headers fail verification by default; `--allow-legacy` reports them as unverifiable warnings rather
+than assuming they are valid.
 
 ## 2. Build blind packets
 
@@ -23,13 +25,16 @@ python3 tools/blind_packets.py --output evals/packets/round1 --seed round1 \
 ```
 
 `blind_packets.py` strips the metadata header from every answer, replaces the source path with an
-opaque packet id, and puts the scenario prompt under an opaque case id. Scorers receive the
-`answers/` folder and `packet.json` only. Do not give them `key.json` until both scorers have
-finished and scores are recorded. Keep the packet key with the archived scores.
+opaque packet id, and puts the scenario prompt under an opaque case id. Public `packet.json` does
+not include the seed or answer hashes. Scorers receive the `answers/` folder and `packet.json`
+only. The private mapping is written beside the output directory as `<output>.key.json` (or the
+explicit `--key` path), not inside the packet directory; do not give it to scorers until both
+scorers have finished and scores are recorded. Keep the packet key with the archived scores.
 
-Blinding hides variant, agent, run number, and scenario id from the scorer. It does not erase
-memory if a scorer has already read the answer; use scorers who have not seen the runs, or record
-that limitation.
+Blinding hides explicit source paths, variant, agent, run number, and scenario id from the scorer.
+The scenario prompt is still present because scoring needs it, so a scorer already familiar with
+the scenarios may recognize one. Blinding also does not erase memory if a scorer has already read
+the answer; use scorers who have not seen the runs, or record that limitation.
 
 ## 3. Score independently
 
@@ -39,10 +44,13 @@ Each scorer receives `evals/rubric-v2.md`, `packet.json`, and the answer files. 
 2. Runs the mechanical checks where applicable, or receives a precomputed lint report that contains
    only findings (not variant/agent labels). Mechanical findings are inputs to Contract compliance.
 3. Assigns an integer 0 to 4 to all six dimensions: C, Q, V, D, O, K.
-4. Records gate flags G1 to G5 where applicable.
-5. Writes short evidence for every score below 4 and for any gate failure.
+4. Records gate flags G1 to G5 in a separate case-gate note keyed by scorer and case_id, with
+   `yes`/`no` plus evidence; gates are reported alongside dimension scores, not folded into them.
+5. Writes non-empty evidence (a quote or line reference) for every score below 4 and for any gate
+   failure. `agreement.py` rejects a score below 4 with empty evidence.
 
-Use this score record shape (JSON or CSV):
+Use this score record shape (JSON, or CSV with an `evidence` column; CSV cannot carry the top-level
+rubric version):
 
 ```json
 {
@@ -60,7 +68,8 @@ any tie-breaking rule before seeing the answers.
 ## 4. Measure agreement
 
 Combine both scorer records into one file whose `scores` list contains rows from every scorer
-(JSON or a CSV with columns `scorer,case_id,dimension,score,evidence`), then run:
+(JSON with `"rubric_version": "2.0"`, or a CSV with columns
+`scorer,case_id,dimension,score,evidence`), then run:
 
 ```bash
 python3 tools/agreement.py metrics combined-scores.json --weights linear --alpha-metric interval
@@ -104,9 +113,10 @@ Then:
 python3 tools/agreement.py finalize combined-scores.json adjudication.json --out final.json
 ```
 
-The finalize step requires a decision for every disagreement, rejects decisions on items that
-already agree, preserves original scores, and reports dimension means. Never overwrite the raw
-score files.
+The finalize step requires a JSON combined-scores file with `rubric_version`, a decision for every
+disagreement, non-empty adjudicator and reason, and rejects decisions on items that already agree;
+it preserves original scores and reports dimension means. An adjudication whose rubric version
+does not match the score file is rejected. Never overwrite the raw score files.
 
 ## 6. Mechanical checks are separate evidence
 

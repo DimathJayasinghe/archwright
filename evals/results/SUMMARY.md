@@ -319,3 +319,32 @@ This addendum records tooling, protocol, and deterministic checks added on branc
   the runs.
 - Mechanical lint cannot validate a bare rate or fact stated without its inputs; those remain
   rubric-scored and human-reviewed risks.
+
+---
+
+# Addendum 2026-12-19: second-pass corrections to the audit tooling
+
+This addendum records corrections made after re-checking the 2026-12-18 addendum and the code at
+`05988b1`. It does not change any historical run or score above.
+
+1. **Manifest verification is strict.** `tools/eval_manifest.py` now requires the schema, prompt,
+   rubric, scenario-file, and skill-tree provenance fields. Legacy headers are `ERROR` by default;
+   `--allow-legacy` downgrades them to `WARN`. `check-dir evals/results` therefore exits 1 with 61
+   legacy errors, and exits 0 with 61 warnings under `--allow-legacy`. Raw `*-full.md` captures have
+   no header and are excluded from `check-dir`.
+2. **Blind packets no longer leak the mapping material.** Public `packet.json` omits the seed and
+   answer hashes. The private key is written outside the packet directory as `<output>.key.json`
+   unless `--key` is given; a key inside the output directory or an existing key is refused without
+   `--force`.
+3. **Agreement input is stricter.** Scores must be integers from 0 to 4; scorer, case, and dimension
+   identities must be non-empty; scores below 4 require evidence; JSON score files must declare
+   `rubric_version` 2.0. `finalize` validates the adjudicator, rubric version, reason, item, and score
+   range. Weighted kappa uses the fixed 0-4 scale so absent middle categories do not distort distance.
+4. **Napkin and lint checks were corrected.** Availability rejects 100, exact decimal ratios no longer
+   gain a spurious server, `convert_time(0)` is valid, growth overflow is a `ValueError`, structured
+   records enforce units and allowed keys, rate math uses relative tolerance, section order is
+   checked, SPOF/RPO mentions must be real, and score verification no longer compares separate tables.
+5. **Evidence count.** The unit suite now has 184 passing tests. `score.py --verify` still reports the
+   27 wrong totals in `S-20-opencode-run1-full.md`; historical lint still reports 28 findings on that
+   file and 9 on `S-21-claude-run1.md` (no `RATE_MATH` false positive). No live agent runs or
+   independent two-scorer evaluations were added.

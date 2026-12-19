@@ -46,6 +46,15 @@ _SCORE_ROW = re.compile(
     + r"\s*\|?\s*(\d+(?:\.\d+)?)(?![\d.])"
 )
 _WEIGHT_WORDS = ("fit", "ops", "rel", "cost", "lock", "team")
+_WEIGHT_NUMBER = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
+_NEGATED_CHOSEN = re.compile(r"\b(?:not|never)\s+(?:the\s+)?chosen\b|\bchosen\s*[:=]\s*(?:no|false)\b",
+                             re.IGNORECASE)
+
+
+def _is_chosen(verdict: str) -> bool:
+    """True for a positive 'chosen' marker, not negated prose such as 'not chosen'."""
+    low = _NEGATED_CHOSEN.sub(" ", verdict.lower())
+    return re.search(r"\bchosen\b", low) is not None
 
 
 @dataclass(frozen=True)
@@ -208,14 +217,20 @@ def render_json(rows, weights, role: str = "") -> str:
 def _weights_in(line: str):
     """Return six weights if the line states them, e.g. 'weights: fit 3, ops 2' or 'Fit(3) Ops(2)'."""
     low = line.lower()
-    if "weight" not in low and not re.search(r"fit\s*\(\s*\d", low):
+    if "weight" not in low and not re.search(r"\bfit\s*\(", low):
         return None
     values = []
     for word in _WEIGHT_WORDS:
-        m = re.search(word + r"\s*(?:\(|=|:)?\s*(\d+(?:\.\d+)?)", low)
+        m = re.search(r"\b" + word + r"\b\s*(?:\(|=|:)?\s*(" + _WEIGHT_NUMBER + r")", low)
         if not m:
             return None
-        values.append(Decimal(m.group(1)))
+        try:
+            value = Decimal(m.group(1))
+        except InvalidOperation:
+            return None
+        if not value.is_finite():
+            return None
+        values.append(value)
     return values
 
 
@@ -248,7 +263,6 @@ def verify_text(text: str) -> list[ScoreIssue]:
     issues: list[ScoreIssue] = []
     weights = list(DEFAULT_WEIGHTS)
     rows: list[dict] = []
-    block_start = 0
     saw_weights = False
 
     def flush():
@@ -269,7 +283,7 @@ def verify_text(text: str) -> list[ScoreIssue]:
                             "total; sort by the computed total or remove the rank claim",
                         ))
                         break
-            chosen = [r for r in group if "chosen" in r["verdict"].lower()]
+            chosen = [r for r in group if _is_chosen(r["verdict"])]
             best = max(r["total"] for r in group)
             for row in chosen:
                 if row["total"] < best - TOTAL_TOLERANCE:
@@ -294,12 +308,13 @@ def verify_text(text: str) -> list[ScoreIssue]:
             else:
                 weights = stated
                 saw_weights = True
-                block_start = number
             continue
         match = _SCORE_ROW.search(line)
         if not match:
-            if line.strip() and not line.lstrip().startswith(("#", "|", "-", "*")) and rows:
-                # A non-table line ends a contiguous table block.
+            # A blank line, heading, table header/separator, or non-indented line ends the
+            # current table block. Indented lines may be wrapped cells inside the same table.
+            if rows and (not line.strip() or line.lstrip().startswith(("#", "|"))
+                         or not line[0].isspace()):
                 flush()
             continue
         name, has_rank = _row_name(line[:match.start()])
@@ -315,7 +330,7 @@ def verify_text(text: str) -> list[ScoreIssue]:
         rows.append({"name": name, "scores": scores, "total": computed,
                      "line": number, "verdict": verdict, "ranked": has_rank,
                      "role": _role_key(name)})
-        if abs(computed - claimed) > TOTAL_TOLERANCE:
+        if format_total(computed) != format_total(claimed):
             issues.append(ScoreIssue(
                 "SCORE_MATH", number,
                 f"{name}: weighted total is {format_total(computed)}, not {format_total(claimed)}; "

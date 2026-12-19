@@ -106,15 +106,16 @@ python3 skills/archwright/scripts/score.py --verify answer.md    # recompute sco
 python3 skills/archwright/scripts/scaffold_docs.py --set all     # architecture docs skeleton
 python3 skills/archwright/scripts/lint_output.py answer.md       # check an answer against the contract
 printf 'A | x\n-> 1 sync\nB | y\n' | python3 skills/archwright/scripts/diagram.py stack   # aligned boxes
-python3 -m unittest discover -s tools/tests -v                   # repository tests (163)
+python3 -m unittest discover -s tools/tests -p 'test_*.py' -v     # repository tests (184)
 python3 tools/validate_skill.py skills/archwright                # skill format check
 python3 tools/eval_manifest.py build                             # hash skill/scenarios/rubric
 python3 tools/agreement.py metrics scored.json                   # kappa/alpha agreement
 ```
 
 Evaluation scoring now has a rubric v2 (six dimensions with hard gates), blind packet tooling, and
-agreement/adjudication tooling; see `evals/scoring-protocol.md`. Historical results remain unchanged
-and legacy headers are marked unverifiable.
+agreement/adjudication tooling; see `evals/scoring-protocol.md`. Historical results remain unchanged.
+Legacy result headers fail manifest verification by default; `--allow-legacy` reports them as
+unverifiable warnings. Blind packet keys are written outside the packet directory.
 
 ## Read in this order
 

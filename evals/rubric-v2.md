@@ -15,8 +15,9 @@ Each dimension uses an integer 0 to 4:
 - 4: exemplary. Complete, specific, internally consistent, and directly actionable.
 
 Score only what the answer states. Do not give credit for facts the answer might have known.
-Quote or cite a line for every score below 4 and for every score changed in adjudication. Record
-`NA` only when the scenario explicitly makes a dimension irrelevant; explain the reason.
+Quote or cite a line for every score below 4 and for every score changed in adjudication. Score
+all six dimensions on every rubric-v2 run. A silent or absent dimension is 0; do not use `NA` or
+leave a dimension unset. The scenario's applicability notes guide emphasis, not omission.
 
 ## Dimensions
 
