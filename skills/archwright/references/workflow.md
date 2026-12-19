@@ -55,7 +55,7 @@ Never apply large-tier machinery to a small-tier need.
 
 | Phase | Do | Exit criterion |
 | - | - | - |
-| 1. Requirements | Separate functional scope, quality attributes as measurable scenarios, constraints (team, budget, stack, compliance, platform), non-goals | Requirements table; every NFR has a measure; assumptions listed |
+| 1. Requirements | Separate functional scope, quality attributes as measurable scenarios, constraints (team, budget, stack, compliance, platform), non-goals; name contradictory requirements and hard limits instead of averaging them | Requirements table; every NFR has a measure; assumptions listed; hard constraints recorded as N-items |
 | 2. Estimates | Users, actions, requests per second (average and peak), storage with replication, bandwidth, working set | Each number shows inputs and arithmetic and a "so what" |
 | 3. API and data model | Core operations, entities, keys, access patterns, read to write ratio, consistency per operation, before choosing datastores | Entities and access patterns listed |
 | 4. High-level design | Simplest design that meets requirements; choose the style from triggers; draw it; ask what breaks first at the estimated load and fix only that; repeat; then map to the platform | Diagram, flow, each component tied to a number or requirement, deployment mapping present |

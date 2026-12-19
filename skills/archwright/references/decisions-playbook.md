@@ -71,6 +71,8 @@ Quality bar:
 | Rewriting what exists | Inspect the stack first; propose incremental steps (strangler, expand and contract) |
 | Security as a footnote | Put authn, authz, secrets, validation, rate limits, and abuse cases in the main design |
 | Invented facts | Say "verify against vendor docs"; never guess limits or prices |
+| Contradictory requirements averaged into a vague answer | Name each conflict, show the limit with arithmetic, give at least two options, and state what must relax first |
+| New infrastructure proposed under a no-new-infrastructure constraint | Compute time to exhaustion within existing capacity; design with what exists; state the smallest exception only if the constraint breaks |
 
 ## 4. Rationalizations and counters
 
@@ -83,3 +85,5 @@ Quality bar:
 | "Security and failure handling are out of scope" | They are required sections |
 | "This number is well known" | Label it as an estimate and show the inputs |
 | "The user asked for X, so X is right" | Say what X costs here and what the trigger would be; give the user the choice with a recommendation |
+| "These requirements conflict, so pick something plausible and move on" | Name the conflict explicitly, show the physical or arithmetic limit, offer real options, and state which requirement must give first or which assumption changes the answer |
+| "Just add a managed service for now" under a no-new-infrastructure constraint | Compute whether existing capacity lasts through the planning horizon; if not, show the month it breaks and the smallest exception to request, not an unrequested new service |

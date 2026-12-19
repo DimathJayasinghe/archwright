@@ -40,6 +40,10 @@ class NapkinTests(unittest.TestCase):
     def test_servers_needed(self):
         self.assertEqual(N.servers_needed(7000, 1000), 11)
         self.assertEqual(N.servers_needed(7000, 1000, headroom=0.0, spare=0), 7)
+        # Binary floats can make an exact integer ratio look like n + 1 ulp; the
+        # ceiling must not add a server for that rounding artifact.
+        self.assertEqual(N.servers_needed(0.07, 0.01, headroom=0.0, spare=0), 7)
+        self.assertEqual(N.servers_needed(0.63, 0.1, headroom=0.1, spare=0), 7)
 
     def test_cache_avg_latency(self):
         self.assertAlmostEqual(N.cache_avg_latency_ms(0.8, 1, 20), 4.8, places=9)
@@ -49,9 +53,13 @@ class NapkinTests(unittest.TestCase):
         for call in (
             lambda: N.availability_budget(100),
             lambda: N.availability_budget(0),
+            lambda: N.availability_budget(float("nan")),
             lambda: N.requests_per_second(-1),
+            lambda: N.requests_per_second(float("inf")),
             lambda: N.requests_per_second(10, 0),
             lambda: N.storage_tb(10, 10, 0),
+            lambda: N.storage_tb(10, 10, 5, replication=2.5),
+            lambda: N.storage_tb(10, 10, 5, replication=True),
             lambda: N.servers_needed(10, 0),
             lambda: N.servers_needed(10, 5, headroom=1.0),
             lambda: N.cache_avg_latency_ms(1.2, 1, 2),
@@ -59,6 +67,139 @@ class NapkinTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 call()
+
+    def test_percent_convert_and_growth(self):
+        self.assertAlmostEqual(N.percent(231, 1000), 23.1, places=9)
+        self.assertEqual(N.convert_time(1, "days", "seconds"), 86_400)
+        self.assertEqual(N.convert_time(86_400, "seconds", "days"), 1)
+        self.assertEqual(N.convert_time(0, "days", "seconds"), 0)
+        self.assertAlmostEqual(N.growth(100, 0.2, 3), 172.8, places=9)
+        self.assertEqual(N.growth(100, 0, 10), 100)
+
+    def test_percent_convert_growth_reject_bad_input(self):
+        for call in (
+            lambda: N.percent(1, 0),
+            lambda: N.percent(float("nan"), 10),
+            lambda: N.convert_time(1, "fortnights", "days"),
+            lambda: N.convert_time(-1, "days", "hours"),
+            lambda: N.growth(100, -1.5, 2),
+            lambda: N.growth(100, 0.2, -1),
+            lambda: N.growth(2, 1, 1e308),
+        ):
+            with self.assertRaises(ValueError):
+                call()
+
+    def test_structured_check_passes_kafka_rates(self):
+        record = {
+            "requirement": "Kafka throughput",
+            "assumptions": ["daily 100,000 orders", "peak factor 10"],
+            "records": [
+                {"id": "C1", "quantity": "average rate", "unit": "orders/s",
+                 "operation": "rps", "inputs": {"daily": 100000, "peak_factor": 10},
+                 "displayed": {"average": 1.16, "peak": 12}},
+                {"id": "C2", "quantity": "time conversion", "unit": "seconds",
+                 "operation": "convert", "inputs": {"value": 1, "from": "days", "to": "seconds"},
+                 "displayed": {"value": 86400}},
+            ],
+        }
+        report = N.validate_records(record)
+        self.assertTrue(report["ok"], report)
+
+    def test_structured_check_detects_invented_rate(self):
+        record = {
+            "requirement": "Wrong arithmetic",
+            "records": [
+                {"id": "C1", "quantity": "average rate", "unit": "orders/s",
+                 "operation": "rps", "inputs": {"daily": 100000, "peak_factor": 10},
+                 "displayed": {"average": 12}},
+            ],
+        }
+        report = N.validate_records(record)
+        self.assertFalse(report["ok"])
+        self.assertEqual(report["results"][0]["status"], "FAIL")
+
+    def test_structured_check_compares_availability_in_points(self):
+        base = {
+            "requirement": "Availability",
+            "records": [{
+                "id": "C1", "quantity": "path", "unit": "percent", "operation": "chain",
+                "inputs": {"parts": ["99.99", "99.99x2"]}, "displayed": {"availability_pct": 99.99},
+            }],
+        }
+        self.assertTrue(N.validate_records(base)["ok"])
+        base["records"][0]["displayed"]["availability_pct"] = 99.0
+        self.assertFalse(N.validate_records(base)["ok"])  # 5% relative would have passed
+
+    def test_structured_check_rejects_malformed_records(self):
+        bad = [
+            {},
+            {"requirement": "x"},
+            {"requirement": "x", "records": [{}]},
+            {"requirement": "x", "extra": 1, "records": [{"id": "C1", "quantity": "q", "unit": "s",
+                "operation": "convert", "inputs": {"value": 1, "from": "days", "to": "seconds"},
+                "displayed": {"value": 86400}}]},
+            {"requirement": "x", "records": [{"id": "C1", "quantity": "q", "unit": "GB",
+                "operation": "rps", "inputs": {"daily": 100000},
+                "displayed": {"average": 1.16}}]},
+            {"requirement": "x", "records": [{"id": "C1", "quantity": "q", "unit": "percent",
+                "operation": "percent", "inputs": {"part": 1, "whole": 1, "extra": 1},
+                "displayed": {"percent": 100}}]},
+            {"requirement": "x", "records": [{"id": "C1", "quantity": "q", "unit": "percent",
+                "operation": "percent", "inputs": {"part": 1, "whole": 1},
+                "displayed": {"percent": 100, "other": 1}}]},
+            {"requirement": "x", "records": [{"id": "C1", "quantity": "q", "unit": "percent",
+                "operation": "percent", "inputs": {"part": 1, "whole": 1},
+                "displayed": {"percent": 100}, "status": "PASS"}]},
+            {"requirement": "x", "records": [{"quantity": "q", "unit": "percent",
+                "operation": "percent", "inputs": {"part": 1, "whole": 1},
+                "displayed": {"percent": 100}}]},
+            {"requirement": "x", "records": [{"id": "C1", "quantity": "q", "unit": "u",
+                                             "operation": "percent",
+                                             "inputs": {"part": 1, "whole": 0},
+                                             "displayed": {"percent": 1}}]},
+        ]
+        for data in bad:
+            with self.assertRaises(ValueError, msg=data):
+                N.validate_records(data)
+
+    def test_structured_check_unit_match_and_tolerance_boundaries(self):
+        chain = {
+            "requirement": "path availability",
+            "records": [{
+                "id": "C1", "quantity": "path", "unit": "percent", "operation": "chain",
+                "inputs": {"parts": ["99.9", "99.9x2"]},
+                "displayed": {"availability_pct": 99.899001, "minutes_per_month": 43.63},
+            }],
+        }
+        self.assertTrue(N.validate_records(chain)["ok"], N.validate_records(chain))
+        # A tiny wrong value must fail; a broad absolute floor would have accepted it.
+        tiny = {
+            "requirement": "share",
+            "records": [{
+                "id": "C1", "quantity": "share", "unit": "percent", "operation": "percent",
+                "inputs": {"part": 1, "whole": 1_000_000},
+                "displayed": {"percent": 0.004},
+            }],
+        }
+        self.assertFalse(N.validate_records(tiny)["ok"])
+        tiny["records"][0]["displayed"]["percent"] = 0.0001
+        self.assertTrue(N.validate_records(tiny)["ok"])
+        tiny["records"][0]["displayed"]["percent"] = 0.0002
+        tiny["records"][0]["tolerance"] = 0
+        self.assertFalse(N.validate_records(tiny)["ok"])
+
+    def test_chain_near_100_rejected_cleanly(self):
+        with self.assertRaises(ValueError):
+            N.chain_availability(["99.9999999999999999"])
+        with self.assertRaises(ValueError):
+            N.validate_records({
+                "requirement": "r",
+                "records": [{"id": "C1", "quantity": "q", "unit": "percent",
+                             "operation": "chain",
+                             "inputs": {"parts": ["99.9999999999999999"]},
+                             "displayed": {"availability_pct": 100}}],
+            })
+
 
     def test_cli_avail_prints_formula_and_result(self):
         r = run("avail", "99.95")
@@ -99,12 +240,44 @@ class ChainTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             N.chain_availability(["101"])
         with self.assertRaises(ValueError):
+            N.chain_availability(["100"])
+        with self.assertRaises(ValueError):
             N.chain_availability(["99.9x0"])
+        with self.assertRaises(ValueError):
+            N.chain_availability(["99.9x1.5"])
+        with self.assertRaises(ValueError):
+            N.chain_availability(["nan"])
 
     def test_cli(self):
         r = run("chain", "99.9", "99.95x2")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("single point of failure", r.stdout)
+
+    def test_cli_does_not_claim_spof_when_every_part_is_redundant(self):
+        r = run("chain", "99.9x2", "99.95x3")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn("single point of failure", r.stdout)
+        self.assertIn("every component has at least two copies", r.stdout)
+
+    def test_cli_check_exit_codes(self):
+        import tempfile
+        good = {"requirement": "r", "records": [{"id": "C1", "quantity": "q", "unit": "s",
+                "operation": "convert", "inputs": {"value": 1, "from": "days", "to": "seconds"},
+                "displayed": {"value": 86400}}]}
+        bad = {"requirement": "r", "records": [{"id": "C1", "quantity": "q", "unit": "s",
+               "operation": "convert", "inputs": {"value": 1, "from": "days", "to": "seconds"},
+               "displayed": {"value": 1000}}]}
+        for payload, code in ((good, 0), (bad, 1)):
+            with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as handle:
+                import json
+                json.dump(payload, handle)
+                path = handle.name
+            try:
+                r = run("check", path)
+                self.assertEqual(r.returncode, code, (r.stdout, r.stderr))
+            finally:
+                os.unlink(path)
+
 
 
 if __name__ == "__main__":

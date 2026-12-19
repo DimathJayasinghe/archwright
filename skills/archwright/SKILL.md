@@ -131,6 +131,8 @@ practice" and "scalable" are never reasons. "Revisit if" can be measured. Quick 
 six-field blocks, three or four of them, never bullet summaries. Choose the technique from the
 triggers in `references/decisions-playbook.md`; a technique with no trigger is not recommended. Choose
 the architecture style with `references/architecture-styles.md`; the default is a modular monolith.
+When service-fit totals rank options, compute them with `scripts/score.py` and copy its order and
+totals; never add weighted scores in your head.
 
 ## 4. Order of work
 
@@ -164,6 +166,8 @@ AWS, Azure, and Google Cloud mapping (`references/cloud-mapping.md`).
 | "Just use Kafka, microservices, Kubernetes" | Fill the constraint block below, then design with the technology. The user decides; you make the cost visible. |
 | "Everyone does it this way" | Popularity is not a requirement. Cite a trigger or remove it. |
 | "Skip security and failures" | They are sections 7 and 8. Keep them short, not absent. |
+| Contradictory requirements: consistency vs latency, high availability vs tiny team, zero loss vs no new services | Name each conflict and the physical limit with arithmetic (for example cross-continent round trip vs 50 ms). Show at least two real options and their trades in decision blocks, choose one, and state which constraint must relax first or which assumption changes the answer. Do not claim all constraints can be met. |
+| "No new services, servers, or budget" | Treat it as a hard constraint (N-item). Compute growth and when the existing capacity runs out. Design only with existing components; if the constraint breaks before the planning horizon, show the month and the smallest exception to request. Do not quietly add managed services, queues, CDNs, or clusters. |
 
 When the user names a technology or style, put this block right after the summary and fill every
 line. Then record the technology as requirement N1 and carry its cost into the "Gave up" line of the
@@ -243,13 +247,26 @@ required for standard and deep designs and production plans, and its table goes 
 Fix every failed check or state it as an accepted risk.
 
 If a shell is available:
-1. `python3 scripts/napkin.py` for the arithmetic (`napkin.py chain` for path availability), `python3 scripts/diagram.py stack` for aligned boxes,
-   `python3 scripts/score.py` for service-fit totals, `python3 scripts/scaffold_docs.py` to create
+1. `python3 scripts/napkin.py` for the arithmetic (`avail`, `rps`, `storage`, `egress`, `servers`,
+   `chain`, `cache`, `percent`, `convert`, `growth`). For a set of claims you want rechecked
+   mechanically, write a JSON record and run `python3 scripts/napkin.py check CALCULATIONS.json`;
+   paste the formula lines and fix any `FAIL` before presenting.
+2. For a service-fit table, write one line per candidate (`name: fit ops rel cost lock team`), run
+   `python3 scripts/score.py --role <role>` (add `--weights w1,w2,w3,w4,w5,w6` when weights differ;
+   if they do not sum to 10, add `--normalize` and show the normalized weights it prints). Paste its
+   table exactly: it computes totals with exact decimal arithmetic, rejects non-positive weights,
+   non-numeric or out-of-range scores, duplicate candidate names, and sorts ties deterministically.
+   Run `python3 scripts/score.py --verify ANSWER.md` on the finished file to recompute every row,
+   stated ranking, and "chosen" row before presenting.
+3. `python3 scripts/diagram.py stack` for aligned boxes, `python3 scripts/scaffold_docs.py` to create
    design doc files.
-2. Write the draft to a scratch file and run `python3 scripts/lint_output.py <file>`. Add
+4. Write the draft to a scratch file and run `python3 scripts/lint_output.py <file>`. Add
    `--depth quick` for quick depth and `--mode scaleup|decide|review|cost|cloud|production|feature`
-   for answers that are not a greenfield design. Fix every finding.
-3. Your reply is the answer. Print the linted file and send its full text as your reply, copied
+   for answers that are not a greenfield design. Fix every finding. The lint script's deterministic
+   checks include score-row recomputation, stated rate divisions (for example daily total / 86,400),
+   heading order, width, IDs, decision fields, SPOF and data-protection passes. It checks only what
+   can be verified mechanically; you still own correctness, coverage, and judgment.
+5. Your reply is the answer. Print the linted file and send its full text as your reply, copied
    exactly (retyped tables drift past 100 columns; aim for 90). Then delete the scratch file. A reply
    that summarizes the design and points to a file is wrong, however long the design is: the user
    reads the terminal, not your scratch space. Only when the user asked for files does the reply
@@ -257,4 +274,5 @@ If a shell is available:
 
 Without a shell, check by hand: all sections in order, lines under 100 columns, aligned box borders,
 every decision has six fields and two options, every referenced ID is defined, text diagram present,
-assumptions labeled, vendor facts flagged to verify.
+assumptions labeled, vendor facts flagged to verify, and every shown total recomputed from its
+inputs.

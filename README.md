@@ -17,7 +17,9 @@ opencode have fewer scenarios.
 | Gemini CLI, Cursor, Antigravity | Expected to work (they read the same Agent Skills format); not yet evaluated |
 
 Known limitation: under strong time pressure ("fast, no explanations") Codex keeps the arithmetic
-but may rename sections and skip decision blocks.
+but may rename sections and skip decision blocks in historical runs. Skill guidance was strengthened
+on 2026-12-18, but that change has not yet been re-evaluated live. See `docs/improvement-report.md`
+for the audit changes and `docs/findings-register.md` for what remains open.
 
 ## What archwright will do
 
@@ -100,13 +102,22 @@ Helper scripts (stdlib-only Python, run through `python3`):
 ```bash
 python3 skills/archwright/scripts/napkin.py avail 99.95          # capacity and availability math
 python3 skills/archwright/scripts/napkin.py chain 99.99 99.9x3    # availability of a request path
-python3 skills/archwright/scripts/score.py < candidates.txt      # weighted service-fit scores
+python3 skills/archwright/scripts/napkin.py check calcs.json     # validate structured calculations
+python3 skills/archwright/scripts/score.py candidates.txt        # exact service-fit scores
+python3 skills/archwright/scripts/score.py --verify answer.md    # recompute score rows in an answer
 python3 skills/archwright/scripts/scaffold_docs.py --set all     # architecture docs skeleton
 python3 skills/archwright/scripts/lint_output.py answer.md       # check an answer against the contract
 printf 'A | x\n-> 1 sync\nB | y\n' | python3 skills/archwright/scripts/diagram.py stack   # aligned boxes
-python3 -m unittest discover -s tools/tests -v                   # repository tests
+python3 -m unittest discover -s tools/tests -p 'test_*.py' -v     # repository tests (184)
 python3 tools/validate_skill.py skills/archwright                # skill format check
+python3 tools/eval_manifest.py build                             # hash skill/scenarios/rubric
+python3 tools/agreement.py metrics scored.json                   # kappa/alpha agreement
 ```
+
+Evaluation scoring now has a rubric v2 (six dimensions with hard gates), blind packet tooling, and
+agreement/adjudication tooling; see `evals/scoring-protocol.md`. Historical results remain unchanged.
+Legacy result headers fail manifest verification by default; `--allow-legacy` reports them as
+unverifiable warnings. Blind packet keys are written outside the packet directory.
 
 ## Read in this order
 
@@ -115,6 +126,11 @@ python3 tools/validate_skill.py skills/archwright                # skill format 
 | [`docs/skill-build-guide.md`](docs/skill-build-guide.md) | **Start here.** The brief for agents that will build the skill: goals, constraints, layout, workflow, output contract, cross-agent rules, eval plan, milestones. |
 | [`docs/knowledge-inventory.md`](docs/knowledge-inventory.md) | The theory and practice the skill must encode: ~40 core topics, ~25 topics beyond the reference course, decision triggers, reference designs. |
 | [`docs/sources.md`](docs/sources.md) | Verified primary sources, with a note on what was and was not verified. |
+| [`docs/audit-report.md`](docs/audit-report.md) | Audit findings and evidence (2026-12-18). |
+| [`docs/findings-register.md`](docs/findings-register.md) | Every finding with severity, fix, verification, and residual risk. |
+| [`docs/architecture-map.md`](docs/architecture-map.md) | Repository layout, dependency direction, and evaluation pipeline. |
+| [`docs/improvement-report.md`](docs/improvement-report.md) | Improvement cycles, verification, and limitations. |
+| [`docs/regression-history.md`](docs/regression-history.md) | Measured checkpoints per cycle. |
 | [`AGENTS.md`](AGENTS.md) | Rules for any agent contributing to this repo. |
 
 ## Inspiration and credit
