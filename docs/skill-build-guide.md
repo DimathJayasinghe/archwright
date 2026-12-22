@@ -556,19 +556,21 @@ with graceful behavior on agents that only read repository instruction files.
 - The primary artifact (text diagram) needs no renderer. Mermaid is an optional extra.
 - Keep to widely supported Markdown. Avoid HTML and tables wider than 100 columns.
 
-**Install locations** (status as of 2026-12-01; verify before the README promises support)
+**Install locations** (re-checked 2026-12-22; verify before the README promises support)
 
 | Agent | Skill locations | Status |
 | - | - | - |
 | Claude Code | `~/.claude/skills/<name>/` (user), `.claude/skills/<name>/` (project) | Confirmed locally; vendor doc page not read in full |
-| OpenAI Codex | `$HOME/.agents/skills` (user); `.agents/skills` in the working directory up to the repo root | Confirmed from vendor docs |
-| Gemini CLI | `~/.gemini/skills/` or alias `~/.agents/skills/` (user); `.gemini/skills/` or `.agents/skills/` (workspace); the `.agents/skills/` alias wins within a tier | Confirmed from vendor docs |
+| OpenAI Codex | `$HOME/.agents/skills` (user); `.agents/skills` in the working directory up to the repo root; `/etc/codex/skills` (admin) | Confirmed from vendor docs (2026-12-22) |
+| Gemini CLI | `~/.gemini/skills/` or alias `~/.agents/skills/` (user); `.gemini/skills/` or `.agents/skills/` (workspace); the `.agents/skills/` alias wins within a tier | Confirmed from vendor docs (2026-12-22); page banner says consumer tiers were replaced by Antigravity CLI on 2026-06-18 |
 | GitHub Copilot (CLI/agent) | not verified | Verify from vendor docs |
-| Cursor | not verified; may use rules files rather than skills | Verify |
+| Cursor | Project `.agents/skills/` or `.cursor/skills/`; user `~/.agents/skills/` or `~/.cursor/skills/` (Agents Window; the docs redirect to Grok Build docs) | Confirmed from vendor docs (2026-12-22) |
+| Antigravity | Workspace `.agents/skills/` (also parent folders up to repo root); global `~/.gemini/config/skills/` or `~/.agents/skills/`; CLI also reads `~/.gemini/antigravity-cli/skills/` and `~/.gemini/skills/` | Confirmed from vendor docs (2026-12-22) |
 | Other agents (Windsurf, Cline, Aider, OpenCode, Amp, Zed, JetBrains AI, etc.) | not verified | Verify per agent; fall back to `AGENTS.md` pointer |
 
-A cross-runtime alias `~/.agents/skills/` appears in at least Codex and Gemini CLI docs; it is a
-candidate for the single recommended install path, pending verification for the others.
+A cross-runtime alias `~/.agents/skills/` appears in at least Codex, Gemini CLI, Cursor, and
+Antigravity docs; it is a candidate for the single recommended install path, pending verification
+for the others.
 
 **Fallback for agents without skill support.** Provide a generated `AGENTS.md` snippet that says
 "For system design tasks, read `<path>/archwright/SKILL.md` and follow it", and a single-file

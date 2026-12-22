@@ -5,7 +5,7 @@ or answering "what should I decide for X". Each row names a decision, the defaul
 medium system, the trigger that changes the default, and the reference file with the detail.
 
 The first nine parts follow the module and lesson order of the free course "Designed to Scale"
-(https://designed-to-scale.vercel.app/, lesson links in the form `#/<lesson>/1`, checked 2026-12-02).
+(https://designed-to-scale.vercel.app/, lesson links in the form `#/<lesson>/1`, checked 2026-12-22).
 The wording here is our own; read the lesson for the full explanation. Part 10 lists backend decisions
 the course does not cover.
 

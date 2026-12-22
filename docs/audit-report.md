@@ -121,9 +121,11 @@ missing ones. This is why `check-dir` excludes `*-full.md`.
   improve live answer quality.
 - No independent two-scorer evaluation exists. Kappa and alpha are tested on fixtures, not on real
   unprimed scorers.
-- External URLs and vendor limits, prices, and SLAs were not re-fetched. `docs/sources.md` retains its
-  2026-12-01/02 check dates and status labels; vendor-specific statements in skill references remain
-  "verify against vendor docs". ISO/IEC 25010 is still an unverified link cited by name.
+- External URLs were re-checked on 2026-12-22: all 140 returned HTTP 200 after redirects, with content
+  spot-checks of the agent-skill vendor docs, the reference course bundle, and the CISA backup PDF.
+  Vendor limits, prices, and SLAs were not re-verified in detail; vendor-specific statements in skill
+  references remain "verify against vendor docs". ISO/IEC 25010 is still an unverified link cited by
+  name.
 - Blind packet ids are deterministic pseudonyms. They hide accidental identity, not a determined
   reconstruction with the seed and candidate set.
 - Lint and calculators cannot judge semantic correctness, missing edge cases, or operational realism.

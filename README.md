@@ -16,6 +16,9 @@ opencode have fewer scenarios.
 | opencode | Tested: greenfield, production plan, feature design |
 | Gemini CLI, Cursor, Antigravity | Expected to work (they read the same Agent Skills format); not yet evaluated |
 
+Vendor skill-directory docs were re-checked on 2026-12-22; all three support the Agent Skills layout.
+The Gemini CLI page now says consumer tiers were replaced by Antigravity CLI on 2026-06-18.
+
 Known limitation: under strong time pressure ("fast, no explanations") Codex keeps the arithmetic
 but may rename sections and skip decision blocks in historical runs. Skill guidance was strengthened
 on 2026-12-18, but that change has not yet been re-evaluated live. See `docs/improvement-report.md`

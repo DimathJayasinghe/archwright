@@ -41,10 +41,11 @@ checks were sound. Every fix below has a regression test unless the row says oth
 4. Mechanical lint cannot validate a bare rate or fact written without inputs, missing hidden edge
    cases, or operational realism. Rubric v2 dimensions and a human or independent reader remain
    required.
-5. External sources were not re-fetched in the second pass. `docs/sources.md` keeps its 2026-12-01 and
-   2026-12-02 check dates and status labels. Vendor limits, prices, and SLAs in the skill references
-   are deliberately marked "verify against vendor docs"; ISO/IEC 25010 remains an unverified link
-   cited by name.
+5. All listed URLs were re-checked on 2026-12-22 and returned HTTP 200 after redirects; content
+   spot-checks covered the agent-skill vendor docs, the reference course bundle, and the CISA backup
+   PDF. Three vendor URLs redirect to new hosts. `docs/sources.md` keeps earlier check dates where
+   content was not re-read. Vendor limits, prices, and SLAs in the skill references are deliberately
+   marked "verify against vendor docs"; ISO/IEC 25010 remains an unverified link cited by name.
 6. Historical result files and summaries are append-only evidence. Their legacy headers cannot prove
    which prompt, rubric, or skill tree produced them, and the raw `*-full.md` captures have no header
    at all.

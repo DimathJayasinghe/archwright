@@ -3,7 +3,7 @@
 When to read this: before presenting any standard or deep design, production plan, or review. Run
 every check that applies, fix what fails, and show the single-point-of-failure table in section 7.
 The checks follow the nine topic areas of a common system design curriculum (for example the free
-course at https://designed-to-scale.vercel.app/, checked 2026-12-02); the wording and rules here are
+course at https://designed-to-scale.vercel.app/, checked 2026-12-22); the wording and rules here are
 our own.
 
 ## Contents

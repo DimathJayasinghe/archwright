@@ -1,6 +1,8 @@
 # Sources
 
-Checked on **2026-12-01**.
+Checked on **2026-12-01**; every listed URL was re-checked on **2026-12-22** and returned HTTP 200
+after redirects. Three agent-skill documentation URLs now redirect to new canonical hosts (noted in
+the table).
 
 ## How to read this file
 
@@ -23,11 +25,11 @@ Checked on **2026-12-01**.
 | [agentskills.io index (llms.txt)](https://agentskills.io/llms.txt) | Page index for the spec site. | Reachable |
 | [skills-ref validator](https://github.com/agentskills/agentskills/tree/main/skills-ref) | Reference library the spec points to for `skills-ref validate`. | Linked from the spec; not fetched |
 | [anthropics/skills](https://github.com/anthropics/skills) | Reference skills and examples. | Reachable |
-| [Claude skill authoring best practices](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/best-practices) | Vendor guidance on writing skills. | Reachable (page is large and was not read in full) |
-| [Codex skills](https://developers.openai.com/codex/skills) | Codex scans `.agents/skills` from the working directory up to the repo root, and `$HOME/.agents/skills` for user skills. | Read (path sections) |
-| [Gemini CLI skills](https://geminicli.com/docs/cli/skills/) | User skills in `~/.gemini/skills/` or the `~/.agents/skills/` alias; workspace skills in `.gemini/skills/` or `.agents/skills/`; the `.agents/skills/` alias wins within a tier. | Read (path sections) |
-| [Cursor agent skills](https://cursor.com/docs/skills) | Project skills in `.agents/skills/` or `.cursor/skills/`; user skills in `~/.agents/skills/` or `~/.cursor/skills/`. | Read (path table, 2026-12-02) |
-| [Antigravity agent skills](https://antigravity.google/docs/skills) | Workspace skills in `.agents/skills/` (also parent folders up to the repo root); global skills in `~/.gemini/config/skills/`; the CLI also reads `~/.gemini/antigravity-cli/skills/` and `~/.gemini/skills/`. | Read (path table, 2026-12-02) |
+| [Claude skill authoring best practices](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/best-practices) | Vendor guidance on writing skills. The URL redirects to `platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices`. | Reachable (page is large and was not read in full) |
+| [Codex skills](https://developers.openai.com/codex/skills) | Codex scans `.agents/skills` from the working directory up to the repo root, `$HOME/.agents/skills` for user skills, and `/etc/codex/skills` for admin skills. The URL redirects to `learn.chatgpt.com/docs/build-skills`. | Read (path sections, 2026-12-22) |
+| [Gemini CLI skills](https://geminicli.com/docs/cli/skills/) | User skills in `~/.gemini/skills/` or the `~/.agents/skills/` alias; workspace skills in `.gemini/skills/` or `.agents/skills/`; the `.agents/skills/` alias wins within a tier. The page banner says consumer tiers were replaced by Antigravity CLI on 2026-06-18. | Read (path sections, 2026-12-22) |
+| [Cursor agent skills](https://cursor.com/docs/skills) | Project skills in `.agents/skills/` or `.cursor/skills/`; user skills in `~/.agents/skills/` or `~/.cursor/skills/`. The URL redirects to `docs.grok.com/build/agents-window/skills`; the Terminal UI section lists different paths. | Read (path table, 2026-12-22) |
+| [Antigravity agent skills](https://antigravity.google/docs/skills) | Workspace skills in `.agents/skills/` (also parent folders up to the repo root); global skills in `~/.gemini/config/skills/` or `~/.agents/skills/`; the CLI also reads `~/.gemini/antigravity-cli/skills/` and `~/.gemini/skills/`. | Read (path table, 2026-12-22) |
 | [AGENTS.md](https://agents.md/) | Open convention for repo-level agent instructions, widely read by coding agents. Which agents read it natively varies by source and changes quickly. | Reachable; per-agent support unverified |
 | [mermaid-ascii](https://github.com/AlexanderGrooff/mermaid-ascii) | Example of a Mermaid-to-terminal renderer. Archwright must not depend on it. | Reachable |
 | [Mermaid](https://mermaid.js.org/), [D2](https://d2lang.com/), [Structurizr](https://structurizr.com/) | Optional diagram-as-code formats for a secondary export. | Reachable |
@@ -95,8 +97,8 @@ Checked on **2026-12-01**.
 
 ## 5b. Standards and patterns added 2026-12-02
 
-All returned HTTP 200 on 2026-12-02. ISO/IEC 25010 is cited by name only: iso.org returned 403 to
-automated checks (unverified link).
+All returned HTTP 200 on 2026-12-02 and again on 2026-12-22. ISO/IEC 25010 is cited by name only:
+iso.org returned 403 to automated checks (unverified link).
 
 | Source | Use |
 | - | - |
@@ -111,7 +113,7 @@ automated checks (unverified link).
 
 ## 5c. Data management and course mapping, added 2026-12-02
 
-All returned HTTP 200 on 2026-12-02.
+All returned HTTP 200 on 2026-12-02 and again on 2026-12-22.
 
 | Source | Use |
 | - | - |
@@ -130,7 +132,7 @@ All returned HTTP 200 on 2026-12-02.
 | [tus](https://tus.io/) | Open protocol for resumable uploads. |
 | [OWASP file upload cheat sheet](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) | Upload validation. |
 | [OWASP mass assignment cheat sheet](https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html) | Binding only allowed fields. |
-| [Designed to Scale (course)](https://designed-to-scale.vercel.app/) | Topic order for backend-decisions-catalog.md; lesson ids read from the site's bundle on 2026-12-02; no text copied. |
+| [Designed to Scale (course)](https://designed-to-scale.vercel.app/) | Topic order for backend-decisions-catalog.md; lesson ids read from the site's bundle on 2026-12-02 and re-confirmed on 2026-12-22 (40 lessons in 9 modules); no text copied. |
 
 ## 6. Security
 
@@ -160,12 +162,12 @@ All returned HTTP 200 on 2026-12-02.
 | [system-design-primer](https://github.com/donnemartin/system-design-primer) | Large community study guide; useful as a coverage cross-check. |
 | [system-design-101](https://github.com/ByteByteGoHq/system-design-101) | Visual summaries; coverage cross-check. |
 | [High Scalability](https://highscalability.com/) | Case studies of real systems. Dates vary; check before relying on a number. |
-| [Reference course: System Design (Dilum Sanjaya)](https://designed-to-scale.vercel.app/#/) | The coverage baseline the user pointed to. 40 lessons in 9 modules. Credited, not copied. The Practice, Design Lab and Cheatsheets tabs in its navigation were inactive placeholders on the check date. |
+| [Reference course: System Design (Dilum Sanjaya)](https://designed-to-scale.vercel.app/#/) | The coverage baseline the user pointed to. 40 lessons in 9 modules (confirmed from the site bundle on 2026-12-22). Credited, not copied. The Practice, Design Lab and Cheatsheets tabs in its navigation were inactive placeholders on the 2026-12-02 check date. |
 
 ## 8b. Cloud and hosting
 
-All reachable on 2026-12-01 (HTTP 200); not read end to end. Service names, limits and prices on
-these pages change often: re-check before the skill states them as fact.
+All reachable on 2026-12-01 and again on 2026-12-22 (HTTP 200); not read end to end. Service names,
+limits and prices on these pages change often: re-check before the skill states them as fact.
 
 | Source | Use in archwright |
 | - | - |
@@ -185,8 +187,9 @@ these pages change often: re-check before the skill states them as fact.
 
 ## 9. Open verification tasks
 
-- Confirm skill directory conventions for GitHub Copilot, Cursor, and other agents from their own
-  documentation before the README claims support (see build guide, section 10).
+- Confirm skill directory conventions for GitHub Copilot and other agents from their own
+  documentation before the README claims support (see build guide, section 10). Cursor, Gemini CLI,
+  and Antigravity directories were confirmed from vendor docs and re-checked on 2026-12-22.
 - Confirm which agents read `AGENTS.md` natively, from each vendor's docs rather than from blogs.
 - Service map cross-check (done 2026-12-01 by text search of the three comparison pages): all names
   found except AWS MemoryDB, MSK, OpenSearch Service; Azure Cache for Redis, Durable Functions,

@@ -86,8 +86,8 @@ not a claim that the earlier report was correct.
   round.
 - The historical single-reader scores in `evals/results/SUMMARY.md` are unchanged and remain soft
   evidence; the addenda record new tooling and limits rather than retroactively rescoring them.
-- External sources were not re-fetched in the second pass. `docs/sources.md` keeps its earlier check
-  dates and status labels; vendor limits, prices, and SLAs remain "verify against vendor docs" claims,
-  not verified facts.
+- External URLs were re-checked on 2026-12-22: all 140 returned HTTP 200 after redirects, with content
+  spot-checks of the agent-skill vendor docs, the reference course bundle, and the CISA backup PDF.
+  Vendor limits, prices, and SLAs remain "verify against vendor docs" claims, not verified facts.
 - Making live reruns reproducible requires access to the agent CLIs and accounts plus two unprimed
   scorers; this was not available and was not fabricated.

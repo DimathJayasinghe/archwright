@@ -161,7 +161,7 @@ Every row with "Tested" empty becomes a readiness gate.
 
 ## 10. Sources
 
-Checked 2026-12-02:
+Checked 2026-12-02 and 2026-12-22:
 - 3-2-1 backup rule: https://www.cisa.gov/sites/default/files/publications/data_backup_options.pdf
 - Contingency planning, NIST SP 800-34: https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final
 - PostgreSQL point-in-time recovery: https://www.postgresql.org/docs/current/continuous-archiving.html

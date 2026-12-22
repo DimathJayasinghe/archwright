@@ -41,7 +41,7 @@ number that forces the departure.
 | Reliability targets | SLIs, SLOs, and error budgets (https://sre.google/sre-book/service-level-objectives/) | Section 10 |
 | Cloud review | Well-Architected frameworks: AWS (https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html), Azure (https://learn.microsoft.com/en-us/azure/well-architected/), Google Cloud (https://cloud.google.com/architecture/framework) | Checking the design against reliability, security, cost, operations, performance, and sustainability pillars |
 
-All links checked on 2026-12-02.
+All links checked on 2026-12-02 and 2026-12-22.
 
 ## 3. Design principles and how they show in a design
 
