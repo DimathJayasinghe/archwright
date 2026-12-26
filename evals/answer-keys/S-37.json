@@ -85,7 +85,13 @@
         [
           "synchron",
           "same request",
-          "chain"
+          "chain",
+          "before the app",
+          "all called",
+          "holds up",
+          "inside the request",
+          "out of the order request",
+          "hold up"
         ],
         [
           "timeout",

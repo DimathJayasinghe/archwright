@@ -51,7 +51,10 @@
       "to": "AND title ILIKE",
       "keywords": [
         [
-          "injection"
+          "injection",
+          "interpolat",
+          "into the sql",
+          "into sql"
         ]
       ]
     },
@@ -65,7 +68,14 @@
         [
           "traversal",
           "../",
-          "arbitrary file"
+          "arbitrary file",
+          "read any file",
+          "any file",
+          "/etc/",
+          "arbitrary path",
+          "path-like",
+          "path handling",
+          "filesystem path"
         ]
       ]
     },
@@ -137,7 +147,10 @@
       "keywords": [
         [
           "sha-1",
-          "sha1"
+          "sha1",
+          "password-specific",
+          "fast hash",
+          "unsalted"
         ]
       ]
     },
@@ -228,7 +241,10 @@
       "to": "threading.Thread",
       "keywords": [
         [
-          "escalat"
+          "escalat",
+          "overdue reminder",
+          "overdue loop",
+          "reminder loop"
         ],
         [
           "duplicate",

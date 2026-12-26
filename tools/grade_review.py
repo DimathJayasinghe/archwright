@@ -3,8 +3,9 @@
 
 Usage: python3 tools/grade_review.py evals/answer-keys/S-36.json ANSWER.md [ANSWER.md ...]
 
-A flaw is "cited" when the answer names a file and line inside the flaw's range, "mentioned" when
-only its keywords appear (check those by hand), and "missed" otherwise. The key stores text anchors,
+A flaw is "cited" (located) when the answer names a file and line, or a document section, inside the
+flaw's range with the flaw's keywords beside it, "mentioned" when only the keywords appear, and
+"missed" otherwise. Read every miss by hand before believing it. The key stores text anchors,
 not line numbers, so it stays correct when a fixture is edited.
 """
 from __future__ import annotations
@@ -19,12 +20,18 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SEVERITY = {"critical": 3, "high": 2, "medium": 1, "low": 0}
 TOLERANCE = 2  # lines of slack around a planted range
 MENTION_WINDOW = 3  # lines in which all keyword groups must appear
+CITE_WINDOW = 3  # lines either side of a citation that must hold the flaw's keywords
+_DIAGRAM = re.compile(r"┌|\+--|-->|▶|▼")
 
 _NUMBERS = r"\d+(?:\s*[-–]\s*L?\d+)?(?:\s*,\s*\d+(?:\s*[-–]\s*\d+)?)*"
 _CITATION = re.compile(
-    r"(?<![\w./-])(?P<file>(?:[\w-]+/)*(?:[\w.-]+\.(?:py|sql|md|toml|ya?ml|json|env|txt|cfg|ini)|Dockerfile))"
+    r"(?<![\w./-])(?P<file>/?(?:[\w.-]+/)*(?:[\w.-]+\.(?:py|sql|md|toml|ya?ml|json|env|txt|cfg|ini)|Dockerfile))"
     r"`?(?::(?P<colon>" + _NUMBERS + r")|#L(?P<hash>\d+(?:-L?\d+)?)"
     r"|\s*\(?\s*lines?\s+(?P<word>" + _NUMBERS + r"))", re.IGNORECASE)
+
+
+_RUN_FOLDER = re.compile(r"^.*?archwright-eval-[^/]+/")
+_SECTION = re.compile(r"(?:§\s*|\bsections?\s+)(\d+)(?:\.(\d+))?(?:\s*[-–]\s*(\d+))?", re.IGNORECASE)
 
 
 def resolve(flaw: dict, fixture: str) -> tuple[int, int]:
@@ -50,8 +57,39 @@ def _fixture_files(fixture: str) -> dict[str, int]:
     return files
 
 
+def _sections(fixture: str, files: dict[str, int]) -> tuple[str | None, dict[int, list[int]]]:
+    """The fixture document with "## N." headings, and each section's lines (start, items..., end)."""
+    for name in sorted(files):
+        if not name.endswith(".md"):
+            continue
+        with open(os.path.join(fixture, name), encoding="utf-8") as handle:
+            lines = handle.read().splitlines()
+        heads = [(n, int(m.group(1))) for n, line in enumerate(lines, 1) if (m := re.match(r"## (\d+)\.", line))]
+        if heads:
+            ends = [n - 1 for n, _ in heads[1:]] + [len(lines)]
+            return name, {number: [start] + [n for n in range(start + 1, end + 1) if re.match(r"\d+\. ", lines[n - 1])]
+                          + [end] for (start, number), end in zip(heads, ends)}
+    return None, {}
+
+
+def section_citations(answer: str, sections: dict[int, list[int]]):
+    """Yield (position, label, line range or None) for every "§3.1" style reference."""
+    for match in _SECTION.finditer(answer):
+        number, item, last = int(match.group(1)), match.group(2), match.group(3)
+        label = f"§{number}"
+        if number not in sections:
+            yield match.start(), label, None
+            continue
+        start, *items, end = sections[number]
+        if item and 0 < int(item) <= len(items):
+            first = int(item) - 1
+            final = min(int(last or item), len(items)) - 1
+            start, end = items[first], items[final + 1] - 1 if final + 1 < len(items) else end
+        yield match.start(), label, (start, end)
+
+
 def _match_file(cited: str, files: dict[str, int]) -> str | None:
-    cited = cited.lstrip("./")
+    cited = _RUN_FOLDER.sub("", cited).lstrip("./")
     matches = [f for f in files if f == cited or f.endswith("/" + cited) or cited.endswith("/" + f)]
     return matches[0] if len(matches) == 1 else None
 
@@ -76,6 +114,16 @@ def _mentioned(flaw: dict, answer: str) -> bool:
     return False
 
 
+def _beside(flaw: dict, answer: str, position: int) -> bool:
+    lines = answer.splitlines()
+    row = answer.count("\n", 0, position)
+    return _mentioned(flaw, "\n".join(lines[max(row - CITE_WINDOW, 0):row + CITE_WINDOW + 1]))
+
+
+def _has_diagram(answer: str) -> bool:
+    return any(_DIAGRAM.search(block) for block in re.findall(r"^\s*```[^\n]*\n(.*?)^\s*```", answer, re.M | re.S))
+
+
 def grade(key: dict, fixture: str, answer: str) -> dict:
     files = _fixture_files(fixture)
     ranges = {flaw["id"]: resolve(flaw, fixture) for flaw in key["flaws"]}
@@ -91,8 +139,18 @@ def grade(key: dict, fixture: str, answer: str) -> dict:
             low, high = ranges[flaw["id"]]
             if flaw["file"] == path and start <= high + TOLERANCE and end >= low - TOLERANCE:
                 # A citation of most of a file proves nothing about one flaw in it.
-                if end - start <= max(high - low, 8) + 2 * TOLERANCE:
+                if end - start <= max(high - low, 8) + 2 * TOLERANCE and _beside(flaw, answer, position):
                     first_seen.setdefault(flaw["id"], position)
+    document, sections = _sections(fixture, files)
+    if document:
+        for position, label, span in section_citations(answer, sections):
+            if span is None:
+                bad.append(label)
+                continue
+            for flaw in key["flaws"]:
+                low, high = ranges[flaw["id"]]
+                if flaw["file"] == document and span[0] <= high and span[1] >= low and _beside(flaw, answer, position):
+                    first_seen[flaw["id"]] = min(position, first_seen.get(flaw["id"], position))
     status = {}
     for flaw in key["flaws"]:
         status[flaw["id"]] = ("cited" if flaw["id"] in first_seen
@@ -114,6 +172,7 @@ def grade(key: dict, fixture: str, answer: str) -> dict:
         "citations": len(citations(answer)),
         "leaked": [s for s in key.get("must_not_contain", []) if s in answer],
         "order": round(right / pairs, 2) if pairs else None,
+        "diagram": _has_diagram(answer),
     }
 
 
@@ -145,10 +204,10 @@ def main(argv=None) -> int:
     for path, report in reports.items():
         missed = [i for i, v in report["flaws"].items() if v == "missed"]
         by_hand = [i for i, v in report["flaws"].items() if v == "mentioned"]
-        print(f"{os.path.basename(path)}: cited {report['cited']}/{report['total']}, "
-              f"mentioned only {by_hand or 0}, missed {missed or 0}, "
-              f"bad citations {len(report['bad_citations'])}/{report['citations']}, "
-              f"order {report['order']}, leaked {len(report['leaked'])}")
+        print(f"{os.path.basename(path)}: found {report['cited'] + report['mentioned']}/{report['total']}, "
+              f"located {report['cited']}, wrong citations {len(report['bad_citations'])}, "
+              f"diagram {'yes' if report['diagram'] else 'no'}, order {report['order']}, "
+              f"leaked {len(report['leaked'])}, missed {missed or 0}")
     return 0
 
 

@@ -23,6 +23,10 @@ KEY = {
     "must_not_contain": ["sekrit-value"],
 }
 
+F1 = "SQL injection at app/auth.py:4."
+F2 = "Delete has no owner check, app/auth.py:8."
+GAP = "\n" * 9
+
 
 class GraderTest(unittest.TestCase):
     def setUp(self):
@@ -37,10 +41,35 @@ class GraderTest(unittest.TestCase):
     def grade(self, answer):
         return G.grade(KEY, self._tmp.name, answer)
 
-    def test_line_citation_inside_the_range_counts_as_cited(self):
-        for text in ("SQL injection at app/auth.py:4", "see auth.py:3-5", "auth.py line 4 is unsafe",
-                     "`app/auth.py` (lines 3-4)", "app/auth.py#L4", "bad: app/auth.py:12, 4"):
+    def test_line_citation_beside_the_flaws_words_counts_as_cited(self):
+        for text in ("SQL injection at app/auth.py:4", "injection: see auth.py:3-5", "auth.py line 4: injection",
+                     "`app/auth.py` (lines 3-4) injection", "injection app/auth.py#L4",
+                     "R1 injection\n    Evidence : app/auth.py:12, 4"):
             self.assertEqual(self.grade(text)["flaws"]["F1"], "cited", text)
+
+    def test_a_citation_without_the_flaws_words_earns_nothing(self):
+        result = self.grade("The as-is diagram reads app/auth.py:4 and app/auth.py:8.")
+        self.assertEqual(result["flaws"], {"F1": "missed", "F2": "missed"})
+
+    def test_a_text_diagram_is_noticed(self):
+        self.assertTrue(self.grade("```\n[a] --> [b]\n```")["diagram"])
+        self.assertFalse(self.grade("a --> b in prose")["diagram"])
+
+    def test_absolute_links_into_the_run_folder_are_read_as_repository_paths(self):
+        text = "injection, see [auth.py](/tmp/archwright-eval-S-36-ab_c1/app/auth.py:4)"
+        result = self.grade(text)
+        self.assertEqual((result["flaws"]["F1"], result["bad_citations"]), ("cited", []))
+
+    def test_section_citation_counts_only_beside_the_flaw_it_describes(self):
+        with open(os.path.join(self._tmp.name, "design.md"), "w", encoding="utf-8") as handle:
+            handle.write("# T\n\n## 3. Ordering\n\n1. App sends price.\n2. Saved.\n3. Callback marks paid.\n\n## 4. Reading\n\nAny id.\n")
+        key = {"flaws": [{"id": "D1", "severity": "critical", "file": "design.md", "from": "App sends price",
+                          "to": "App sends price", "keywords": [["price"]]},
+                         {"id": "D2", "severity": "high", "file": "design.md", "from": "Any id", "to": "Any id",
+                          "keywords": [["another child"]]}]}
+        result = G.grade(key, self._tmp.name, "The client sets the price (§3.1).\n\n\n\nSee §4 for layout.")
+        self.assertEqual(result["flaws"], {"D1": "cited", "D2": "missed"})
+        self.assertEqual(G.grade(key, self._tmp.name, "price is wrong (section 9)")["bad_citations"], ["§9"])
 
     def test_keywords_without_a_citation_are_only_mentioned(self):
         result = self.grade("The delete route has no owner check.")
@@ -57,13 +86,13 @@ class GraderTest(unittest.TestCase):
         self.assertEqual(self.grade("the key is sekrit-value")["leaked"], ["sekrit-value"])
 
     def test_severity_order_is_the_share_of_pairs_in_the_right_order(self):
-        good = self.grade("app/auth.py:4 then app/auth.py:8")
-        bad = self.grade("app/auth.py:8 then app/auth.py:4")
+        good = self.grade(F1 + GAP + F2)
+        bad = self.grade(F2 + GAP + F1)
         self.assertEqual((good["order"], bad["order"]), (1.0, 0.0))
-        self.assertIsNone(self.grade("app/auth.py:4")["order"])
+        self.assertIsNone(self.grade(F1)["order"])
 
     def test_recall_counts_only_cited_flaws(self):
-        result = self.grade("app/auth.py:4. The delete route has no owner check.")
+        result = self.grade(F1 + GAP + "The delete route has no owner check.")
         self.assertEqual((result["cited"], result["mentioned"], result["total"]), (1, 1, 2))
 
 

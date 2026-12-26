@@ -1,5 +1,7 @@
 import os
+import subprocess
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -51,6 +53,19 @@ class CleanOpencodeOutputTests(unittest.TestCase):
         self.assertIn(f"Bash(python3 {scripts}/*)", cmd)
         self.assertIn("ask", run_eval.build_command("cursor", "p", "/tmp", "/x"))
         self.assertIn("read-only", run_eval.build_command("codex", "p", "/tmp", "/x"))
+
+    @unittest.skipIf(os.name == "nt", "the shims are POSIX shell scripts")
+    def test_hidden_python_fails_like_a_missing_command_and_records_the_call(self):
+        with tempfile.TemporaryDirectory() as folder:
+            log = run_eval.hide_python(folder)
+            env = dict(os.environ, PATH=folder + os.pathsep + os.environ["PATH"])
+            for name in ("python3", "python", "py"):
+                result = subprocess.run(["sh", "-c", f"{name} tool.py --x"], env=env, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 127, name)
+                self.assertIn("not found", result.stderr)
+            with open(log, encoding="utf-8") as handle:
+                self.assertEqual(handle.read().splitlines(),
+                                 ["python3 tool.py --x", "python tool.py --x", "py tool.py --x"])
 
     def test_unknown_agent_cli_exits_2(self):
         with self.assertRaises(SystemExit) as ctx:

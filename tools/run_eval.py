@@ -186,8 +186,23 @@ def build_header(metadata: dict, prompt: str) -> str:
     )
 
 
+PYTHON_NAMES = ["python", "python2", "python3", "py"] + [f"python3.{n}" for n in range(8, 17)]
+
+
+def hide_python(folder: str) -> str:
+    """Put failing stand-ins for every Python command in folder. Returns the file that logs calls."""
+    log = os.path.join(folder, "python-calls.log")
+    for name in PYTHON_NAMES:
+        path = os.path.join(folder, name)
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(f"#!/bin/sh\necho \"{name} $*\" >> '{log}'\n"
+                         f"echo '{name}: command not found' >&2\nexit 127\n")
+        os.chmod(path, 0o755)
+    return log
+
+
 def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int,
-            skill_src: str = SKILL_SRC) -> str:
+            skill_src: str = SKILL_SRC, no_python: bool = False) -> str:
     prompt = load_prompt(scenario)
     outdir = os.path.join(ROOT, "evals", "baselines" if variant == "baseline" else "results")
     os.makedirs(outdir, exist_ok=True)
@@ -203,6 +218,11 @@ def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int,
         prepare_workdir(agent, workdir)
         last_file = os.path.join(workdir, ".last-message.txt")
         env = dict(os.environ, GEMINI_CLI_TRUST_WORKSPACE="true")
+        python_log = None
+        if no_python:
+            shims = tempfile.mkdtemp(prefix="archwright-no-python-")
+            python_log = hide_python(shims)
+            env["PATH"] = shims + os.pathsep + env["PATH"]
         command = build_command(agent, prompt, workdir, last_file)
         started = time.time()
         try:
@@ -221,11 +241,20 @@ def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int,
             with open(last_file, encoding="utf-8") as handle:
                 answer = handle.read()
         elapsed = time.time() - started
+        calls = []
+        if python_log:
+            if os.path.exists(python_log):
+                with open(python_log, encoding="utf-8") as handle:
+                    calls = handle.read().splitlines()
+            shutil.rmtree(os.path.dirname(python_log), ignore_errors=True)
     if code != 0 or not answer.strip():
         raise RuntimeError(f"{agent} failed for {scenario} (exit {code}); nothing saved. "
                            f"stderr tail: {stderr.strip()[-300:]}")
     metadata = build_metadata(scenario, agent, variant, run, prompt, code, elapsed, model, skill_src)
     header = build_header(metadata, prompt)
+    if no_python:
+        tried = "; ".join(sorted({call.split()[0] for call in calls})) or "none"
+        header += f"<!-- python hidden | calls attempted: {len(calls)} | names: {tried} -->\n"
     with open(out_path, "w", encoding="utf-8") as handle:
         handle.write(header + answer.strip() + "\n")
     return f"{os.path.relpath(out_path, ROOT)} (exit {code}, {elapsed:.0f}s, {len(answer)} chars)"
@@ -239,6 +268,8 @@ def main(argv=None) -> int:
     parser.add_argument("--run", type=int, default=1)
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--timeout", type=int, default=900)
+    parser.add_argument("--no-python", action="store_true",
+                        help="make every Python command fail for the agent, and record the attempts")
     parser.add_argument("--skill-src", default=SKILL_SRC,
                         help="skill folder to test (default: skills/archwright; use an installed copy "
                              "to test a release)")
@@ -248,7 +279,8 @@ def main(argv=None) -> int:
         parser.error(f"unknown agent(s): {', '.join(unknown)}; choose from {', '.join(AGENTS)}")
     jobs = [(a, s) for s in args.scenarios.split(",") for a in args.agents.split(",")]
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        futures = [pool.submit(run_one, a, s, args.variant, args.run, args.timeout, args.skill_src) for a, s in jobs]
+        futures = [pool.submit(run_one, a, s, args.variant, args.run, args.timeout, args.skill_src,
+                               args.no_python) for a, s in jobs]
         for future in futures:
             try:
                 print(future.result(), flush=True)
