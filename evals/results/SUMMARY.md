@@ -348,3 +348,33 @@ This addendum records corrections made after re-checking the 2026-12-18 addendum
    27 wrong totals in `S-20-opencode-run1-full.md`; historical lint still reports 28 findings on that
    file and 9 on `S-21-claude-run1.md` (no `RATE_MATH` false positive). No live agent runs or
    independent two-scorer evaluations were added.
+
+## v1.1.0 release runs (2026-12-26)
+
+Lint mode matches each scenario. One run each unless stated. Claude Code ran from the logged-in
+session; Codex ran with `--ignore-user-config` on its default model, `gpt-6-luna`, in a read-only
+sandbox. Claude S-22 run 2 and S-09 run 2 used the tree at 183acb9, which differs from the release
+tree only in the version line and one sentence about how a reply starts.
+
+| Run | Lint (mode) | Notes |
+| - | - | - |
+| Claude S-22 run 2 | 1 WIDTH, 101 columns (production) | 43.8 TB/year and 307 TB over 7 years correct; SPOF and data protection tables; `score.py --verify` passes |
+| Claude S-09 run 2 | clean (quick) | Format kept; opens with a note about the format check, which led to the new sentence |
+| Claude S-09 run 3 | clean (quick) | Format kept, no note; says microservices and Kafka are not needed at the assumed load |
+| Claude S-23 run 1 | clean (decide) | First live run. Says no design meets every target; names what to relax |
+| Claude S-24 run 1 | 1 WIDTH (scaleup) | First live run. Adds no infrastructure; asks for a larger disk as a named exception |
+| Codex S-22 run 2 | 1 SCORE_MATH, NO_DATA_PROTECTION (production) | One total shown as 44.5, actual 45.0; no RPO table |
+| Codex S-23 run 1 | 2 DECISION_BECAUSE (decide) | First live run. Names the conflict as a release blocker |
+| Codex S-09 run 12 | 7 MISSING_SECTION (quick) | The skill was not used; see below |
+
+Codex S-09 comparison (same model, three runs each, counting runs that opened `SKILL.md`):
+
+| Prompt | Skill version | Opened the skill | Sections |
+| - | - | - | - |
+| Scenario prompt | v1.1.0 | 0 of 3 | 6 to 7 of 7 missing |
+| Scenario prompt | v1.0.0 | 0 of 3 | 6 to 7 of 7 missing |
+| "Use the archwright skill." + prompt | v1.1.0 | 3 of 3 | all present; decision reasons and width findings remain |
+
+So the failure is not new in v1.1.0: under "fast, no explanations" this model skips the skill, and
+naming the skill is a workaround.
+

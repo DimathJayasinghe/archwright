@@ -2,9 +2,14 @@
 
 All notable changes to the archwright skill. Dates are ISO 8601.
 
-## Unreleased (2026-12-18), audit improvements
+## v1.1.0 (2026-12-26), audit improvements
+
+Checked with live runs on Claude Code and Codex CLI; see `evals/results/SUMMARY.md`. Known
+limitation: Codex on `gpt-6-luna` skips the skill on a rushed prompt unless the skill is named.
 
 Changed:
+- `SKILL.md`: the reply starts at the answer's first line, with no note about drafting or checking.
+- The release zip includes the `LICENSE` file.
 - `scripts/score.py` computes weighted service-fit totals with exact `Decimal` arithmetic, validates
   all inputs (positive weights summing to 10, scores 1-5, unique non-empty names), supports
   `--normalize` and `--json`, and adds `--verify ANSWER.md` to recompute saved tables, ranking order,

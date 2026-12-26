@@ -3,26 +3,26 @@
 > An agent skill that turns a vague product idea into a durable, reliable, industry-ready backend
 > architecture, and shows its reasoning in the terminal.
 
-**Status: v1.0.0, public.** Installable with one command, helper scripts tested
+**Status: v1.1.0, public.** Installable with one command, helper scripts tested
 (`python3 -m unittest discover -s tools/tests`), and evaluated on seven scenarios with and without
 the skill (`evals/results/SUMMARY.md`): 27% of the rubric without the skill, 84% with it, scored by
-the author, against a 90% target that is not met yet. Most runs used Codex CLI; Claude Code and
+one reader without blinding, against a 90% target that is not met yet. Those scores are from the
+first version; later versions are checked by findings, not rescored. Most runs used Codex CLI; Claude Code and
 opencode have fewer scenarios.
 
-| Agent | Status (checked 2026-12-02) |
+| Agent | Status (checked 2026-12-26) |
 | - | - |
-| Claude Code | Tested: greenfield, hurried greenfield, production plan, feature design |
-| Codex CLI | Tested: greenfield, review, decide, production plan, feature design |
-| opencode | Tested: greenfield, production plan, feature design |
+| Claude Code | Tested on v1.1.0: hurried greenfield, production plan, decision under conflicting limits, scale-up |
+| Codex CLI | Tested on v1.1.0: production plan, decision under conflicting limits (see the limitation below) |
+| opencode | Last tested on v1.0.0: greenfield, production plan, feature design |
 | Gemini CLI, Cursor, Antigravity | Expected to work (they read the same Agent Skills format); not yet evaluated |
 
 Vendor skill-directory docs were re-checked on 2026-12-22; all three support the Agent Skills layout.
 The Gemini CLI page now says consumer tiers were replaced by Antigravity CLI on 2026-06-18.
 
-Known limitation: under strong time pressure ("fast, no explanations") Codex keeps the arithmetic
-but may rename sections and skip decision blocks in historical runs. Skill guidance was strengthened
-on 2026-12-18, but that change has not yet been re-evaluated live. See `docs/improvement-report.md`
-for the audit changes and `docs/findings-register.md` for what remains open.
+Known limitation: with Codex CLI on `gpt-6-luna`, a rushed prompt ("fast, no explanations") did
+not load the skill in three of three runs, in v1.0.0 and v1.1.0 alike. Naming it works: start the
+request with "Use the archwright skill." See `docs/findings-register.md` for what else remains open.
 
 ## What archwright will do
 
@@ -75,7 +75,7 @@ npx skills add DimathJayasinghe/archwright        # into the current project
 npx skills add DimathJayasinghe/archwright -g     # for all your projects
 ```
 
-Manual install: download `archwright-v1.0.0.zip` from the
+Manual install: download `archwright-v1.1.0.zip` from the
 [releases page](https://github.com/DimathJayasinghe/archwright/releases) and unzip it into your agent's
 skills folder (for example `~/.agents/skills/` or `~/.claude/skills/`), so the result is
 `<skills folder>/archwright/SKILL.md`.
