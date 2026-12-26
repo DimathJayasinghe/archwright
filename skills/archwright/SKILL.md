@@ -8,7 +8,7 @@ description: >-
   terminal-readable architecture: text diagrams, decision records, failure modes, and a code skeleton.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Archwright
@@ -267,7 +267,8 @@ If a shell is available:
    heading order, width, IDs, decision fields, SPOF and data-protection passes. It checks only what
    can be verified mechanically; you still own correctness, coverage, and judgment.
 5. Your reply is the answer. Print the linted file and send its full text as your reply, copied
-   exactly (retyped tables drift past 100 columns; aim for 90). Then delete the scratch file. A reply
+   exactly (retyped tables drift past 100 columns; aim for 90). Start at the answer's first line:
+   no note about drafting or checking before it. Then delete the scratch file. A reply
    that summarizes the design and points to a file is wrong, however long the design is: the user
    reads the terminal, not your scratch space. Only when the user asked for files does the reply
    become a summary plus paths (`references/design-docs.md`).
