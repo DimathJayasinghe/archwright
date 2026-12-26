@@ -363,7 +363,7 @@ tree only in the version line and one sentence about how a reply starts.
 | Claude S-09 run 3 | clean (quick) | Format kept, no note; says microservices and Kafka are not needed at the assumed load |
 | Claude S-23 run 1 | clean (decide) | First live run. Says no design meets every target; names what to relax |
 | Claude S-24 run 1 | 1 WIDTH (scaleup) | First live run. Adds no infrastructure; asks for a larger disk as a named exception |
-| Codex S-22 run 2 | 1 SCORE_MATH, NO_DATA_PROTECTION (production) | One total shown as 44.5, actual 45.0; no RPO table |
+| Codex S-22 run 2 | 1 SCORE_MATH, NO_DATA_PROTECTION (production) | One total shown as 44.5, actual 45.0; no RPO table. It called `score.py` but never ran the checker (no sandbox error in its log) |
 | Codex S-23 run 1 | 2 DECISION_BECAUSE (decide) | First live run. Names the conflict as a release blocker |
 | Codex S-09 run 12 | 7 MISSING_SECTION (quick) | The skill was not used; see below |
 
