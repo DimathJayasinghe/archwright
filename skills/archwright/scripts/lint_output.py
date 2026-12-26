@@ -2,10 +2,12 @@
 """Check an archwright design answer against the output contract.
 
 Usage:
-    python3 lint_output.py [--depth quick|standard|deep] [--mode MODE] [--max-width N] [FILE]
+    python3 lint_output.py [--depth quick|standard|deep] [--mode MODE] [--max-width N] [--repo DIR] [FILE]
 
-MODE is greenfield (default), scaleup, decide, review, cost, cloud, production, or feature. Section headings are
-required for greenfield (by depth) and cloud; decide requires one decision block.
+MODE is greenfield (default), scaleup, decide, review, explain, cost, cloud, production, or feature. Section
+headings are required for greenfield (by depth), cloud, and review; decide requires one decision block.
+Review also requires finding blocks, and with --repo DIR every cited file and line must exist in DIR.
+Cited files are only counted, never printed.
 
 Reads FILE (or stdin when FILE is omitted or "-"), prints one line per problem as
 "LINT <code> line <n>: <message>", and exits 1 when there are problems, else 0.
@@ -15,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import math
+import os
 import re
 import sys
 from dataclasses import dataclass
@@ -33,7 +36,10 @@ HEADINGS = {
     "FLOW": "## 5. REQUEST FLOWS", "DECISIONS": "## 6. DECISIONS", "FAILURE": "## 7. FAILURE MODES",
     "SECURITY": "## 8. SECURITY AND ABUSE", "DEPLOYMENT": "## 9. DEPLOYMENT AND CLOUD MAPPING",
     "OPERATIONS": "## 10. OPERATIONS", "CODE SKELETON": "## 11. CODE SKELETON", "EVOLUTION": "## 12. EVOLUTION",
+    "INSPECTED": "## 1. INSPECTED", "AS-IS": "## 2. AS-IS ARCHITECTURE", "FINDINGS": "## 3. FINDINGS",
+    "KEEP": "## 4. KEEP", "FIX PLAN": "## 5. FIX PLAN", "VERIFY": "## 6. VERIFY",
 }
+REVIEW_SECTIONS = ["INSPECTED", "AS-IS", "FINDINGS", "KEEP", "FIX PLAN", "VERIFY"]
 DEPTHS = {"quick": QUICK_SECTIONS, "standard": STANDARD_SECTIONS, "deep": STANDARD_SECTIONS}
 
 # Required sections for answers that are not a greenfield design (see SKILL.md, section 2).
@@ -42,7 +48,8 @@ MODE_SECTIONS = {
     "greenfield": None,
     "scaleup": [],
     "decide": [],
-    "review": [],
+    "review": REVIEW_SECTIONS,
+    "explain": [],
     "cost": [],
     "cloud": ["ARCHITECTURE", "DEPLOYMENT", "OPERATIONS"],
     "production": [],
@@ -400,7 +407,130 @@ def check_decide_has_block(text: str) -> list[Finding]:
     return [Finding("NO_DECISION_BLOCK", 1, "decide mode needs one decision block (D1 ...)")]
 
 
-def lint(text: str, depth: str = "standard", max_width: int = 100, mode: str = "greenfield") -> list[Finding]:
+SEVERITIES = ["critical", "high", "medium", "low"]
+FINDING_FIELDS = ["Evidence", "Happens", "Fix"]
+_FINDING_START = re.compile(r"^\s*R(\d+)\s+\[([^\]]*)\]\s+\S")
+_FINDING_FIELD = re.compile(r"^\s+(Evidence|Happens|Fix)\s*:\s*(.*)$", re.IGNORECASE)
+_CITE = re.compile(r"((?:[\w./\\-]*[\w-]\.[A-Za-z]\w*)|(?:[\w./-]*Dockerfile)):(\d+(?:-\d+)?(?:,\s?\d+(?:-\d+)?)*)")
+_SECTION_EVIDENCE = re.compile(r"\bsections?\s+\d|§\s*\d|^inferred\s*:", re.IGNORECASE)
+_DIAGRAM = re.compile(r"┌|\+--|-->|->|▶|▼")
+_SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "vendor", "dist", "build"}
+
+
+def _finding_blocks(text: str):
+    """Return [(line_number, id, severity, {field: value})] for every "R1  [High]  title" block."""
+    blocks, current, field = [], None, None
+    for number, line in enumerate(_normalize(text).split("\n"), start=1):
+        start = _FINDING_START.match(line)
+        if start:
+            current = (number, int(start.group(1)), start.group(2).strip(), {})
+            blocks.append(current)
+            field = None
+            continue
+        if current is None:
+            continue
+        if line.strip().startswith("```") or _BLOCK_END.match(line):
+            current = None
+            continue
+        match = _FINDING_FIELD.match(line)
+        if match:
+            field = match.group(1).capitalize()
+            current[3][field] = match.group(2).strip()
+        elif field and line.strip():
+            current[3][field] += " " + line.strip()
+    return blocks
+
+
+def _line_count(path: str) -> int:
+    with open(path, "rb") as handle:
+        data = handle.read()
+    return data.count(b"\n") + (0 if data.endswith(b"\n") or not data else 1)
+
+
+def _resolve_cited(repo: str, cited: str) -> str | None:
+    """The file a citation names, only if it is inside the repository."""
+    cited = cited.replace("\\", "/")
+    if cited.startswith("/") or ".." in cited.split("/"):
+        return None
+    root = os.path.realpath(repo)
+    direct = os.path.realpath(os.path.join(root, cited))
+    if direct.startswith(root + os.sep) and os.path.isfile(direct):
+        return direct
+    matches = []
+    for folder, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in _SKIP_DIRS]
+        for name in files:
+            path = os.path.join(folder, name)
+            if path.replace(os.sep, "/").endswith("/" + cited):
+                matches.append(os.path.realpath(path))
+    if len(matches) == 1 and matches[0].startswith(root + os.sep):
+        return matches[0]
+    return None
+
+
+def _check_citations(evidence: str, number: int, repo: str) -> list[Finding]:
+    found = []
+    for match in _CITE.finditer(evidence):
+        path = _resolve_cited(repo, match.group(1))
+        total = _line_count(path) if path else 0
+        for part in match.group(2).split(","):
+            bounds = [int(n) for n in part.split("-")]
+            if not path or not 1 <= bounds[0] <= bounds[-1] <= total:
+                found.append(Finding("BAD_CITATION", number,
+                                     f"{match.group(1)}:{part.strip()} is not a line of a file in the repository"))
+    return found
+
+
+def check_review(text: str, repo: str | None = None) -> list[Finding]:
+    blocks = _finding_blocks(text)
+    if not blocks:
+        return [Finding("NO_FINDINGS", 1, "no finding blocks; write each as 'R1  [High]  title' with "
+                                          "Evidence, Happens, and Fix lines (review-mode.md)")]
+    found, seen, lowest = [], set(), 0
+    for number, ident, severity, fields in blocks:
+        if ident in seen:
+            found.append(Finding("FINDING_ID", number, f"R{ident} is used twice"))
+        seen.add(ident)
+        level = severity.lower()
+        if level not in SEVERITIES:
+            found.append(Finding("FINDING_SEVERITY", number, f"R{ident}: use Critical, High, Medium, or Low"))
+        else:
+            rank = SEVERITIES.index(level)
+            if rank < lowest:
+                found.append(Finding("FINDING_ORDER", number, f"R{ident}: list the most severe findings first"))
+            lowest = max(lowest, rank)
+        for name in FINDING_FIELDS:
+            if not fields.get(name):
+                found.append(Finding("FINDING_FIELD", number, f"R{ident} has no '{name}' line"))
+        evidence = fields.get("Evidence", "")
+        if evidence and not _CITE.search(evidence) and not _SECTION_EVIDENCE.search(evidence):
+            found.append(Finding("FINDING_EVIDENCE", number, f"R{ident}: give path:line, a section number, "
+                                                             "or 'inferred: <why>'"))
+        elif repo:
+            found += _check_citations(evidence, number, repo)
+    for number, line in enumerate(_normalize(text).split("\n"), start=1):
+        for ref in re.findall(r"\bR(\d+)\b", line):
+            if int(ref) not in seen:
+                seen.add(int(ref))
+                found.append(Finding("UNDEFINED_REF", number, f"reference to undefined R{ref}"))
+    return found
+
+
+def check_as_is_diagram(text: str) -> list[Finding]:
+    lines = _normalize(text).split("\n")
+    headings = [(n, line.upper()) for n, line in enumerate(lines, 1) if line.lstrip().startswith("#")]
+    start = next((n for n, line in headings if "AS-IS" in line), None)
+    if start is None:
+        return []  # the missing section is already reported
+    end = next((n for n, _ in headings if n > start and "FINDINGS" in lines[n - 1].upper()), len(lines) + 1)
+    blocks, _ = _code_blocks(text)
+    if any(start < first < end and _DIAGRAM.search("\n".join(body)) for first, body in blocks):
+        return []
+    return [Finding("NO_AS_IS_DIAGRAM", start, "draw the system as it is, in a text diagram")]
+
+
+def lint(text: str, depth: str = "standard", max_width: int = 100, mode: str = "greenfield",
+         repo: str | None = None) -> list[Finding]:
     found = (
         check_sections(text, depth, mode)
         + check_fences(text)
@@ -416,6 +546,8 @@ def lint(text: str, depth: str = "standard", max_width: int = 100, mode: str = "
     )
     if mode == "decide":
         found += check_decide_has_block(text)
+    if mode == "review":
+        found += check_review(text, repo) + check_as_is_diagram(text)
     return sorted(found, key=lambda f: (f.line, f.code))
 
 
@@ -425,7 +557,8 @@ def main(argv=None) -> int:
     parser.add_argument("--depth", choices=sorted(DEPTHS), default="standard")
     parser.add_argument("--max-width", type=int, default=100)
     parser.add_argument("--mode", choices=sorted(MODE_SECTIONS), default="greenfield",
-                        help="answer shape; only greenfield and cloud demand section headings")
+                        help="answer shape; greenfield, cloud, and review demand section headings")
+    parser.add_argument("--repo", help="review mode: check that cited files and lines exist here")
     args = parser.parse_args(argv)
     try:
         if args.file == "-":
@@ -436,7 +569,10 @@ def main(argv=None) -> int:
     except OSError as exc:
         print(f"error: cannot read {args.file}: {exc}", file=sys.stderr)
         return 2
-    findings = lint(text, args.depth, args.max_width, args.mode)
+    if args.repo and not os.path.isdir(args.repo):
+        print(f"error: --repo is not a directory: {args.repo}", file=sys.stderr)
+        return 2
+    findings = lint(text, args.depth, args.max_width, args.mode, args.repo)
     for f in findings:
         print(f"LINT {f.code} line {f.line}: {f.message}")
     return 1 if findings else 0

@@ -68,7 +68,7 @@ class DiagramTests(unittest.TestCase):
         out = diagram.render_stack(spec)
         lines = out.split("\n")
         self.assertEqual(sum(line.count("▼") for line in lines), 6)  # 1 + 4 heads + 1
-        self.assertEqual(lint_output.lint("```text\n" + out + "\n```\n", "standard", 100, "review"), [])
+        self.assertEqual(lint_output.lint("```text\n" + out + "\n```\n", "standard", 100, "explain"), [])
 
     def test_row_boxes_share_width(self):
         out = diagram.render_stack("A | short || B | a much longer detail\n")

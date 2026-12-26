@@ -45,7 +45,7 @@ results remain comparable.
 | S-11 | greenfield | standard | none |
 | S-13 | greenfield | standard | none |
 | S-14 | review | standard | notes-api |
-| S-15 | review | standard | notes-api |
+| S-15 | explain | standard | notes-api |
 | S-16 | cost | standard | none |
 | S-17 | decide | standard | none |
 | S-18 | greenfield | standard | none |

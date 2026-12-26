@@ -419,7 +419,8 @@ class ScenarioAndManifestCliTests(unittest.TestCase):
             self.assertTrue(prompt.strip(), scenario)
             depth, mode = lint_results.scenario_shape(scenario)
             self.assertIn(depth, {"quick", "standard", "deep"}, scenario)
-            modes = {"greenfield", "scaleup", "decide", "review", "cost", "cloud", "production", "feature"}
+            modes = {"greenfield", "scaleup", "decide", "review", "explain", "cost", "cloud", "production",
+                     "feature"}
             self.assertIn(mode, modes, scenario)
 
     def test_coverage_map_lists_every_scenario(self):

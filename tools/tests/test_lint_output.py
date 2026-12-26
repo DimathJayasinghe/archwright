@@ -86,7 +86,7 @@ class LintOutputTests(unittest.TestCase):
         self.assertIn("## 8. SECURITY AND ABUSE", messages[0])
 
     def test_non_greenfield_modes_do_not_demand_twelve_sections(self):
-        for mode in ("review", "cost", "decide", "scaleup"):
+        for mode in ("explain", "cost", "decide", "scaleup"):
             self.assertEqual(L.check_sections("just prose\n", "standard", mode=mode), [], mode)
 
     def test_scaleup_mode_does_not_require_headings(self):

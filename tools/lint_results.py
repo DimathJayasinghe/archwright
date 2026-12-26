@@ -26,7 +26,7 @@ SHAPES = {
     "S-02": ("standard", "greenfield"),
     "S-06": ("standard", "greenfield"),
     "S-14": ("standard", "review"),
-    "S-15": ("standard", "review"),
+    "S-15": ("standard", "explain"),
     "S-16": ("standard", "cost"),
     "S-17": ("standard", "decide"),
     "S-18": ("standard", "greenfield"),
