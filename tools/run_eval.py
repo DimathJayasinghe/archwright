@@ -49,7 +49,10 @@ def load_fixture(scenario: str):
 
 def build_command(agent: str, prompt: str, workdir: str, last_message_file: str):
     if agent == "codex":
-        return ["codex", "exec", "--skip-git-repo-check", "--sandbox", "read-only", "-C", workdir,
+        # --ignore-user-config keeps the author's model choice, plugins, and MCP servers out of the
+        # run (login is still used); record the CLI's default model with the result.
+        return ["codex", "exec", "--ignore-user-config", "--skip-git-repo-check", "--sandbox",
+                "read-only", "-C", workdir,
                 "-o", last_message_file, prompt]
     if agent == "gemini":
         return ["gemini", "-p", prompt, "--approval-mode", "plan"]

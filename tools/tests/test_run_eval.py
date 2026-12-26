@@ -41,6 +41,7 @@ class CleanOpencodeOutputTests(unittest.TestCase):
             self.assertTrue(run_eval.SKILL_DIRS[agent], agent)
 
     def test_read_only_flags(self):
+        self.assertIn("--ignore-user-config", run_eval.build_command("codex", "p", "/tmp", "/x"))
         cmd = run_eval.build_command("claude", "p", "/tmp", "/x")
         self.assertIn("--setting-sources", cmd)
         self.assertEqual(cmd[cmd.index("--setting-sources") + 1], "project")
