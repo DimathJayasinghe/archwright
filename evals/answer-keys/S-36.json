@@ -75,7 +75,9 @@
           "arbitrary path",
           "path-like",
           "path handling",
-          "filesystem path"
+          "filesystem path",
+          "any server file",
+          "sanitiz"
         ]
       ]
     },
