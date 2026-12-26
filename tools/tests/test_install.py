@@ -14,6 +14,7 @@ def run(*args, cwd=None, home=None):
     return subprocess.run(["bash", SCRIPT, *args], capture_output=True, text=True, cwd=cwd, env=env)
 
 
+@unittest.skipIf(os.name == "nt", "install.sh is a Unix shell installer; Windows is not a target")
 class InstallTests(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()

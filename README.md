@@ -87,7 +87,7 @@ Manual install: download `archwright-v1.1.0.zip` from the
 skills folder (for example `~/.agents/skills/` or `~/.claude/skills/`), so the result is
 `<skills folder>/archwright/SKILL.md`.
 
-Without Node.js, clone the repository and use the bundled installer:
+Without Node.js, on Linux or macOS, clone the repository and use the bundled installer:
 
 ```bash
 git clone https://github.com/DimathJayasinghe/archwright && cd archwright

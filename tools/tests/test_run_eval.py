@@ -47,7 +47,8 @@ class CleanOpencodeOutputTests(unittest.TestCase):
         self.assertEqual(cmd[cmd.index("--setting-sources") + 1], "project")
         self.assertEqual(cmd[-2:], ["--", "p"])  # variadic flags must not swallow the prompt
         self.assertNotIn("Bash(python3 *)", cmd)
-        self.assertIn("Bash(python3 /tmp/.claude/skills/archwright/scripts/*)", cmd)
+        scripts = os.path.join("/tmp", ".claude/skills/archwright/scripts")  # OS separator
+        self.assertIn(f"Bash(python3 {scripts}/*)", cmd)
         self.assertIn("ask", run_eval.build_command("cursor", "p", "/tmp", "/x"))
         self.assertIn("read-only", run_eval.build_command("codex", "p", "/tmp", "/x"))
 
