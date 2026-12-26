@@ -259,4 +259,7 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
+    # Windows pipes default to a legacy code page before Python 3.15.
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="replace")
     sys.exit(main())

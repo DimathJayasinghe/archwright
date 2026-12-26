@@ -185,11 +185,11 @@ class LintOutputTests(unittest.TestCase):
         self.assertEqual(L.check_emoji("▶ ▼ ◀ ─ │ ┌ ┐ └ ┘ ╌ →"), [])
 
     def test_cli_exit_codes(self):
-        empty = subprocess.run([sys.executable, SCRIPT, "-"], input="", capture_output=True, text=True)
+        empty = subprocess.run([sys.executable, SCRIPT, "-"], input="", capture_output=True, encoding="utf-8")
         self.assertEqual(empty.returncode, 1)
         self.assertIn("LINT MISSING_SECTION", empty.stdout)
         if os.path.exists(EXAMPLE):
-            ok = subprocess.run([sys.executable, SCRIPT, EXAMPLE], capture_output=True, text=True)
+            ok = subprocess.run([sys.executable, SCRIPT, EXAMPLE], capture_output=True, encoding="utf-8")
             self.assertEqual((ok.returncode, ok.stdout), (0, ""))
 
 

@@ -14,7 +14,7 @@ import score as S  # noqa: E402
 
 
 def run(*args, stdin=""):
-    return subprocess.run([sys.executable, SCRIPT, *args], input=stdin, capture_output=True, text=True)
+    return subprocess.run([sys.executable, SCRIPT, *args], input=stdin, capture_output=True, encoding="utf-8")
 
 
 class ScoreTests(unittest.TestCase):

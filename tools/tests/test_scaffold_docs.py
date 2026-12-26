@@ -13,7 +13,7 @@ import scaffold_docs as S  # noqa: E402
 
 
 def run(*args, cwd=None):
-    return subprocess.run([sys.executable, SCRIPT, *args], capture_output=True, text=True, cwd=cwd)
+    return subprocess.run([sys.executable, SCRIPT, *args], capture_output=True, encoding="utf-8", cwd=cwd)
 
 
 class ScaffoldTests(unittest.TestCase):

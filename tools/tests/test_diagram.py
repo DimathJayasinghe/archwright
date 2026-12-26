@@ -97,12 +97,12 @@ class DiagramTests(unittest.TestCase):
             diagram.render_stack(" || ".join(f"Service {i} | detail" for i in range(8)))
 
     def test_cli_reads_stdin_and_exits_zero(self):
-        r = subprocess.run([sys.executable, SCRIPT, "stack"], input=SPEC, capture_output=True, text=True)
+        r = subprocess.run([sys.executable, SCRIPT, "stack"], input=SPEC, capture_output=True, encoding="utf-8")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("Load balancer", r.stdout)
 
     def test_cli_error_exits_2_without_traceback(self):
-        r = subprocess.run([sys.executable, SCRIPT, "stack"], input="", capture_output=True, text=True)
+        r = subprocess.run([sys.executable, SCRIPT, "stack"], input="", capture_output=True, encoding="utf-8")
         self.assertEqual(r.returncode, 2)
         self.assertNotIn("Traceback", r.stderr)
 

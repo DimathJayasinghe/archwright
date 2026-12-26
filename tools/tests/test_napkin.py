@@ -11,7 +11,7 @@ import napkin as N  # noqa: E402
 
 
 def run(*args):
-    return subprocess.run([sys.executable, SCRIPT, *args], capture_output=True, text=True)
+    return subprocess.run([sys.executable, SCRIPT, *args], capture_output=True, encoding="utf-8")
 
 
 class NapkinTests(unittest.TestCase):
