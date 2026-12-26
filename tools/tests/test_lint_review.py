@@ -104,6 +104,21 @@ class CitationTest(unittest.TestCase):
         for evidence in ("app/a.py:2-3", "app/a.py:1,3", "a.py:2"):
             self.assertEqual(self.findings(evidence), [], evidence)
 
+    def test_absolute_path_inside_the_repository_passes(self):
+        self.assertEqual(self.findings(os.path.join(os.path.realpath(self.repo), "app", "a.py") + ":2"), [])
+
+    def test_dotfiles_makefiles_and_bracketed_folders_are_valid_evidence(self):
+        os.makedirs(os.path.join(self.repo, "src", "[id]"))
+        for name in (".env", "Makefile", os.path.join("src", "[id]", "route.ts")):
+            with open(os.path.join(self.repo, name), "w", encoding="utf-8") as handle:
+                handle.write("a\nb\nc\nd\n")
+        for evidence in (".env:3", "Makefile:4", "src/[id]/route.ts:2"):
+            self.assertEqual(self.findings(evidence), [], evidence)
+
+    def test_urls_and_clock_times_are_not_citations(self):
+        self.assertEqual(self.findings("app/a.py:2 (see http://host.example:8080/x)"), [])
+        self.assertEqual([f.code for f in self.findings("it fails at 12:30")], ["FINDING_EVIDENCE"])
+
     def test_invented_file_or_line_is_reported(self):
         for evidence in ("app/ghost.py:1", "app/a.py:40", "app/a.py:3-2"):
             self.assertEqual([f.code for f in self.findings(evidence)], ["BAD_CITATION"], evidence)

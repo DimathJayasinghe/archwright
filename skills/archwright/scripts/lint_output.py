@@ -411,7 +411,11 @@ SEVERITIES = ["critical", "high", "medium", "low"]
 FINDING_FIELDS = ["Evidence", "Happens", "Fix"]
 _FINDING_START = re.compile(r"^\s*R(\d+)\s+\[([^\]]*)\]\s+\S")
 _FINDING_FIELD = re.compile(r"^\s+(Evidence|Happens|Fix)\s*:\s*(.*)$", re.IGNORECASE)
-_CITE = re.compile(r"((?:[\w./\\-]*[\w-]\.[A-Za-z]\w*)|(?:[\w./-]*Dockerfile)):(\d+(?:-\d+)?(?:,\s?\d+(?:-\d+)?)*)")
+# A path segment may hold route folders such as [id] or (group).
+_SEGMENT = r"(?:[\w.@+-]|\[[\w.]+\]|\([\w-]+\))+"
+_CITE = re.compile(r"(?<![\w.@+-])(/?(?:" + _SEGMENT + r"/)*" + _SEGMENT + r"):(\d+(?:-\d+)?(?:,\s?\d+(?:-\d+)?)*)")
+_BARE_FILES = {"Makefile", "Dockerfile", "Procfile", "Gemfile", "Rakefile", "Jenkinsfile"}
+_URL = re.compile(r"\b[a-z][a-z0-9+.-]*://\S+", re.IGNORECASE)
 _SECTION_EVIDENCE = re.compile(r"\bsections?\s+\d|§\s*\d|^inferred\s*:", re.IGNORECASE)
 _DIAGRAM = re.compile(r"┌|\+--|-->|->|▶|▼")
 _SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "vendor", "dist", "build"}
@@ -441,6 +445,17 @@ def _finding_blocks(text: str):
     return blocks
 
 
+def _citations(evidence: str) -> list[tuple[str, str]]:
+    """(path, line numbers) for every "file:12" in the text that names something file-like."""
+    found = []
+    for match in _CITE.finditer(_URL.sub(" ", evidence)):
+        path = match.group(1)
+        name = path.rsplit("/", 1)[-1]
+        if "/" in path or name in _BARE_FILES or re.search(r"\.[A-Za-z]\w*$", name):
+            found.append((path, match.group(2)))
+    return found
+
+
 def _line_count(path: str) -> int:
     with open(path, "rb") as handle:
         data = handle.read()
@@ -450,12 +465,14 @@ def _line_count(path: str) -> int:
 def _resolve_cited(repo: str, cited: str) -> str | None:
     """The file a citation names, only if it is inside the repository."""
     cited = cited.replace("\\", "/")
-    if cited.startswith("/") or ".." in cited.split("/"):
+    if ".." in cited.split("/"):
         return None
     root = os.path.realpath(repo)
-    direct = os.path.realpath(os.path.join(root, cited))
+    direct = os.path.realpath(os.path.join(root, cited))  # join keeps an absolute path as it is
     if direct.startswith(root + os.sep) and os.path.isfile(direct):
         return direct
+    if os.path.isabs(cited):
+        return None
     matches = []
     for folder, dirs, files in os.walk(root):
         dirs[:] = [d for d in dirs if d not in _SKIP_DIRS]
@@ -470,14 +487,14 @@ def _resolve_cited(repo: str, cited: str) -> str | None:
 
 def _check_citations(evidence: str, number: int, repo: str) -> list[Finding]:
     found = []
-    for match in _CITE.finditer(evidence):
-        path = _resolve_cited(repo, match.group(1))
+    for cited, numbers in _citations(evidence):
+        path = _resolve_cited(repo, cited)
         total = _line_count(path) if path else 0
-        for part in match.group(2).split(","):
+        for part in numbers.split(","):
             bounds = [int(n) for n in part.split("-")]
             if not path or not 1 <= bounds[0] <= bounds[-1] <= total:
                 found.append(Finding("BAD_CITATION", number,
-                                     f"{match.group(1)}:{part.strip()} is not a line of a file in the repository"))
+                                     f"{cited}:{part.strip()} is not a line of a file in the repository"))
     return found
 
 
@@ -503,7 +520,7 @@ def check_review(text: str, repo: str | None = None) -> list[Finding]:
             if not fields.get(name):
                 found.append(Finding("FINDING_FIELD", number, f"R{ident} has no '{name}' line"))
         evidence = fields.get("Evidence", "")
-        if evidence and not _CITE.search(evidence) and not _SECTION_EVIDENCE.search(evidence):
+        if evidence and not _citations(evidence) and not _SECTION_EVIDENCE.search(evidence):
             found.append(Finding("FINDING_EVIDENCE", number, f"R{ident}: give path:line, a section number, "
                                                              "or 'inferred: <why>'"))
         elif repo:
