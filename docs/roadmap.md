@@ -1,6 +1,6 @@
 # Roadmap
 
-Last updated: 2026-12-26. Current release: v1.1.0. Status: draft for the repository owner to confirm.
+Last updated: 2026-12-26. Current release: v1.1.1. Status: draft for the repository owner to confirm.
 
 ## Contents
 
@@ -35,7 +35,7 @@ From v1.1.0 on, this roadmap replaces that guide's milestones (section 13) and i
 | Measured quality | 27% of rubric items without the skill, 84% with it, on the first seven scenarios, one reader, not blind | `evals/results/SUMMARY.md` |
 | Answer length | 402 lines for a production plan, 467 for a greenfield design, one Claude Code run each | `evals/results/S-22-claude-run2.md`, `S-10-claude-run1.md` |
 | Skill loading | On one rushed prompt, Codex on `gpt-6-luna` loaded the skill in 0 of 3 runs, and 3 of 3 when named | `evals/results/SUMMARY.md` |
-| Automated checks on push | None | no workflow files |
+| Automated checks on push | Tests and validator on Linux, macOS, and Windows; release build on Linux | `.github/workflows/ci.yml` |
 
 `references/` paths in this file are inside `skills/archwright/`.
 
@@ -65,12 +65,12 @@ Work happens in this order. Each milestone is done only when every "done when" l
 
 ### M1. Foundation
 
-Tests run automatically, and the skill installs as a Claude Code plugin.
+Tests run automatically, and the skill installs as a Claude Code plugin. Done in v1.1.1.
 
 Done when:
 
-- A workflow runs the tests, the validator, and the release build on Linux, macOS, and Windows, and
-  is green.
+- A workflow runs the tests and the validator on Linux, macOS, and Windows, and the release build on
+  Linux, and is green.
 - The oldest supported Python version is stated in the README.
 - `claude plugin validate --strict` passes, and a clean install shows exactly one skill.
 

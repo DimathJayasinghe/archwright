@@ -3,7 +3,7 @@
 > An agent skill that turns a vague product idea into a durable, reliable, industry-ready backend
 > architecture, and shows its reasoning in the terminal.
 
-**Status: v1.1.0, public.** Installable with one command, helper scripts tested
+**Status: v1.1.1, public.** Installable with one command, helper scripts tested
 (`python3 -m unittest discover -s tools/tests`), and evaluated on seven scenarios with and without
 the skill (`evals/results/SUMMARY.md`): 27% of the rubric without the skill, 84% with it, scored by
 one reader without blinding, against a 90% target that is not met yet. Those scores are from the
@@ -75,6 +75,8 @@ npx skills add DimathJayasinghe/archwright        # into the current project
 npx skills add DimathJayasinghe/archwright -g     # for all your projects
 ```
 
+The helper scripts need Python 3.9 or later.
+
 In Claude Code you can also install it as a plugin, from inside a session:
 
 ```text
@@ -82,7 +84,7 @@ In Claude Code you can also install it as a plugin, from inside a session:
 /plugin install archwright@archwright
 ```
 
-Manual install: download `archwright-v1.1.0.zip` from the
+Manual install: download `archwright-v1.1.1.zip` from the
 [releases page](https://github.com/DimathJayasinghe/archwright/releases) and unzip it into your agent's
 skills folder (for example `~/.agents/skills/` or `~/.claude/skills/`), so the result is
 `<skills folder>/archwright/SKILL.md`.

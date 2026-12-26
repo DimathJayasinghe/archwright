@@ -2,7 +2,11 @@
 
 All notable changes to the archwright skill. Dates are ISO 8601.
 
-## Unreleased
+## v1.1.1 (2026-12-26), Windows fix
+
+Fixed:
+- On Windows with Python below 3.15, `diagram.py` crashed and piped input was decoded wrongly.
+  The helper scripts now read and write UTF-8 on every platform.
 
 Added:
 - Claude Code plugin and marketplace files, so the skill also installs with `/plugin`.
