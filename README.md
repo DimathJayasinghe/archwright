@@ -127,6 +127,7 @@ unverifiable warnings. Blind packet keys are written outside the packet director
 | File | What it is |
 | - | - |
 | [`docs/skill-build-guide.md`](docs/skill-build-guide.md) | **Start here.** The brief for agents that will build the skill: goals, constraints, layout, workflow, output contract, cross-agent rules, eval plan, milestones. |
+| [`docs/roadmap.md`](docs/roadmap.md) | Goals, milestones, standards, definition of done, and open decisions. |
 | [`docs/knowledge-inventory.md`](docs/knowledge-inventory.md) | The theory and practice the skill must encode: ~40 core topics, ~25 topics beyond the reference course, decision triggers, reference designs. |
 | [`docs/sources.md`](docs/sources.md) | Verified primary sources, with a note on what was and was not verified. |
 | [`docs/audit-report.md`](docs/audit-report.md) | Audit findings and evidence (2026-12-18). |
