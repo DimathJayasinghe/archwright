@@ -75,6 +75,13 @@ npx skills add DimathJayasinghe/archwright        # into the current project
 npx skills add DimathJayasinghe/archwright -g     # for all your projects
 ```
 
+In Claude Code you can also install it as a plugin, from inside a session:
+
+```text
+/plugin marketplace add DimathJayasinghe/archwright
+/plugin install archwright@archwright
+```
+
 Manual install: download `archwright-v1.1.0.zip` from the
 [releases page](https://github.com/DimathJayasinghe/archwright/releases) and unzip it into your agent's
 skills folder (for example `~/.agents/skills/` or `~/.claude/skills/`), so the result is

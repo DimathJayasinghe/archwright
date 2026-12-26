@@ -1,0 +1,10 @@
+{
+  "name": "archwright",
+  "version": "1.1.0",
+  "description": "Turns requirements or a codebase into a backend architecture, with numbers, trade-offs and diagrams in the terminal.",
+  "author": { "name": "DimathJayasinghe" },
+  "homepage": "https://github.com/DimathJayasinghe/archwright",
+  "repository": "https://github.com/DimathJayasinghe/archwright",
+  "license": "MIT",
+  "keywords": ["architecture", "backend", "system-design"]
+}

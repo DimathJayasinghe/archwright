@@ -2,6 +2,12 @@
 
 All notable changes to the archwright skill. Dates are ISO 8601.
 
+## Unreleased
+
+Added:
+- Claude Code plugin and marketplace files, so the skill also installs with `/plugin`.
+- Tests and the validator run on every push, on Linux, macOS, and Windows.
+
 ## v1.1.0 (2026-12-26), audit improvements
 
 Checked with live runs on Claude Code and Codex CLI; see `evals/results/SUMMARY.md`. Known

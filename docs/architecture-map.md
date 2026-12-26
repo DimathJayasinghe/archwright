@@ -6,6 +6,8 @@ Date: 2026-12-18. This map describes the repository after the improvement cycles
 
 ```text
 repo root
+├── .claude-plugin/                    plugin and marketplace files; version equals SKILL.md (tested)
+├── .github/workflows/ci.yml           tests, validator, and release build on every push
 ├── skills/archwright/                 shipped skill (tool-neutral prose)
 │   ├── SKILL.md                       routing, modes, output contract, pressure rules, pre-send checks
 │   ├── assets/                        worked examples, templates, decision block
