@@ -43,7 +43,7 @@ People and external systems in square brackets; the system in parentheses.
 
 ## 3. Container
 
-Use `python3 scripts/diagram.py stack` or the patterns in `diagrams.md`.
+Use `python3 scripts/diagram.py stack`, or without Python the patterns in `diagrams.md`.
 
 ## 4. Sequence
 

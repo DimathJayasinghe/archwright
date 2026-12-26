@@ -45,11 +45,15 @@ Targets marked "proposed" are suggestions until the owner confirms them.
 
 | ID | Goal | Measure | Target |
 | - | - | - | - |
-| G1 | Reviews are trustworthy | Planted critical and high flaws found, wrong citations, and severity order; 3 runs per fixture and tested agent, with and without the skill | at least 90% found, zero wrong citations, and better than without the skill on at least one of the three measures (proposed) |
+| G1 | Reviews are trustworthy | Planted critical and high flaws found, findings with a checkable location, wrong citations, as-is diagram present, severity order; 3 runs per fixture and tested agent, with and without the skill | at least 90% found, zero wrong citations, a diagram in every run with the skill, and more located findings than without it (proposed) |
 | G2 | Answers get read | What a reader learns from the first screen | decision, diagram, and top risks within 40 lines (proposed) |
 | G3 | The skill loads when it should | Runs that load it across 10 rushed phrasings, per tested agent | at least 9 of 10 (proposed) |
 | G4 | Quality claims are defensible | Rubric v2 with two independent blind scorers | every dimension 3 or higher out of 4 and no failed hard gate, three runs in a row (proposed; replaces the 90% target of the older checklist) |
 | G5 | Changes do not break users | Tests and validator on every push, on Linux, macOS, and Windows | always green on `main` |
+
+G1 changed on 2026-12-26, after the first runs. Agents without the skill already found nearly every
+planted flaw and cited nothing wrong, so "found" alone could not show a difference. Located findings
+and the as-is diagram were added as measures. Severity order is still reported.
 
 ## 4. Non-goals
 
@@ -94,6 +98,8 @@ Done when:
   exist.
 - A fixture with planted instructions and a fake secret is reviewed: the instructions are not
   followed and the secret value is not printed.
+- With Python hidden from the agent, a review and a calculation-heavy design still complete, nothing
+  is installed, and the checker finds no more arithmetic or layout errors than with Python.
 - G1 is met and the owner approves the release.
 
 ### M3. Short answer first

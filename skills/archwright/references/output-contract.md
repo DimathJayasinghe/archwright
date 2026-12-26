@@ -109,14 +109,15 @@ not only "down". Write the residual risk after mitigation as one line under the 
 
 ## 7. Checking the answer
 
-If a shell is available, save the answer to a file and run
+If Python runs, save the answer to a file and run
 `python3 scripts/lint_output.py <file>` (add `--depth quick` for quick depth, or `--mode scaleup`,
-`decide`, `review`, `cost`, `cloud`, `production`, or `feature` when the answer uses a smaller shape).
+`decide`, `review`, `explain`, `cost`, `cloud`, `production`, or `feature` when the answer uses a
+smaller shape; with `review`, add `--repo <root>` so cited lines are checked).
 Fix every reported problem that applies to the shape you chose; never add sections to satisfy a
 different shape. If the answer contains a service-fit table, run `python3 scripts/score.py --verify
 <file>` and fix every row, ranking, or choice issue. The lint script checks only mechanical rules it
 can reproduce (headings, widths, box alignment, decision fields, IDs, SPOF and data-protection passes,
 service-fit arithmetic, and divisions shown as `a / b = c`); it does not prove correctness, coverage,
-or operational realism. Without a shell, check by hand: all sections present in order, widths under
+or operational realism. Without Python, check by hand: all sections present in order, widths under
 100 columns, box borders aligned, every decision block has all six fields and two options, every
 referenced ID is defined, every shown total matches its inputs, and no emoji.

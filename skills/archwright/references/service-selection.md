@@ -48,10 +48,10 @@ and state them; a typical weighting is shown.
 ## 4. The suitability table
 
 Write it in a code fence, at most 100 columns. Weighted total = sum of score x weight, out of 50.
-Never add the totals in your head. If a shell is available, write one line per candidate
+Never add the totals in your head. If Python runs, write one line per candidate
 (`name: fit ops rel cost lock team`) and run `python3 scripts/score.py --role <role>`; paste its table.
-Without a shell, write the sum out for every row, not only the chosen one. The lint script recomputes
-every total and flags any that are wrong.
+Without Python, write the sum out for every row, not only the chosen one, check that the weights add
+to 10, and order the rows by total.
 
 Weights are six positive numbers that sum to 10; the script rejects negative, zero, non-numeric, or
 non-summing weights, and rejects scores outside 1 to 5, missing scores, duplicate candidate names, and
@@ -74,7 +74,7 @@ evaluation archive. `--verify ANSWER.md` recomputes every recognized score row, 
 ranked table is in descending computed order, and checks that a row marked "chosen" is actually the
 highest total in its role; it exits 1 on any mismatch.
 
-Without a shell, reproduce the same steps by hand and show the arithmetic:
+Without Python, reproduce the same steps by hand and show the arithmetic:
 
 ## 5. Fit ratings and where a choice stops fitting
 

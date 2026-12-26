@@ -103,7 +103,7 @@ Offer Mermaid after the text diagram, never instead of it, and never assume a re
 
 ## 7. Open-box style (when you cannot run the helper)
 
-Counting characters by hand is where crooked right borders come from. When no shell is available, draw
+Counting characters by hand is where crooked right borders come from. Without Python, draw
 each box open on the right: a top line, a left bar, a bottom line. There is no right border to
 misalign, and the text stays readable. Only the arrow column needs to line up with the box above it.
 
@@ -128,7 +128,7 @@ have re-counted each row.
 
 ## 8. Alignment checklist
 
-If a shell is available, let the helper draw the boxes. Each input line is a box
+If Python runs, let the helper draw the boxes. Each input line is a box
 (`Title | detail | detail`), a row of boxes side by side (`Cache | hot keys || DB | primary`), or an
 arrow (`-> label`). An arrow above a row fans out to every box in it; an arrow below a row merges them.
 Boxes share one width, so borders cannot drift. An arrow cannot join two rows; put a box between them.
@@ -144,7 +144,7 @@ Worker | async jobs
 ```
 
 Save that as `spec.txt` and run `python3 scripts/diagram.py stack spec.txt` (add `--ascii` when asked).
-Use it for the main container diagram. Without a shell, follow the procedure below.
+Use it for the main container diagram. Without Python, follow the procedure below.
 
 Build every box with this procedure instead of typing it freehand:
 
@@ -163,5 +163,5 @@ Then check:
 2. The right border character sits in the same column on every row of the box.
 3. Arrow rows keep the borders of both boxes they touch.
 4. Labels do not overlap borders; leave one space on each side.
-5. If a shell is available, run `python3 scripts/lint_output.py <answer-file>`; it reports misaligned boxes
+5. If Python runs, run `python3 scripts/lint_output.py <answer-file>`; it reports misaligned boxes
    and over-wide lines.

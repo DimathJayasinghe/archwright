@@ -46,7 +46,8 @@ Rules:
   one secrets store, one identity provider, one NAT gateway, one certificate, one cron host, one
   region of a third party, one person.
 - Compute the path availability with `python3 scripts/napkin.py chain 99.99 99.95x2 99.95`
-  (components in series multiply; `x2` means two redundant copies). If the result misses the target,
+  (components in series multiply; `x2` means two redundant copies). Without Python, turn each part into
+  1 - (1 - a)^copies and multiply the parts. If the result misses the target,
   the weakest single-copy component is the first fix.
 
 ## 2. Foundations

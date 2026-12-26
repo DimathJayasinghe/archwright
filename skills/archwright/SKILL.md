@@ -92,7 +92,8 @@ complete quick answer (with a requested technology); copy its shape. Fill every 
 | Greenfield design | All twelve sections. Quick depth: sections 1 to 3, 6, 7 in short form and one line each for 8 and 9 |
 | Scale-up or migration | Headings optional. Symptoms and measurements to take first; the arithmetic; an as-is and target text diagram or an option table with triggers; ordered steps, each with its cost and rollback; what could fail in each step; what to measure after |
 | Decide | Context, numbers that matter, one decision block, revisit trigger. Nothing else. |
-| Review, explain | `references/review-mode.md`: as-is diagram, flows, risk table, ordered fixes |
+| Review | The six sections in `references/review-mode.md` section 7: inspected, as-is diagram, findings by severity with `path:line`, keep, fix plan, verify |
+| Explain | `references/review-mode.md` section 8: inspected, as-is diagram, request flows, why it is built this way |
 | Cost review | Cost drivers ranked, savings with risk, verify list |
 | Cloud mapping | Neutral design, then sections 3, 9, and 10 in full |
 | Feature design | Requirements served, feature sheet, state and sequence diagrams, endpoint and job cards, edge cases, decisions, tests (`references/system-blueprint.md` section 7) |
@@ -108,8 +109,8 @@ continuation line indented under its column, never let the row run long; no mean
 diagram is always present. Mermaid, if offered, comes after the text diagram and is never the only
 diagram. Section 5 uses sequence diagrams; add an activity or state diagram when a flow branches or an
 object has a lifecycle (`references/diagram-types.md` picks the view).
-Draw boxes with `python3 scripts/diagram.py stack` when a shell is available (`A | x || B | y`
-puts boxes side by side; see `references/diagrams.md`). Otherwise use the
+Draw boxes with `python3 scripts/diagram.py stack` when Python runs (`A | x || B | y`
+puts boxes side by side; see `references/diagrams.md`). Without Python, use the
 open-box style in `references/diagrams.md` (left bar, no right border), which cannot misalign. Closed
 boxes drawn by hand usually come out crooked.
 
@@ -132,7 +133,7 @@ six-field blocks, three or four of them, never bullet summaries. Choose the tech
 triggers in `references/decisions-playbook.md`; a technique with no trigger is not recommended. Choose
 the architecture style with `references/architecture-styles.md`; the default is a modular monolith.
 When service-fit totals rank options, compute them with `scripts/score.py` and copy its order and
-totals; never add weighted scores in your head.
+totals. Without Python, write out the sum for every row; never add weighted scores in your head.
 
 ## 4. Order of work
 
@@ -235,7 +236,9 @@ facts about an existing system "(inferred)".
 
 Open only the files the task needs. For a standard answer that is always `assets/worked-example.md`,
 `references/standards-and-principles.md`, and `references/design-review-checklist.md`, plus two or
-three rows above; reading every file makes the answer slower, not better.
+three rows above; reading every file makes the answer slower, not better. For a review or an
+explanation, read `references/review-mode.md` instead of the worked example, which shows the
+design shape.
 
 ## 9. Before you present
 
@@ -246,7 +249,11 @@ Run `references/design-review-checklist.md` first: the single point of failure (
 required for standard and deep designs and production plans, and its table goes in section 7.
 Fix every failed check or state it as an accepted risk.
 
-If a shell is available:
+**The scripts are optional.** They need Python 3.9 or later: try `python3`, then `python`, then
+`py -3`. If none of them runs, carry on and check by hand as described here and in each reference.
+Do not install Python or ask the user to, and never say a script checked something it did not.
+
+When Python runs:
 1. `python3 scripts/napkin.py` for the arithmetic (`avail`, `rps`, `storage`, `egress`, `servers`,
    `chain`, `cache`, `percent`, `convert`, `growth`). For a set of claims you want rechecked
    mechanically, write a JSON record and run `python3 scripts/napkin.py check CALCULATIONS.json`;
@@ -261,8 +268,9 @@ If a shell is available:
 3. `python3 scripts/diagram.py stack` for aligned boxes, `python3 scripts/scaffold_docs.py` to create
    design doc files.
 4. Write the draft to a scratch file and run `python3 scripts/lint_output.py <file>`. Add
-   `--depth quick` for quick depth and `--mode scaleup|decide|review|cost|cloud|production|feature`
-   for answers that are not a greenfield design. Fix every finding. The lint script's deterministic
+   `--depth quick` for quick depth and
+   `--mode scaleup|decide|review|explain|cost|cloud|production|feature` for answers that are not a
+   greenfield design; for a review add `--repo <root>` so cited lines are checked. Fix every finding. The lint script's deterministic
    checks include score-row recomputation, stated rate divisions (for example daily total / 86,400),
    heading order, width, IDs, decision fields, SPOF and data-protection passes. It checks only what
    can be verified mechanically; you still own correctness, coverage, and judgment.
@@ -273,7 +281,7 @@ If a shell is available:
    reads the terminal, not your scratch space. Only when the user asked for files does the reply
    become a summary plus paths (`references/design-docs.md`).
 
-Without a shell, check by hand: all sections in order, lines under 100 columns, aligned box borders,
+Without Python, check by hand: all sections in order, lines under 100 columns, aligned box borders,
 every decision has six fields and two options, every referenced ID is defined, text diagram present,
 assumptions labeled, vendor facts flagged to verify, and every shown total recomputed from its
 inputs.

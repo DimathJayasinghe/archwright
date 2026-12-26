@@ -56,7 +56,7 @@ documentation.
 
 ## 4. The calculator script
 
-If a shell is available, run these instead of computing by hand:
+If Python runs, use these instead of computing by hand:
 
 ```text
 python3 scripts/napkin.py avail 99.95
@@ -71,8 +71,8 @@ python3 scripts/napkin.py growth --start 100 --rate 0.2 --periods 12
 python3 scripts/napkin.py chain 99.9 99.9x2
 ```
 
-Each command prints the formula with the inputs substituted. Paste the lines into the answer. Without a
-shell, show the same arithmetic by hand.
+Each command prints the formula with the inputs substituted. Paste the lines into the answer. Without
+Python, show the same arithmetic by hand, then work each line a second time before using it.
 
 The script rejects non-finite inputs and zero denominators instead of printing a number. Fixed
 constants: 86,400 seconds per day, 30-day months, 365-day years. Availability is computed in

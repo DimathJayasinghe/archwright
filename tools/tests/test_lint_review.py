@@ -84,6 +84,14 @@ class ReviewRulesTest(unittest.TestCase):
         self.assertEqual(L.lint("hello", "standard", 100, "explain"), [])
 
 
+class ShippedExampleTest(unittest.TestCase):
+    def test_the_example_in_review_mode_passes_its_own_checker(self):
+        path = os.path.join(ROOT, "skills", "archwright", "references", "review-mode.md")
+        with open(path, encoding="utf-8") as handle:
+            example = handle.read().split("````markdown\n")[1].split("\n````")[0]
+        self.assertEqual(L.lint(example, "standard", 100, "review"), [])
+
+
 class CitationTest(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()

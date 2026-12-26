@@ -18,7 +18,8 @@ choosing timeouts, retries, circuit breakers, rate limits, load shedding, failov
 
 Reliability is a business choice, not a maximum. Express targets as SLOs on user-visible indicators
 (successful requests, latency under a threshold, data freshness) and derive the error budget. Use
-`python3 scripts/napkin.py avail <target>` for the downtime allowed. Each added nine costs
+`python3 scripts/napkin.py avail <target>` for the downtime allowed (without Python: (100 - target)%
+of 43,200 minutes in a 30-day month). Each added nine costs
 disproportionately more; say what the extra nine costs and whether the business needs it. Serial
 dependencies multiply availability: three components at 99.9% give about 99.7% together. References:
 SRE book chapters on risk and service level objectives (https://sre.google/sre-book/embracing-risk/,
