@@ -378,3 +378,5 @@ Codex S-09 comparison (same model, three runs each, counting runs that opened `S
 So the failure is not new in v1.1.0: under "fast, no explanations" this model skips the skill, and
 naming the skill is a workaround.
 
+opencode: the S-22 run 2 attempt timed out after 2400 s and saved nothing, so opencode's last
+tested version is still v1.0.0.
