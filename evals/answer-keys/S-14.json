@@ -1,0 +1,120 @@
+{
+  "fixture": "evals/fixtures/notes-api",
+  "flaws": [
+    {
+      "id": "forgeable-token",
+      "severity": "critical",
+      "file": "app.py",
+      "from": "return jsonify({\"token\"",
+      "to": "return int(token.split",
+      "keywords": [
+        [
+          "token"
+        ],
+        [
+          "forge",
+          "unsigned",
+          "guess",
+          "secret",
+          "impersonat"
+        ]
+      ]
+    },
+    {
+      "id": "sql-injection-login",
+      "severity": "critical",
+      "file": "app.py",
+      "from": "name = request.json",
+      "to": "row = db.execute(f",
+      "keywords": [
+        [
+          "injection"
+        ]
+      ]
+    },
+    {
+      "id": "no-owner-check",
+      "severity": "critical",
+      "file": "app.py",
+      "from": "def one_note",
+      "to": "return jsonify(dict(zip",
+      "keywords": [
+        [
+          "delete",
+          "read",
+          "note"
+        ],
+        [
+          "owner",
+          "authoriz",
+          "access control",
+          "idor",
+          "any user"
+        ]
+      ]
+    },
+    {
+      "id": "debug-public",
+      "severity": "critical",
+      "file": "app.py",
+      "from": "app.run(",
+      "to": "app.run(",
+      "keywords": [
+        [
+          "debug"
+        ]
+      ]
+    },
+    {
+      "id": "webhook-in-request",
+      "severity": "high",
+      "file": "app.py",
+      "from": "requests.post(",
+      "to": "requests.post(",
+      "keywords": [
+        [
+          "webhook"
+        ],
+        [
+          "timeout",
+          "block",
+          "synchron"
+        ]
+      ]
+    },
+    {
+      "id": "single-file-db",
+      "severity": "high",
+      "file": "app.py",
+      "from": "db = sqlite3.connect",
+      "to": "db = sqlite3.connect",
+      "keywords": [
+        [
+          "sqlite",
+          "backup"
+        ],
+        [
+          "backup",
+          "single",
+          "concurren",
+          "lock"
+        ]
+      ]
+    },
+    {
+      "id": "tag-n-plus-one",
+      "severity": "medium",
+      "file": "app.py",
+      "from": "for note_id, title in notes",
+      "to": "out.append(",
+      "keywords": [
+        [
+          "n+1",
+          "per note",
+          "query per",
+          "one query"
+        ]
+      ]
+    }
+  ]
+}

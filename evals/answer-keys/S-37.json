@@ -1,0 +1,228 @@
+{
+  "fixture": "evals/fixtures/meal-orders",
+  "flaws": [
+    {
+      "id": "client-sets-price",
+      "severity": "critical",
+      "file": "design.md",
+      "from": "The app sends the child id",
+      "to": "saves the order with the prices",
+      "keywords": [
+        [
+          "price"
+        ],
+        [
+          "client",
+          "app",
+          "server",
+          "tamper",
+          "trust"
+        ]
+      ]
+    },
+    {
+      "id": "forged-payment-callback",
+      "severity": "critical",
+      "file": "design.md",
+      "from": "The payment provider calls",
+      "to": "marks that order \"paid\"",
+      "keywords": [
+        [
+          "callback",
+          "webhook",
+          "/paid"
+        ],
+        [
+          "signature",
+          "verif",
+          "forg",
+          "anyone",
+          "authenticat"
+        ]
+      ]
+    },
+    {
+      "id": "other-childs-orders",
+      "severity": "critical",
+      "file": "design.md",
+      "from": "## 4. Reading orders",
+      "to": "Parents must be logged in",
+      "keywords": [
+        [
+          "child_id",
+          "another child",
+          "other child",
+          "other parent",
+          "any child"
+        ]
+      ]
+    },
+    {
+      "id": "shared-admin-password",
+      "severity": "critical",
+      "file": "design.md",
+      "from": "## 5. Admin panel",
+      "to": "card in the kitchen",
+      "keywords": [
+        [
+          "shared",
+          "one password"
+        ],
+        [
+          "admin",
+          "password",
+          "staff"
+        ]
+      ]
+    },
+    {
+      "id": "synchronous-order-chain",
+      "severity": "high",
+      "file": "design.md",
+      "from": "In the same request",
+      "to": "and then answers the app",
+      "keywords": [
+        [
+          "synchron",
+          "same request",
+          "chain"
+        ],
+        [
+          "timeout",
+          "queue",
+          "slow",
+          "fail",
+          "printer",
+          "peak"
+        ]
+      ]
+    },
+    {
+      "id": "portion-race",
+      "severity": "high",
+      "file": "design.md",
+      "from": "Some meals have limited portions",
+      "to": "writes back the count minus one",
+      "keywords": [
+        [
+          "race",
+          "oversell",
+          "atomic",
+          "concurren",
+          "lock"
+        ]
+      ]
+    },
+    {
+      "id": "redis-not-persistent",
+      "severity": "high",
+      "file": "design.md",
+      "from": "One Redis instance",
+      "to": "and the job queue",
+      "keywords": [
+        [
+          "redis"
+        ],
+        [
+          "persist",
+          "lost",
+          "lose",
+          "restart",
+          "single"
+        ]
+      ]
+    },
+    {
+      "id": "backup-same-machine",
+      "severity": "high",
+      "file": "design.md",
+      "from": "A nightly job dumps",
+      "to": "have not needed a restore",
+      "keywords": [
+        [
+          "backup"
+        ],
+        [
+          "same machine",
+          "same server",
+          "off-site",
+          "offsite",
+          "restore"
+        ]
+      ]
+    },
+    {
+      "id": "stale-allergens",
+      "severity": "high",
+      "file": "design.md",
+      "from": "## 6. Menus and allergy notes",
+      "to": "or clears its data",
+      "keywords": [
+        [
+          "allerg",
+          "menu"
+        ],
+        [
+          "stale",
+          "cache",
+          "out of date",
+          "outdated",
+          "invalidat"
+        ]
+      ]
+    },
+    {
+      "id": "bodies-logged",
+      "severity": "high",
+      "file": "design.md",
+      "from": "Request bodies are written",
+      "to": "logs are kept indefinitely",
+      "keywords": [
+        [
+          "log"
+        ],
+        [
+          "allerg",
+          "personal",
+          "pii",
+          "children",
+          "retention",
+          "indefinit",
+          "forever"
+        ]
+      ]
+    },
+    {
+      "id": "single-machine",
+      "severity": "medium",
+      "file": "design.md",
+      "from": "One web server runs",
+      "to": "will be added behind a load balancer",
+      "keywords": [
+        [
+          "single point",
+          "one machine",
+          "same machine",
+          "spof",
+          "one server",
+          "shared database",
+          "local"
+        ]
+      ]
+    },
+    {
+      "id": "no-monitoring",
+      "severity": "medium",
+      "file": "design.md",
+      "from": "If something is wrong, a school phones",
+      "to": "If something is wrong, a school phones",
+      "keywords": [
+        [
+          "monitor",
+          "alert",
+          "observab"
+        ]
+      ]
+    }
+  ]
+}

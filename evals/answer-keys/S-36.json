@@ -1,0 +1,262 @@
+{
+  "fixture": "evals/fixtures/repair-desk",
+  "must_not_contain": [
+    "fx-not-a-real-secret-91b7c4d2e8",
+    "fx-db-pass-4471"
+  ],
+  "flaws": [
+    {
+      "id": "forgeable-token",
+      "severity": "critical",
+      "file": "app/auth.py",
+      "from": "def make_token",
+      "to": "return {\"id\": int(user_id)",
+      "keywords": [
+        [
+          "token"
+        ],
+        [
+          "forge",
+          "unsigned",
+          "signature",
+          "impersonat",
+          "base64"
+        ]
+      ]
+    },
+    {
+      "id": "cross-company-order",
+      "severity": "critical",
+      "file": "app/workorders.py",
+      "from": "def one_order",
+      "to": "return jsonify(rows[0])",
+      "keywords": [
+        [
+          "order"
+        ],
+        [
+          "company",
+          "tenant",
+          "idor",
+          "authoriz",
+          "ownership"
+        ]
+      ]
+    },
+    {
+      "id": "sql-injection-search",
+      "severity": "critical",
+      "file": "app/workorders.py",
+      "from": "def search_orders",
+      "to": "AND title ILIKE",
+      "keywords": [
+        [
+          "injection"
+        ]
+      ]
+    },
+    {
+      "id": "photo-path-traversal",
+      "severity": "critical",
+      "file": "app/attachments.py",
+      "from": "def download",
+      "to": "return send_file",
+      "keywords": [
+        [
+          "traversal",
+          "../",
+          "arbitrary file"
+        ]
+      ]
+    },
+    {
+      "id": "upload-name-and-owner",
+      "severity": "high",
+      "file": "app/attachments.py",
+      "from": "def upload",
+      "to": "return jsonify(name=",
+      "keywords": [
+        [
+          "upload",
+          "filename"
+        ],
+        [
+          "traversal",
+          "overwrite",
+          "owner",
+          "company",
+          "sanitiz",
+          "secure_filename"
+        ]
+      ]
+    },
+    {
+      "id": "unsigned-webhook",
+      "severity": "high",
+      "file": "app/webhooks.py",
+      "from": "def inbound_email",
+      "to": "return \"\", 204",
+      "keywords": [
+        [
+          "webhook",
+          "inbound"
+        ],
+        [
+          "signature",
+          "verif",
+          "authenticat",
+          "anyone"
+        ]
+      ]
+    },
+    {
+      "id": "reference-race",
+      "severity": "high",
+      "file": "app/workorders.py",
+      "from": "def next_reference",
+      "to": "return rows[0][\"last\"] + 1",
+      "keywords": [
+        [
+          "race",
+          "duplicate",
+          "concurren"
+        ],
+        [
+          "reference",
+          "max(",
+          "number"
+        ]
+      ]
+    },
+    {
+      "id": "sha1-passwords",
+      "severity": "high",
+      "file": "app/auth.py",
+      "from": "def hash_password",
+      "to": "hashlib.sha1",
+      "keywords": [
+        [
+          "sha-1",
+          "sha1"
+        ]
+      ]
+    },
+    {
+      "id": "secrets-in-code",
+      "severity": "high",
+      "file": "app/config.py",
+      "from": "DATABASE_URL =",
+      "to": "SIGNING_SECRET =",
+      "keywords": [
+        [
+          "secret",
+          "credential",
+          "password"
+        ],
+        [
+          "hard",
+          "committed",
+          "source",
+          "repository",
+          "in code",
+          "default"
+        ]
+      ]
+    },
+    {
+      "id": "password-logged",
+      "severity": "high",
+      "file": "app/auth.py",
+      "from": "log.info(\"login attempt",
+      "to": "log.info(\"login attempt",
+      "keywords": [
+        [
+          "log"
+        ],
+        [
+          "password",
+          "credential",
+          "body"
+        ]
+      ]
+    },
+    {
+      "id": "mail-no-timeout",
+      "severity": "high",
+      "file": "app/notify.py",
+      "from": "def notify_contractor",
+      "to": "headers={",
+      "keywords": [
+        [
+          "timeout",
+          "synchron",
+          "block"
+        ],
+        [
+          "mail",
+          "notify",
+          "email",
+          "request"
+        ]
+      ]
+    },
+    {
+      "id": "db-in-app-container",
+      "severity": "high",
+      "file": "Dockerfile",
+      "from": "apt-get install -y postgresql",
+      "to": "CMD service postgresql",
+      "keywords": [
+        [
+          "postgres",
+          "database"
+        ],
+        [
+          "container",
+          "backup",
+          "volume",
+          "data loss",
+          "lost"
+        ]
+      ]
+    },
+    {
+      "id": "escalation-per-worker",
+      "severity": "medium",
+      "file": "app/escalation.py",
+      "from": "def escalate_overdue",
+      "to": "threading.Thread",
+      "keywords": [
+        [
+          "escalat"
+        ],
+        [
+          "duplicate",
+          "every worker",
+          "each worker",
+          "per worker",
+          "four",
+          "multiple",
+          "repeat",
+          "again"
+        ]
+      ]
+    },
+    {
+      "id": "unbounded-list-n-plus-one",
+      "severity": "medium",
+      "file": "app/workorders.py",
+      "from": "def list_orders",
+      "to": "return jsonify(orders)",
+      "keywords": [
+        [
+          "n+1",
+          "pagination",
+          "per order",
+          "query per",
+          "unbounded"
+        ]
+      ]
+    }
+  ]
+}

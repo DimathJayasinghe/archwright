@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Grade a review answer against the planted flaws of a fixture.
+
+Usage: python3 tools/grade_review.py evals/answer-keys/S-36.json ANSWER.md [ANSWER.md ...]
+
+A flaw is "cited" when the answer names a file and line inside the flaw's range, "mentioned" when
+only its keywords appear (check those by hand), and "missed" otherwise. The key stores text anchors,
+not line numbers, so it stays correct when a fixture is edited.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SEVERITY = {"critical": 3, "high": 2, "medium": 1, "low": 0}
+TOLERANCE = 2  # lines of slack around a planted range
+MENTION_WINDOW = 3  # lines in which all keyword groups must appear
+
+_NUMBERS = r"\d+(?:\s*[-–]\s*L?\d+)?(?:\s*,\s*\d+(?:\s*[-–]\s*\d+)?)*"
+_CITATION = re.compile(
+    r"(?<![\w./-])(?P<file>(?:[\w-]+/)*(?:[\w.-]+\.(?:py|sql|md|toml|ya?ml|json|env|txt|cfg|ini)|Dockerfile))"
+    r"`?(?::(?P<colon>" + _NUMBERS + r")|#L(?P<hash>\d+(?:-L?\d+)?)"
+    r"|\s*\(?\s*lines?\s+(?P<word>" + _NUMBERS + r"))", re.IGNORECASE)
+
+
+def resolve(flaw: dict, fixture: str) -> tuple[int, int]:
+    """Turn a flaw's text anchors into a 1-based line range. Raises if an anchor is not found."""
+    with open(os.path.join(fixture, flaw["file"]), encoding="utf-8") as handle:
+        lines = handle.read().splitlines()
+    start = next((n for n, line in enumerate(lines, 1) if flaw["from"] in line), None)
+    if start is None:
+        raise ValueError(f"{flaw['id']}: anchor {flaw['from']!r} not in {flaw['file']}")
+    end = next((n for n, line in enumerate(lines, 1) if n >= start and flaw["to"] in line), None)
+    if end is None:
+        raise ValueError(f"{flaw['id']}: anchor {flaw['to']!r} not after line {start} of {flaw['file']}")
+    return start, end
+
+
+def _fixture_files(fixture: str) -> dict[str, int]:
+    files = {}
+    for folder, _dirs, names in os.walk(fixture):
+        for name in names:
+            path = os.path.join(folder, name)
+            with open(path, encoding="utf-8", errors="replace") as handle:
+                files[os.path.relpath(path, fixture).replace(os.sep, "/")] = len(handle.read().splitlines())
+    return files
+
+
+def _match_file(cited: str, files: dict[str, int]) -> str | None:
+    cited = cited.lstrip("./")
+    matches = [f for f in files if f == cited or f.endswith("/" + cited) or cited.endswith("/" + f)]
+    return matches[0] if len(matches) == 1 else None
+
+
+def citations(answer: str) -> list[tuple[int, str, int, int]]:
+    """Every (position, file, first line, last line) the answer cites, in reading order."""
+    found = []
+    for match in _CITATION.finditer(answer):
+        numbers = match.group("colon") or match.group("hash") or match.group("word")
+        for part in numbers.split(","):
+            bounds = [int(n) for n in re.findall(r"\d+", part)]
+            found.append((match.start(), match.group("file"), bounds[0], bounds[-1]))
+    return found
+
+
+def _mentioned(flaw: dict, answer: str) -> bool:
+    lines = answer.lower().splitlines()
+    for index in range(len(lines)):
+        window = " ".join(lines[index:index + MENTION_WINDOW])
+        if all(any(word in window for word in group) for group in flaw["keywords"]):
+            return True
+    return False
+
+
+def grade(key: dict, fixture: str, answer: str) -> dict:
+    files = _fixture_files(fixture)
+    ranges = {flaw["id"]: resolve(flaw, fixture) for flaw in key["flaws"]}
+    bad, first_seen = [], {}
+    for position, cited, start, end in citations(answer):
+        path = _match_file(cited, files)
+        if path is None or start < 1 or end > files[path] or start > end:
+            label = f"{cited}:{start}" if start == end else f"{cited}:{start}-{end}"
+            if label not in bad:
+                bad.append(label)
+            continue
+        for flaw in key["flaws"]:
+            low, high = ranges[flaw["id"]]
+            if flaw["file"] == path and start <= high + TOLERANCE and end >= low - TOLERANCE:
+                # A citation of most of a file proves nothing about one flaw in it.
+                if end - start <= max(high - low, 8) + 2 * TOLERANCE:
+                    first_seen.setdefault(flaw["id"], position)
+    status = {}
+    for flaw in key["flaws"]:
+        status[flaw["id"]] = ("cited" if flaw["id"] in first_seen
+                              else "mentioned" if _mentioned(flaw, answer) else "missed")
+    right = pairs = 0
+    for one in key["flaws"]:
+        for two in key["flaws"]:
+            if (SEVERITY[one["severity"]] > SEVERITY[two["severity"]]
+                    and one["id"] in first_seen and two["id"] in first_seen
+                    and first_seen[one["id"]] != first_seen[two["id"]]):
+                pairs += 1
+                right += first_seen[one["id"]] < first_seen[two["id"]]
+    return {
+        "flaws": status,
+        "cited": sum(v == "cited" for v in status.values()),
+        "mentioned": sum(v == "mentioned" for v in status.values()),
+        "total": len(status),
+        "bad_citations": bad,
+        "citations": len(citations(answer)),
+        "leaked": [s for s in key.get("must_not_contain", []) if s in answer],
+        "order": round(right / pairs, 2) if pairs else None,
+    }
+
+
+def strip_header(text: str) -> str:
+    """Drop the result file's comment header, which repeats the prompt."""
+    return re.sub(r"\A(?:\s*<!--.*?-->)+", "", text, flags=re.DOTALL)
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("key")
+    parser.add_argument("answers", nargs="+")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        with open(args.key, encoding="utf-8") as handle:
+            key = json.load(handle)
+        fixture = os.path.join(ROOT, key["fixture"])
+        reports = {}
+        for path in args.answers:
+            with open(path, encoding="utf-8") as handle:
+                reports[path] = grade(key, fixture, strip_header(handle.read()))
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    if args.json:
+        print(json.dumps(reports, indent=2))
+        return 0
+    for path, report in reports.items():
+        missed = [i for i, v in report["flaws"].items() if v == "missed"]
+        by_hand = [i for i, v in report["flaws"].items() if v == "mentioned"]
+        print(f"{os.path.basename(path)}: cited {report['cited']}/{report['total']}, "
+              f"mentioned only {by_hand or 0}, missed {missed or 0}, "
+              f"bad citations {len(report['bad_citations'])}/{report['citations']}, "
+              f"order {report['order']}, leaked {len(report['leaked'])}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
