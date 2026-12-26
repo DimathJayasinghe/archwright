@@ -677,6 +677,9 @@ skill activates from the description alone, loads the needed references, and pas
 
 ## 13. Milestones and task breakdown
 
+This section is the history up to v1.0. Current milestones and targets, including the score target
+in section 12.3, are in `roadmap.md`.
+
 Tasks within a milestone are independent unless noted, so they can be handed to separate agents.
 Each task ends with a commit and an updated checklist here.
 

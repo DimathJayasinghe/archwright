@@ -24,6 +24,7 @@ archwright makes a coding agent behave like a careful senior system architect. I
   flaws, show the evidence, and order the fixes.
 
 The first version's success criteria are in section 1 of `skill-build-guide.md`. They still apply.
+From v1.1.0 on, this roadmap replaces that guide's milestones (section 13) and its 90% score target.
 
 ## 2. Where the project stands
 
@@ -44,7 +45,7 @@ Targets marked "proposed" are suggestions until the owner confirms them.
 
 | ID | Goal | Measure | Target |
 | - | - | - | - |
-| G1 | Reviews are trustworthy | Planted critical and high flaws found; wrong file or line citations | at least 90% found, zero wrong citations (proposed) |
+| G1 | Reviews are trustworthy | Planted critical and high flaws found, wrong citations, and severity order; 3 runs per fixture and tested agent, with and without the skill | at least 90% found, zero wrong citations, and better than without the skill on at least one of the three measures (proposed) |
 | G2 | Answers get read | What a reader learns from the first screen | decision, diagram, and top risks within 40 lines (proposed) |
 | G3 | The skill loads when it should | Runs that load it across 10 rushed phrasings, per tested agent | at least 9 of 10 (proposed) |
 | G4 | Quality claims are defensible | Rubric v2 with two independent blind scorers | every dimension 3 or higher out of 4 and no failed hard gate, three runs in a row (proposed; replaces the 90% target of the older checklist) |
@@ -86,7 +87,9 @@ Input: a code repository, or a written design. Output, in this order:
 
 Done when:
 
-- Runs without and with the skill are recorded for a code fixture and a written-design fixture.
+- Runs without and with the skill are recorded for the existing small code fixture, a larger
+  multi-file code fixture, and a written-design fixture.
+- Skill loading (G3) is measured again on design and review prompts after the description changes.
 - The checker rejects a review with missing evidence, unordered severity, or a citation that does not
   exist.
 - A fixture with planted instructions and a fake secret is reviewed: the instructions are not
@@ -116,6 +119,18 @@ and public posts are the owner's actions.
 
 - Compare code with the decision records the skill wrote, and report where they have drifted apart.
 - Evaluation on Gemini CLI, Cursor, and Antigravity (needs access).
+- First live runs for scenarios S-25 to S-35.
+
+### Open findings from the audit
+
+From `findings-register.md`, checked on 2026-12-26.
+
+| Finding | Still open | Handled by |
+| - | - | - |
+| F-03 | No independent scoring | M4 |
+| F-09 | Codex on `gpt-6-luna` skips the skill on a rushed prompt | G3, M2 |
+| F-05 | Scenarios S-25 to S-35 have no live runs | Candidates above |
+| F-02 | A number written without its inputs is not checked by the tools | Accepted limit; scorers check it in M4 |
 
 ## 6. Standards
 
@@ -123,7 +138,7 @@ and public posts are the owner's actions.
 | - | - | - | - |
 | Skill format | [Agent Skills specification](https://agentskills.io/specification) | Folder layout, frontmatter, `SKILL.md` under 500 lines | `tools/validate_skill.py` |
 | Versions | [Semantic Versioning](https://semver.org/) | Major: users must change how they call the skill or its scripts, or a mode is removed. Minor: new capability or changed answer layout. Patch: fix | release build version check |
-| Changelog | [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) | Dated entries grouped as Added, Changed, Fixed | review |
+| Changelog | [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) | Dated entries grouped by type of change, such as Added, Changed, Fixed | review |
 | Commits | [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) | `feat:`, `fix:`, `docs:`, `test:`, `chore:` | review |
 | Writing | Rules in `AGENTS.md` | Own words, verified links, plain English, skill content tool-neutral | review and validator |
 | Code | Python standard library only | A change to a script comes with unit tests | tests (automated from M1) |
