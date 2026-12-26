@@ -67,6 +67,14 @@ class CleanOpencodeOutputTests(unittest.TestCase):
                 self.assertEqual(handle.read().splitlines(),
                                  ["python3 tool.py --x", "python tool.py --x", "py tool.py --x"])
 
+    def test_codex_runs_get_an_empty_home_but_keep_their_sign_in_folder(self):
+        env = run_eval.isolate_codex({"HOME": "/home/someone", "PATH": "/bin"}, "/tmp/empty")
+        self.assertEqual(env["HOME"], "/tmp/empty")
+        self.assertEqual(env["CODEX_HOME"], os.path.join("/home/someone", ".codex"))
+        self.assertEqual(env["PATH"], "/bin")
+        kept = run_eval.isolate_codex({"HOME": "/home/someone", "CODEX_HOME": "/elsewhere"}, "/tmp/empty")
+        self.assertEqual(kept["CODEX_HOME"], "/elsewhere")
+
     def test_unknown_agent_cli_exits_2(self):
         with self.assertRaises(SystemExit) as ctx:
             run_eval.main(["--variant", "skill", "--agents", "nope", "--scenarios", "S-01"])

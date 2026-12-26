@@ -65,14 +65,19 @@ Give each finding one severity:
 - Medium: it fails at the stated growth, or makes incidents hard to detect or recover from.
 - Low: cost or maintainability, with no user effect yet.
 
+Walk every entry point (route, job, consumer, webhook) one at a time: who can call it, whose data it
+touches, where its input reaches a query, a file path, or a URL, what happens on a timeout or a repeat,
+and what it writes to logs. Then read the configuration and container files for committed secrets,
+unsafe defaults, and data that does not survive a restart.
+
 What to look for:
 
 - Single points of failure; missing timeouts, retries without limits, no idempotency on unsafe calls.
 - Data risks: no backups or untested restores, no migration discipline, missing constraints, hot keys,
   unbounded tables, queries without indexes.
 - Scaling risks: shared state in memory, synchronous chains of calls, N+1 queries, unbounded queues.
-- Security risks: missing authorization checks per object, secrets in code, no rate limits, unvalidated
-  input, public data stores.
+- Security risks: missing authorization checks per object, secrets in code, passwords, tokens or
+  personal data written to logs, no rate limits, unvalidated input, public data stores.
 - Operations risks: no SLOs, no alerts on symptoms, no runbooks, deploys without rollback, no staging.
 - Cost risks: idle resources, chatty cross-zone traffic, uncontrolled logging.
 
@@ -99,6 +104,9 @@ sections, with these headings:
 A finding block has an ID (R1, R2, ...), a severity, a title, and three lines. `Evidence` is
 `path:line` or `path:line-line`; for a document you cannot number, `design.md section 3, item 2`;
 when nothing can be pointed at, `inferred: <why>`.
+
+Sort before you number: every Critical, then every High, Medium, Low. A finding you think of late goes
+where its severity puts it, not at the end. Wrap lines at 100 columns under their field.
 
 ````markdown
 Parking permit service. Residents' ID scans are readable by other residents. Fix that first.

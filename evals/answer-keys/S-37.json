@@ -53,7 +53,8 @@
           "another child",
           "other child",
           "other parent",
-          "any child"
+          "any child",
+          "child lookup"
         ]
       ]
     },
@@ -91,7 +92,8 @@
           "holds up",
           "inside the request",
           "out of the order request",
-          "hold up"
+          "hold up",
+          "blocks ordering"
         ],
         [
           "timeout",

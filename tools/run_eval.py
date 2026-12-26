@@ -201,6 +201,15 @@ def hide_python(folder: str) -> str:
     return log
 
 
+def isolate_codex(env: dict, empty_home: str) -> dict:
+    """Codex loads skills from $HOME/.agents/skills, which would leak other skills into both arms.
+
+    Point HOME at an empty folder and keep CODEX_HOME, which holds the sign-in, where it was.
+    """
+    codex_home = env.get("CODEX_HOME") or os.path.join(env.get("HOME") or os.path.expanduser("~"), ".codex")
+    return dict(env, HOME=empty_home, CODEX_HOME=codex_home)
+
+
 def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int,
             skill_src: str = SKILL_SRC, no_python: bool = False) -> str:
     prompt = load_prompt(scenario)
@@ -218,6 +227,10 @@ def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int,
         prepare_workdir(agent, workdir)
         last_file = os.path.join(workdir, ".last-message.txt")
         env = dict(os.environ, GEMINI_CLI_TRUST_WORKSPACE="true")
+        empty_home = None
+        if agent == "codex":
+            empty_home = tempfile.mkdtemp(prefix="archwright-empty-home-")
+            env = isolate_codex(env, empty_home)
         python_log = None
         if no_python:
             shims = tempfile.mkdtemp(prefix="archwright-no-python-")
@@ -241,6 +254,8 @@ def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int,
             with open(last_file, encoding="utf-8") as handle:
                 answer = handle.read()
         elapsed = time.time() - started
+        if empty_home:
+            shutil.rmtree(empty_home, ignore_errors=True)
         calls = []
         if python_log:
             if os.path.exists(python_log):
