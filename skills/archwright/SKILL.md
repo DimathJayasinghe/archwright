@@ -1,10 +1,12 @@
 ---
 name: archwright
 description: >-
-  Use when asked to design, scale, review, explain, migrate, or cost-check a backend system, service,
-  API, or data pipeline; to do system design, high-level design, capacity planning, or an architecture
-  review; to choose a database, cache, queue, consistency model, architecture style, hosting model, or
-  an AWS, Azure, or Google Cloud setup; or to explain how an existing codebase is built. Produces
+  Use when asked to review, audit, check, or critique an existing backend, API, data pipeline,
+  codebase, or written design, or to find its flaws and risks, however short or rushed the request
+  ("what is wrong with this", "is this ready to launch"); to draw, diagram, or explain how an existing
+  service or codebase works; to design, scale, migrate, or cost-check a backend; to do system design,
+  high-level design, or capacity planning; or to choose a database, cache, queue, consistency model,
+  architecture style, hosting model, or an AWS, Azure, or Google Cloud setup. Produces
   terminal-readable architecture: text diagrams, decision records, failure modes, and a code skeleton.
 license: MIT
 metadata:
