@@ -417,7 +417,9 @@ _CITE = re.compile(r"(?<![\w.@+-])((?:[A-Za-z]:(?=/))?/?(?:" + _SEGMENT + r"/)*"
 _BARE_FILES = {"Makefile", "Dockerfile", "Procfile", "Gemfile", "Rakefile", "Jenkinsfile"}
 _URL = re.compile(r"\b[a-z][a-z0-9+.-]*://\S+", re.IGNORECASE)
 _SECTION_EVIDENCE = re.compile(r"\bsections?\s+\d|§\s*\d|^inferred\s*:", re.IGNORECASE)
-_DIAGRAM = re.compile(r"┌|\+--|-->|->|▶|▼")
+# ASCII drawings point downwards with a "v" (or up with "^") under a "|".
+_DOWNWARD = r"\|[^\n]*\n[ \t]*[v^](?:[ \t]+[v^|])*[ \t]*$"
+_DIAGRAM = re.compile(r"┌|\+--|-->|->|▶|▼|" + _DOWNWARD, re.MULTILINE)
 _SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "vendor", "dist", "build"}
 
 

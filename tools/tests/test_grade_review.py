@@ -62,6 +62,8 @@ class GraderTest(unittest.TestCase):
     def test_a_text_diagram_is_noticed(self):
         self.assertTrue(self.grade("```\n[a] --> [b]\n```")["diagram"])
         self.assertFalse(self.grade("a --> b in prose")["diagram"])
+        self.assertTrue(self.grade("```text\n[a]\n  |\n  v\n[b]\n```")["diagram"])
+        self.assertFalse(self.grade("```text\nname | value\nv | 2\n```")["diagram"])
 
     def test_absolute_links_into_the_run_folder_are_read_as_repository_paths(self):
         text = "injection, see [auth.py](/tmp/archwright-eval-S-36-ab_c1/app/auth.py:4)"

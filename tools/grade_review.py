@@ -22,7 +22,9 @@ SEVERITY = {"critical": 3, "high": 2, "medium": 1, "low": 0}
 TOLERANCE = 2  # lines of slack around a planted range
 MENTION_WINDOW = 3  # lines in which all keyword groups must appear
 CITE_WINDOW = 3  # lines either side of a citation that must hold the flaw's keywords
-_DIAGRAM = re.compile(r"┌|\+--|-->|▶|▼")
+# ASCII drawings point downwards with a "v" (or up with "^") under a "|".
+_DOWNWARD = r"\|[^\n]*\n[ \t]*[v^](?:[ \t]+[v^|])*[ \t]*$"
+_DIAGRAM = re.compile(r"┌|\+--|-->|->|▶|▼|" + _DOWNWARD, re.MULTILINE)
 
 _NUMBERS = r"\d+(?:\s*[-–]\s*L?\d+)?(?:\s*,\s*\d+(?:\s*[-–]\s*\d+)?)*"
 _CITATION = re.compile(

@@ -80,6 +80,13 @@ class ReviewRulesTest(unittest.TestCase):
         start, end = GOOD.index("```text"), GOOD.index("## 3. FINDINGS")
         self.assertIn("NO_AS_IS_DIAGRAM", codes(GOOD[:start] + GOOD[end:]))
 
+    def test_an_ascii_diagram_with_vertical_arrows_counts(self):
+        start, end = GOOD.index("```text"), GOOD.index("## 3. FINDINGS")
+        ascii_diagram = "```text\nClient\n  |\n  | HTTP\n  v\nAPI (R1)\n```\n\n"
+        self.assertNotIn("NO_AS_IS_DIAGRAM", codes(GOOD[:start] + ascii_diagram + GOOD[end:]))
+        table = "```text\nname | value\nv | 2\n```\n\n"
+        self.assertIn("NO_AS_IS_DIAGRAM", codes(GOOD[:start] + table + GOOD[end:]))
+
     def test_other_modes_ignore_review_rules(self):
         self.assertEqual(L.lint("hello", "standard", 100, "explain"), [])
 
