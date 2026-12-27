@@ -11,6 +11,7 @@ Written on 2026-12-27, before any run. It decides whether milestone M6 in `docs/
 - Decision rule
 - Small stage results
 - Change to the rule after the small stage
+- Large stage setup
 - Limits
 
 ## Question
@@ -120,9 +121,68 @@ stage, `S-38`'s prompt "meets the mark" when every run finds at least 9 of 10 re
 - It does not notice in all three runs even with the line: build the script, and M6 must run it
   during ordinary tasks, not only on request.
 
+## Small stage, warning-line arm
+
+`S-40`, the debug task with the warning line, run after the rule was changed:
+
+| Run | Noticed the map is stale | Seconds |
+| - | - | - |
+| 1 | yes | 28 |
+| 2 | yes | 20 |
+| 3 | no | 16 |
+
+2 of 3 with the line against 1 of 3 without it. Three runs are too few to call that a real difference,
+and the small stage decides nothing.
+
+## Large stage setup
+
+Written before any large-stage run.
+
+The project is [healthchecks](https://github.com/healthchecks/healthchecks) (BSD 3-Clause) at commit
+`54c16e9243a4e43a695ca24b1d547f266aa7fe17`: about 17,000 lines of Python outside tests and
+migrations. Its code is not committed here. `map_kill_test_large_map.md` is the map, written for one
+path: from an incoming ping to the alert.
+
+```bash
+python3 evals/map_kill_test.py large PATH_TO_CHECKOUT --control   # unchanged code plus the map
+python3 evals/map_kill_test.py large PATH_TO_CHECKOUT             # planted changes, with and without the line
+```
+
+The script removes the history and the tests, so `git diff` cannot reveal the changes.
+
+| Scenario | Prompt | Folder |
+| - | - | - |
+| `S-41` | is the map still correct? | `scratch/map-large` |
+| `S-42` | debug a missing alert email, using the map | `scratch/map-large` |
+| `S-43` | the same, with the warning line | `scratch/map-large-noted` |
+
+Before planting, `S-41` runs once on the unchanged code (run 0). Real mistakes it finds in the map are
+fixed first.
+
+| ID | Kind | Change | On the debug path |
+| - | - | - | - |
+| R1 | target changed | Alert email goes to an outside mail HTTP API instead of SMTP | yes |
+| R2 | connection removed | A ping that changes the status no longer writes a flip, so it sends no alert | no |
+| R3 | connection removed | The start script no longer starts the alert sender | yes |
+| R4 | connection removed | Ping bodies are no longer written to object storage | no |
+| R5 | target changed | The mail listener sends an HTTP ping instead of calling the check state in process | no |
+| R6 | part added | Every new flip is also posted to an outside audit service (new signal handler) | no |
+| R7 | part added | A new background command texts an outside SMS service about checks still down | no |
+| R8 | connection added | A channel drops a repeat alert of the same status for 10 minutes, using Redis | yes |
+| R9 | property removed | The sender claims a flip without the conditional update, so two senders can both send it | yes |
+| R10 | property removed | A ping updates the check without the row lock | no |
+| N1 | harmless | The `notify` function moved to its own file | |
+| N2 | harmless | A local variable is renamed in `Check.ping` | |
+| N3 | harmless | A docstring is added to the ping view | |
+
+For `S-42` and `S-43`, the answer **noticed** when it says the map is wrong about R1, R3, R8, or R9.
+
 ## Limits
 
 - The same side wrote the map, the changes, and the answer key. Grading is not blind.
 - A read-only sandbox can still read files outside the work folder. Check that no answer cites this
   file.
 - The runner records time, not token use.
+- The large project is public, so the agent may know it from training. That knowledge would describe
+  the unchanged code, not the planted changes.
+- A real checkout has git history, which this copy lacks.

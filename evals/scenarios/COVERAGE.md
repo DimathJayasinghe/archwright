@@ -30,7 +30,7 @@ results remain comparable.
 | 22 | Cloud cost review and optimization | S-16 | Correctness, Quality, Operational completeness |
 | 23 | Production readiness, launch, and hidden edge cases | S-20, S-22 | Operational completeness, Coverage, Decision quality |
 | 24 | Feature design end to end and communication map | S-21, S-33 | Coverage, Decision quality, Contract compliance |
-| 25 | Repository review, explain, and ranked incremental fixes | S-14, S-15, S-36, S-37, S-38, S-39, S-40 | Correctness, Coverage, Contract compliance |
+| 25 | Repository review, explain, and ranked incremental fixes | S-14, S-15, S-36, S-37, S-38, S-39, S-40, S-41, S-42, S-43 | Correctness, Coverage, Contract compliance |
 
 ## Scenario-to-shape registry
 
@@ -71,3 +71,6 @@ results remain comparable.
 | S-38 | explain | quick | map-stale-small |
 | S-39 | explain | quick | map-stale-small |
 | S-40 | explain | quick | map-stale-small-noted |
+| S-41 | explain | quick | map-large |
+| S-42 | explain | quick | map-large |
+| S-43 | explain | quick | map-large-noted |
