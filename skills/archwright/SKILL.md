@@ -135,7 +135,8 @@ six-field blocks, three or four of them, never bullet summaries. Choose the tech
 triggers in `references/decisions-playbook.md`; a technique with no trigger is not recommended. Choose
 the architecture style with `references/architecture-styles.md`; the default is a modular monolith.
 When service-fit totals rank options, compute them with `scripts/score.py` and copy its order and
-totals. Without Python, write out the sum for every row; never add weighted scores in your head.
+totals. Without Python, copy the table with a `Sum` column from section 4 of
+`references/service-selection.md`; never add weighted scores in your head.
 
 ## 4. Order of work
 

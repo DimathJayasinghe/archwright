@@ -50,8 +50,17 @@ and state them; a typical weighting is shown.
 Write it in a code fence, at most 100 columns. Weighted total = sum of score x weight, out of 50.
 Never add the totals in your head. If Python runs, write one line per candidate
 (`name: fit ops rel cost lock team`) and run `python3 scripts/score.py --role <role>`; paste its table.
-Without Python, write the sum out for every row, not only the chosen one, check that the weights add
-to 10, and order the rows by total.
+
+Without Python, copy this form and fill the `Sum` column on every row: the six products (score x
+weight) first, then their total. A total with no sum beside it has not been checked. Check that the
+weights add to 10 and order the rows by total.
+
+```text
+Role: relational database   weights: fit 3, ops 2, rel 2, cost 1.5, lock 0.5, team 1
+Candidate             Fit Ops Rel Cost Lock Team  Sum                           Total
+Managed PostgreSQL      5   4   4    3    4    4  15 + 8 + 8 + 4.5 + 2 + 4       41.5  chosen
+Self-run PostgreSQL     5   1   3    4    5    3  15 + 2 + 6 + 6 + 2.5 + 3       34.5
+```
 
 Weights are six positive numbers that sum to 10; the script rejects negative, zero, non-numeric, or
 non-summing weights, and rejects scores outside 1 to 5, missing scores, duplicate candidate names, and
@@ -73,8 +82,6 @@ arithmetic. `--json` emits a traceable record (inputs, weights, formula, compute
 evaluation archive. `--verify ANSWER.md` recomputes every recognized score row, checks that any
 ranked table is in descending computed order, and checks that a row marked "chosen" is actually the
 highest total in its role; it exits 1 on any mismatch.
-
-Without Python, reproduce the same steps by hand and show the arithmetic:
 
 ## 5. Fit ratings and where a choice stops fitting
 
@@ -105,6 +112,7 @@ request limit", "egress cost passes the compute cost". That line becomes the dec
 
 A nightly image-resize batch: 200,000 files a night, must finish in 4 hours, team of two. Scores
 come from this workload; a different system gets different scores. Never reuse these numbers.
+This is what `score.py` prints. Without Python, use the form in section 4, which shows every sum.
 
 ```text
 Role: compute (nightly batch)   weights: fit 3, ops 2, rel 2, cost 1.5, lock 0.5, team 1
