@@ -413,7 +413,7 @@ _FINDING_START = re.compile(r"^\s*R(\d+)\s+\[([^\]]*)\]\s+\S")
 _FINDING_FIELD = re.compile(r"^\s+(Evidence|Happens|Fix)\s*:\s*(.*)$", re.IGNORECASE)
 # A path segment may hold route folders such as [id] or (group).
 _SEGMENT = r"(?:[\w.@+-]|\[[\w.]+\]|\([\w-]+\))+"
-_CITE = re.compile(r"(?<![\w.@+-])(/?(?:" + _SEGMENT + r"/)*" + _SEGMENT + r"):(\d+(?:-\d+)?(?:,\s?\d+(?:-\d+)?)*)")
+_CITE = re.compile(r"(?<![\w.@+-])((?:[A-Za-z]:(?=/))?/?(?:" + _SEGMENT + r"/)*" + _SEGMENT + r"):(\d+(?:-\d+)?(?:,\s?\d+(?:-\d+)?)*)")
 _BARE_FILES = {"Makefile", "Dockerfile", "Procfile", "Gemfile", "Rakefile", "Jenkinsfile"}
 _URL = re.compile(r"\b[a-z][a-z0-9+.-]*://\S+", re.IGNORECASE)
 _SECTION_EVIDENCE = re.compile(r"\bsections?\s+\d|§\s*\d|^inferred\s*:", re.IGNORECASE)
@@ -448,7 +448,8 @@ def _finding_blocks(text: str):
 def _citations(evidence: str) -> list[tuple[str, str]]:
     """(path, line numbers) for every "file:12" in the text that names something file-like."""
     found = []
-    for match in _CITE.finditer(_URL.sub(" ", evidence)):
+    # Windows paths use backslashes and may start with a drive letter.
+    for match in _CITE.finditer(_URL.sub(" ", evidence).replace("\\", "/")):
         path = match.group(1)
         name = path.rsplit("/", 1)[-1]
         if "/" in path or name in _BARE_FILES or re.search(r"\.[A-Za-z]\w*$", name):

@@ -115,6 +115,11 @@ class CitationTest(unittest.TestCase):
     def test_absolute_path_inside_the_repository_passes(self):
         self.assertEqual(self.findings(os.path.join(os.path.realpath(self.repo), "app", "a.py") + ":2"), [])
 
+    def test_windows_style_paths_are_valid_evidence(self):
+        self.assertEqual(self.findings("app\\a.py:2"), [])
+        self.assertEqual(L._citations("C:\\work\\repo\\app\\a.py:2"), [("C:/work/repo/app/a.py", "2")])
+        self.assertEqual(L._citations("see C:/repo/app/a.py:2, 3"), [("C:/repo/app/a.py", "2, 3")])
+
     def test_dotfiles_makefiles_and_bracketed_folders_are_valid_evidence(self):
         os.makedirs(os.path.join(self.repo, "src", "[id]"))
         for name in (".env", "Makefile", os.path.join("src", "[id]", "route.ts")):
