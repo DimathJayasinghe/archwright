@@ -1,6 +1,6 @@
 # Roadmap
 
-Last updated: 2026-12-27. Current release: v1.1.1. Status: draft for the repository owner to confirm.
+Last updated: 2026-12-27. Current release: v1.2.0. Status: draft for the repository owner to confirm.
 
 ## Contents
 
@@ -28,13 +28,13 @@ From v1.1.0 on, this roadmap replaces that guide's milestones (section 13) and i
 
 ## 2. Where the project stands
 
-| Area | State on 2026-12-26 | Evidence |
+| Area | State on 2026-12-27 | Evidence |
 | - | - | - |
 | Design modes | Released and tested on Claude Code and Codex CLI | `evals/results/SUMMARY.md` |
-| Review mode | Exists and asks for a risk table. The checker has no rules specific to reviews | `references/review-mode.md`, `scripts/lint_output.py` |
+| Review mode | Released in v1.2.0, with review rules in the checker | `references/review-mode.md`, `evals/results/SUMMARY.md` |
 | Measured quality | 27% of rubric items without the skill, 84% with it, on the first seven scenarios, one reader, not blind | `evals/results/SUMMARY.md` |
 | Answer length | 402 lines for a production plan, 467 for a greenfield design, one Claude Code run each | `evals/results/S-22-claude-run2.md`, `S-10-claude-run1.md` |
-| Skill loading | At v1.1.1, on one rushed prompt, Codex on `gpt-6-luna` loaded the skill in 0 of 3 runs (3 of 3 on the unreleased v1.2.0 branch) | `evals/results/SUMMARY.md` |
+| Skill loading | On rushed prompts, Claude Code and Codex CLI load the skill at least 9 times in 10 (v1.1.1: Codex 19 in 30) | `evals/results/SUMMARY.md` |
 | Automated checks on push | Tests and validator on Linux, macOS, and Windows; release build on Linux | `.github/workflows/ci.yml` |
 
 `references/` paths in this file are inside `skills/archwright/`.
@@ -78,7 +78,7 @@ Done when:
 - The oldest supported Python version is stated in the README.
 - `claude plugin validate --strict` passes, and a clean install shows exactly one skill.
 
-### M2. Review an existing backend (target: v1.2.0)
+### M2. Review an existing backend (released in v1.2.0)
 
 Input: a code repository, or a written design. Output, in this order:
 
@@ -145,7 +145,6 @@ From `findings-register.md`, checked on 2026-12-26.
 | Finding | Still open | Handled by |
 | - | - | - |
 | F-03 | No independent scoring | M4 |
-| F-09 | Codex on `gpt-6-luna` skips the skill on a rushed prompt; fixed on the v1.2.0 branch, open until release | G3, M2 |
 | F-05 | Scenarios S-25 to S-35 have no live runs | Candidates above |
 | F-02 | A number written without its inputs is not checked by the tools | Accepted limit; scorers check it in M4 |
 

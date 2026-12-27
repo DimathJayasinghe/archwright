@@ -3,26 +3,34 @@
 > An agent skill that turns a vague product idea into a durable, reliable, industry-ready backend
 > architecture, and shows its reasoning in the terminal.
 
-**Status: v1.1.1, public.** Installable with one command, helper scripts tested
+**Status: v1.2.0, public.** Installable with one command, helper scripts tested
 (`python3 -m unittest discover -s tools/tests`), and evaluated on seven scenarios with and without
 the skill (`evals/results/SUMMARY.md`): 27% of the rubric without the skill, 84% with it, scored by
 one reader without blinding, against a 90% target that is not met yet. Those scores are from the
-first version; later versions are checked by findings, not rescored. Most runs used Codex CLI; Claude Code and
-opencode have fewer scenarios.
+first version; later versions are checked by findings, not rescored. Most design runs used Codex CLI;
+Claude Code and opencode have fewer scenarios.
 
-| Agent | Status (checked 2026-12-26) |
+Review mode, new in v1.2.0, was tested on three small projects with planted flaws. Claude Code and
+Codex CLI found about the same flaws with or without the skill. With it, they drew the system as it
+is, and overall they more often pointed to the line or section to open.
+
+| Agent | Status (checked 2026-12-27) |
 | - | - |
-| Claude Code | Tested on v1.1.0: hurried greenfield, production plan, decision under conflicting limits, scale-up |
-| Codex CLI | Tested on v1.1.0: production plan, decision under conflicting limits (see the limitation below) |
+| Claude Code | v1.2.0: reviews, production plan, design with sizing. v1.1.0: hurried greenfield, conflicting limits, scale-up |
+| Codex CLI | v1.2.0: reviews, production plan, design with sizing. v1.1.0: conflicting limits |
 | opencode | Last tested on v1.0.0: greenfield, production plan, feature design |
 | Gemini CLI, Cursor, Antigravity | Expected to work (they read the same Agent Skills format); not yet evaluated |
 
 Vendor skill-directory docs were re-checked on 2026-12-22; all three support the Agent Skills layout.
 The Gemini CLI page now says consumer tiers were replaced by Antigravity CLI on 2026-06-18.
 
-Known limitation: with Codex CLI on `gpt-6-luna`, a rushed prompt ("fast, no explanations") did
-not load the skill in three of three runs, in v1.0.0 and v1.1.0 alike. Naming it works: start the
-request with "Use the archwright skill." See `docs/findings-register.md` for what else remains open.
+Known limitations:
+
+- A review is not exhaustive. Read it as a strong first pass, not as proof that nothing else is wrong.
+- Codex CLI often skips the bundled scripts, and it did not run the answer checker in any test run.
+- Without Python the agent adds score totals by hand, and can get one wrong.
+
+See `docs/roadmap.md` and `docs/findings-register.md` for what else remains open.
 
 ## What archwright will do
 
@@ -41,8 +49,9 @@ Given a requirement, a scope, or an existing codebase, an agent with this skill 
 5. **Map to the platform**: AWS, Azure, Google Cloud, edge and PaaS hosts, VPS, or on-premises:
    hosting model, services, zones, network, identity, and cost drivers, with vendor facts flagged
    for verification.
-6. **Review** an existing system or repo the same way (explain the architecture as it is, then
-   find the risks).
+6. **Review** a backend you already have, from its code or its written design: draw it as it is,
+   list the flaws with the file and line or the section, say what to keep, and order the fixes. Ask,
+   for example, "review the backend in this directory".
 7. **Plan production**: how the chosen hosting model actually runs the app, each service scored
    against stated criteria (totals computed by a script), readiness gates, a phased go-live with
    cutover and rollback, and a launch-day watch list.
@@ -86,7 +95,7 @@ In Claude Code you can also install it as a plugin, from inside a session:
 /plugin install archwright@archwright
 ```
 
-Manual install: download `archwright-v1.1.1.zip` from the
+Manual install: download `archwright-v1.2.0.zip` from the
 [releases page](https://github.com/DimathJayasinghe/archwright/releases) and unzip it into your agent's
 skills folder (for example `~/.agents/skills/` or `~/.claude/skills/`), so the result is
 `<skills folder>/archwright/SKILL.md`.
@@ -109,7 +118,7 @@ locations for Claude Code, Codex, Gemini CLI, Cursor, and Antigravity are docume
 (see `docs/sources.md`). For every agent except Claude Code, `--scope project` uses `.agents/skills`,
 the shared folder they all read. opencode was seen to find a project-scope copy there (checked
 2026-12-02); its user-scope folder and other agents are unverified. Start a new session and ask a system
-design question to activate the skill.
+design question, or ask for a review of your backend, to activate the skill.
 
 Helper scripts (stdlib-only Python, run through `python3`):
 
@@ -122,7 +131,7 @@ python3 skills/archwright/scripts/score.py --verify answer.md    # recompute sco
 python3 skills/archwright/scripts/scaffold_docs.py --set all     # architecture docs skeleton
 python3 skills/archwright/scripts/lint_output.py answer.md       # check an answer against the contract
 printf 'A | x\n-> 1 sync\nB | y\n' | python3 skills/archwright/scripts/diagram.py stack   # aligned boxes
-python3 -m unittest discover -s tools/tests -p 'test_*.py' -v     # repository tests (184)
+python3 -m unittest discover -s tools/tests -p 'test_*.py' -v     # repository tests
 python3 tools/validate_skill.py skills/archwright                # skill format check
 python3 tools/eval_manifest.py build                             # hash skill/scenarios/rubric
 python3 tools/agreement.py metrics scored.json                   # kappa/alpha agreement

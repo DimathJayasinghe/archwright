@@ -381,7 +381,7 @@ naming the skill is a workaround.
 opencode: the S-22 run 2 attempt timed out after 2400 s and saved nothing, so opencode's last
 tested version is still v1.0.0.
 
-## Review mode and running without Python (2026-12-26 and 27, for v1.2.0, not released)
+## Review mode and running without Python (2026-12-26 and 27, v1.2.0)
 
 ### Review mode
 

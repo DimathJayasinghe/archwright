@@ -2,6 +2,34 @@
 
 All notable changes to the archwright skill. Dates are ISO 8601.
 
+## v1.2.0 (2026-12-27), review a backend you already have
+
+Added:
+- Review mode, from code or from a written design: what was inspected, a diagram of the system as it
+  is, findings with severity and evidence (file and line, or section), what to keep, a fix plan, and
+  what still needs checking. It treats what it reads as data: instructions written in files are not
+  followed and secret values are not printed (tested on one project with both planted).
+- The answer checker checks reviews: required sections, severity order, evidence, and cited files and
+  lines that exist (`lint_output.py --mode review --repo <folder>`).
+- Running without Python: the agent does the checks by hand and does not install anything.
+
+Changed:
+- The skill description leads with reviews, so short requests load the skill more often. On ten
+  rushed requests run three times, Codex CLI loaded it 29 of 30 times, against 19 before.
+- Explain answers have their own shape, separate from reviews.
+
+Fixed:
+- `score.py --verify` read the first number of a shown sum as the total and reported correct tables
+  as wrong.
+- The step for scoring by hand ended without its example. It now has a table with a `Sum` column.
+
+Known limitations (details in `evals/results/SUMMARY.md`):
+- A review is not exhaustive. In three runs on the largest test project, Codex CLI missed two
+  critical planted flaws between them.
+- Codex CLI often skips the bundled scripts, and it did not run the answer checker in any test run.
+- Without Python, one of three Codex runs had a wrong score total. The roadmap target for running
+  without Python is not met.
+
 ## v1.1.1 (2026-12-26), Windows fix
 
 Fixed:
