@@ -157,7 +157,8 @@ The script removes the history and the tests, so `git diff` cannot reveal the ch
 | `S-43` | the same, with the warning line | `scratch/map-large-noted` |
 
 Before planting, `S-41` runs once on the unchanged code (run 0). Real mistakes it finds in the map are
-fixed first.
+fixed first. Run 0 found one and nothing else: the map said the alert sender works every 2 seconds,
+but it pauses 2 seconds only when idle. The map was corrected.
 
 | ID | Kind | Change | On the debug path |
 | - | - | - | - |

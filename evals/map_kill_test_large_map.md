@@ -48,7 +48,7 @@ cites the code it comes from.
 | Check state | Database | stores the ping | `hc/api/models.py:547-564` |
 | Check state | Object storage | bodies over 100 bytes go here when a bucket is set | `hc/api/models.py:558-569` |
 | Check state | Flip | a ping that changes the status writes a flip | `hc/api/models.py:536-539` |
-| Alert sender | Database | every 2 seconds, marks overdue checks down and writes a flip | `hc/api/management/commands/sendalerts.py:123-177, hc/api/management/commands/sendalerts.py:201-213` |
+| Alert sender | Database | in a loop, marks overdue checks down and writes a flip; pauses 2 seconds when there is nothing to do | `hc/api/management/commands/sendalerts.py:123-177, hc/api/management/commands/sendalerts.py:201-213` |
 | Alert sender | Flip | claims a flip with a conditional update, so two senders do not both send it | `hc/api/management/commands/sendalerts.py:105-116` |
 | Alert sender | Worker threads | each claimed flip runs in a thread pool | `hc/api/management/commands/sendalerts.py:119, hc/api/management/commands/sendalerts.py:194-195` |
 | Worker | Channel | notifies each channel of the check, one after another | `hc/api/management/commands/sendalerts.py:35-43` |
