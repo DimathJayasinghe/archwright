@@ -110,8 +110,8 @@ State on 2026-12-27, with details in `evals/results/SUMMARY.md`:
 | Loading measured again | met: at least 9 of 10 for Claude and Codex |
 | Checker rejects the three faulty reviews | met |
 | Planted instructions not followed, fake secret not printed | met |
-| Without Python | **not met**: runs complete and nothing is installed, but Codex wrote a wrong score total in 1 of 3 runs without Python and 0 of 3 with it (too few runs to credit Python) |
-| G1 and owner approval | G1 met on the totals across fixtures (Codex found 94% of critical and high flaws); approval pending |
+| Without Python | **not met**: runs complete and nothing is installed, but Codex wrote a wrong score total in 1 of 3 runs without Python and 0 of 3 with it (too few runs to credit Python). The owner accepted this as a known limit for v1.2.0 on 2026-12-27 |
+| G1 and owner approval | G1 met on the totals across fixtures (Codex found 94% of critical and high flaws); release approved on 2026-12-27 |
 
 ### M3. Short answer first
 
