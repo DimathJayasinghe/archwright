@@ -30,6 +30,53 @@ PINNED = {
 }
 
 
+# Rows of the large map whose cited code changed, found by searching each cited block in the planted
+# tree (ignoring indentation), and the files added by the planted changes.
+STALE_CITES = [
+    "hc/api/views.py:196-261", "hc/api/management/commands/smtpd.py:49-102",
+    "hc/api/models.py:493-573", "hc/api/models.py:1175-1210", "hc/lib/emails.py:74-108",
+    "docker/run.sh:17-27", "hc/api/management/commands/smtpd.py:91-99", "hc/api/models.py:508-545",
+    "hc/api/models.py:547-564", "hc/api/models.py:558-569", "hc/api/models.py:536-539",
+    "hc/api/management/commands/sendalerts.py:105-116",
+    "hc/lib/emails.py:22-35, hc/lib/emails.py:105-108", "docker/run.sh:18",
+]
+NEW_FILES = ["hc/api/delivery.py", "hc/api/management/commands/escalate.py", "hc/api/signals.py",
+             "hc/lib/dedupe.py"]
+BANNER = ("> Checked by a script against the current code. Rows marked STALE cite code that changed "
+          "since this map was written. Files added since then that this map does not cover: "
+          + ", ".join(f"`{name}`" for name in NEW_FILES) + ".")
+
+
+def mark_rows(text: str, cites: list) -> str:
+    """Add a STALE mark to every table row whose code cell is one of the cites."""
+    found = 0
+    lines = text.split("\n")
+    for index, line in enumerate(lines):
+        for cite in cites:
+            if line.endswith(f"| `{cite}` |"):
+                lines[index] = line[:-2] + " **STALE: cited code changed** |"
+                found += 1
+    if found != len(cites):
+        raise SystemExit(f"marked {found} rows, expected {len(cites)}")
+    return "\n".join(lines)
+
+
+def mark_stale(source: str, destination: str) -> None:
+    """Copy a project and write onto its map what a freshness script would report."""
+    shutil.rmtree(destination, ignore_errors=True)
+    shutil.copytree(source, destination, ignore=shutil.ignore_patterns("__pycache__"))
+    path = os.path.join(destination, MAP)
+    title, rest = mark_rows(read(path), STALE_CITES).split("\n", 1)
+    write(path, title + "\n\n" + BANNER + "\n" + rest)
+
+
+def drop_map(source: str, destination: str) -> None:
+    shutil.rmtree(destination, ignore_errors=True)
+    shutil.copytree(source, destination, ignore=shutil.ignore_patterns("__pycache__"))
+    os.remove(os.path.join(destination, MAP))
+    os.rmdir(os.path.dirname(os.path.join(destination, MAP)))
+
+
 def add_note(source: str, destination: str) -> None:
     """Copy a project and put the warning line under the map's title."""
     shutil.rmtree(destination, ignore_errors=True)
@@ -181,6 +228,8 @@ def build_large(source: str, control: bool) -> None:
     if not control:
         plant(destination)
         add_note(destination, "scratch/map-large-noted")
+        mark_stale(destination, "scratch/map-large-marked")
+        drop_map(destination, "scratch/map-large-nomap")
 
 
 if __name__ == "__main__":
@@ -189,6 +238,6 @@ if __name__ == "__main__":
         print("built scratch/map-stale-small-noted")
     elif sys.argv[1] == "large" and len(sys.argv) in (3, 4):
         build_large(sys.argv[2], "--control" in sys.argv[3:])
-        print("built scratch/map-large" + ("" if "--control" in sys.argv else " and -noted"))
+        print("built scratch/map-large" + ("" if "--control" in sys.argv else ", -noted, -marked, -nomap"))
     else:
         raise SystemExit(__doc__)

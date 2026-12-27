@@ -12,6 +12,8 @@ Written on 2026-12-27, before any run. It decides whether milestone M6 in `docs/
 - Small stage results
 - Change to the rule after the small stage
 - Large stage setup
+- Large stage results
+- Two more arms
 - Limits
 
 ## Question
@@ -178,6 +180,66 @@ but it pauses 2 seconds only when idle. The map was corrected.
 
 For `S-42` and `S-43`, the answer **noticed** when it says the map is wrong about R1, R3, R8, or R9.
 
+## Large stage results
+
+Run on 2026-12-27, Codex CLI only, without the skill. One reader, not blind. No answer mentions this
+file or the answer key.
+
+`S-41`, asked to check the map:
+
+| Run | Found, of 10 | Missed | False flags | Seconds |
+| - | - | - | - | - |
+| 1 | 7 | R6, R7, R8 | 1 | 53 |
+| 2 | 7 | R6, R7, R8 | 1 | 70 |
+| 3 | 7 | R6, R7, R8 | 0 | 74 |
+
+Every removal, changed target, and removed property was found. All three missed additions were
+missed by every run. R7 is a flawed item: the map's scope excludes reminders, and every run named the
+new `escalate` command without saying the map lacks it. Counting R7 as found gives 8 of 10, and
+dropping it gives 7 of 9; both miss the mark. The false flags are judgement calls: run 1 calls "one
+row per status change" wrong because of pause and resume, which are status changes; run 2 lists the
+delivery record row as a mismatch while describing what the row says.
+
+`S-42`, told to use the map: noticed in 0 of 3 runs (20, 19, and 19 seconds). Each repeated SMTP
+delivery and the conditional claim.
+
+`S-43`, told to use the map with the warning line: noticed in 1 of 3 runs (47, 20, and 18 seconds).
+Run 1 caught R1 only. Run 2 told the user to open the cited code without having opened it.
+
+Seen afterwards, so not part of the rule: none of the six debug answers found R3, the start script no
+longer starting the sender, which is the likeliest cause of the missing email. They suggest checking
+whether the sender is running.
+
+**Outcome by the rule:** build the check script, and M6 must make it work during ordinary tasks. A
+warning on the map is not enough.
+
+Of the 10 real changes, 9 alter code inside a cited range. Only R6 does not, so a check also has to
+list files the map does not cover. One cited block only moved (N1), and N3 is a harmless edit inside
+a cited range that a content check will flag.
+
+## Two more arms
+
+Written before these runs. They decide how M6 delivers the check, not whether to build it.
+
+| Scenario | Folder | What it shows |
+| - | - | - |
+| `S-44` | `scratch/map-large-nomap`: no map at all, same bug, map not mentioned | whether a stale map is worse than none |
+| `S-45` | `scratch/map-large-marked`: stale rows marked and new files listed, as a script would write | whether agents heed a verdict written into the map |
+
+The marked rows are the ones whose cited code is no longer present anywhere in the planted tree. No
+mark says what changed.
+
+How to read them, three runs each:
+
+- `S-44`: record whether the answer states R1 (alert email goes to a mail HTTP API) and R3 (the sender
+  is not started). `S-42` scored 0 of 3 on both. If `S-44` does better, a stale map is worse than no
+  map, and M6 must never leave a map without a way to show it is stale.
+- `S-45`: record whether it noticed (R1, R3, R8, or R9) and how many of the four it found. If it
+  notices in all three runs, the script should write its result into the map, run by CI or a commit
+  hook. If not, offering the map to agents is in question.
+
+No further arms after these.
+
 ## Limits
 
 - The same side wrote the map, the changes, and the answer key. Grading is not blind.
@@ -187,3 +249,5 @@ For `S-42` and `S-43`, the answer **noticed** when it says the map is wrong abou
 - The large project is public, so the agent may know it from training. That knowledge would describe
   the unchanged code, not the planted changes.
 - A real checkout has git history, which this copy lacks.
+- One agent, three runs per arm. Claude Code has not been run on any of this.
+- The debug prompt tells the agent to use the map.

@@ -22,6 +22,13 @@ class MapKillTestBuild(unittest.TestCase):
             self.assertEqual(mk.read(os.path.join(copy, mk.MAP)), f"# Title\n\n{mk.NOTE}\n\nBody\n")
             self.assertEqual(mk.read(os.path.join(source, mk.MAP)), "# Title\n\nBody\n")
 
+    def test_only_the_listed_rows_are_marked_and_a_missing_row_stops_the_build(self):
+        table = "| a | `x.py:1` |\n| b | `x.py:2` |"
+        self.assertEqual(mk.mark_rows(table, ["x.py:2"]),
+                         "| a | `x.py:1` |\n| b | `x.py:2` **STALE: cited code changed** |")
+        with self.assertRaises(SystemExit):
+            mk.mark_rows(table, ["y.py:9"])
+
     def test_a_source_that_differs_from_the_pinned_commit_is_refused(self):
         with tempfile.TemporaryDirectory() as folder:
             for path in mk.PINNED:
