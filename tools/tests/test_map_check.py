@@ -430,11 +430,31 @@ class VersionTest(unittest.TestCase):
 class HookTest(unittest.TestCase):
     """The pre-commit hook printed in the skill's reference file must work as written."""
 
-    @unittest.skipIf(os.name == "nt", "the hook is a shell script")
-    def test_the_documented_hook_writes_and_stages_the_marks_and_stops_on_an_error(self):
+    @staticmethod
+    def documented_hook():
         reference = os.path.join(ROOT, "skills", "archwright", "references", "architecture-map.md")
         with open(reference, encoding="utf-8") as handle:
-            hook = re.search(r"```sh\n(#!/bin/sh\n.*?)```", handle.read(), re.DOTALL).group(1)
+            return re.search(r"```sh\n(#!/bin/sh\n.*?)```", handle.read(), re.DOTALL).group(1)
+
+    @unittest.skipIf(os.name == "nt", "the hook is a shell script")
+    def test_the_documented_hook_never_blocks_a_commit_where_python_does_not_run(self):
+        """A machine may have no python3, or a stand-in that only fails (as Windows often has)."""
+        project = Project(self)
+        stubs = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, stubs, True)
+        stub = os.path.join(stubs, "python3")
+        with open(stub, "w", encoding="utf-8") as handle:
+            handle.write("#!/bin/sh\nexit 49\n")
+        os.chmod(stub, 0o755)
+        env = dict(project.env, PATH=stubs + os.pathsep + project.env["PATH"])
+        result = subprocess.run(["sh", "-c", self.documented_hook()], cwd=project.root, env=env,
+                                capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(b"not checked", result.stderr)
+
+    @unittest.skipIf(os.name == "nt", "the hook is a shell script")
+    def test_the_documented_hook_writes_and_stages_the_marks_and_stops_on_an_error(self):
+        hook = self.documented_hook()
         project = Project(self)
         with open(SCRIPT, encoding="utf-8") as handle:
             project.add("tools/map_check.py", handle.read())

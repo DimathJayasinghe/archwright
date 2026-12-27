@@ -110,13 +110,18 @@ filled in:
 
 ```sh
 #!/bin/sh
+if ! python3 -c "" >/dev/null 2>&1; then
+    echo "architecture map not checked: python3 does not run here" >&2
+    exit 0
+fi
 python3 tools/map_check.py mark docs/architecture-map.md
 status=$?
 [ "$status" -le 1 ] || exit "$status"
 git add docs/architecture-map.md docs/architecture-map.lock.json
 ```
 
-The hook reads the working files, not only what is staged, and it stages any other edit to the map too.
+Where `python3` does not run, the hook says so and lets the commit through; only CI checks then. The
+hook reads the working files, not only what is staged, and it stages any other edit to the map too.
 CI catches a mismatch. If the map was recorded before these files were added, run `accept` for each one
 that the check lists as new.
 
