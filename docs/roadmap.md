@@ -17,11 +17,17 @@ Last updated: 2026-12-27. Current release: v1.2.0. Status: draft for the reposit
 
 ## 1. Purpose
 
-archwright makes a coding agent behave like a careful senior system architect. It serves two jobs:
+archwright makes a coding agent behave like a careful senior system architect. It serves two jobs
+today and a third one is planned:
 
 - **Design** a new backend from requirements: numbers, diagrams, decisions, failure modes.
 - **Review** a backend that already exists, from its code or its written design: draw it, find the
   flaws, show the evidence, and order the fixes.
+- **Keep the map true** (planned, M6 and M7): one architecture map in the repository whose parts cite
+  code, which says when it is out of date and what a change breaks.
+
+The direction set on 2026-12-27: offer what comparable skills offer, and add the third job, which
+connects the design that was planned with the code that was built.
 
 The first version's success criteria are in section 1 of `skill-build-guide.md`. They still apply.
 From v1.1.0 on, this roadmap replaces that guide's milestones (section 13) and its 90% score target.
@@ -36,6 +42,7 @@ From v1.1.0 on, this roadmap replaces that guide's milestones (section 13) and i
 | Answer length | 402 lines for a production plan, 467 for a greenfield design, one Claude Code run each | `evals/results/S-22-claude-run2.md`, `S-10-claude-run1.md` |
 | Skill loading | On rushed prompts, Claude Code and Codex CLI load the skill at least 9 times in 10 (v1.1.1: Codex 19 in 30) | `evals/results/SUMMARY.md` |
 | Automated checks on push | Tests and validator on Linux, macOS, and Windows; release build on Linux | `.github/workflows/ci.yml` |
+| Architecture map and change check | Not built | M6 and M7 below |
 
 `references/` paths in this file are inside `skills/archwright/`.
 
@@ -50,6 +57,8 @@ Targets marked "proposed" are suggestions until the owner confirms them.
 | G3 | The skill loads when it should | Runs that load it across 10 rushed phrasings, per tested agent | at least 9 of 10 (proposed) |
 | G4 | Quality claims are defensible | Rubric v2 with two independent blind scorers | every dimension 3 or higher out of 4 and no failed hard gate, three runs in a row (proposed; replaces the 90% target of the older checklist) |
 | G5 | Changes do not break users | Tests and validator on every push, on Linux, macOS, and Windows | always green on `main` |
+| G6 | The map tells the truth | On planted changes: changed and removed connections and new components flagged; moved or reformatted code not reported as a change | at least 9 of 10 real changes flagged, at most 1 false flag per run (proposed) |
+| G7 | A change is checked before it merges | Planted risky changes flagged with file and line | at least 9 of 10 (proposed) |
 
 G1 changed on 2026-12-26, after the first runs. Agents without the skill already found nearly every
 planted flaw and cited nothing wrong, so "found" alone could not show a difference. Located findings
@@ -62,10 +71,41 @@ The non-goals in section 2 of `skill-build-guide.md` still apply. In addition:
 - Review mode does not change the user's code. It reports and proposes.
 - No hosted service and no network access required.
 - No features added only to make the feature list longer: each one needs an eval that shows its value.
+  Matching another tool is a reason to test a feature, not to ship it.
+- No knowledge-graph engine and nothing to install. The map is a text file, and its check uses the
+  Python standard library.
+- No interview practice.
 
 ## 5. Milestones
 
-Work happens in this order. Each milestone is done only when every "done when" line is true.
+Each milestone is done only when every "done when" line is true. Numbers are names, not the order.
+
+| Order | Work | Waits for |
+| - | - | - |
+| 1 | M6 experiment: does a plain agent already notice a stale map? | a large public backend to test on |
+| 2 | M6 build: map and stale check | the experiment saying build |
+| 3 | M7: change check | M6 |
+| 4 | M8: onboarding guide and threat model on the map | M6 |
+| 5 | M9: graphic export | M6 to M8 |
+
+M3 starts when the owner has chosen the first screen, and M4 when two scorers are named. M5 follows
+M6, which gives it something to show. M1 and M2 are done.
+
+### What comparable skills offer
+
+Read on 2026-12-27: skill descriptions and section headings, and one tool's README. This is a skim of
+a few popular projects, not a survey of the field.
+
+| Feature | Seen in | archwright now | Planned in |
+| - | - | - | - |
+| Design with estimates and building blocks | [wondelai system-design](https://github.com/wondelai/skills) | yes | done |
+| Decision records | [wshobson agents](https://github.com/wshobson/agents), [Anthropic plugins](https://github.com/anthropics/knowledge-work-plugins) | yes | done |
+| Guide to an unfamiliar codebase | [ECC codebase-onboarding](https://github.com/affaan-m/ECC) | partly, explain mode | M8 |
+| Threat model as its own file | [OpenAI security-threat-model](https://github.com/openai/skills) | partly, a section and steps | M8 |
+| Saved map updated as code changes | graphify, a locally installed skill | no | M6 |
+| Architecture check on commit and in CI | [drift](https://github.com/mick-gsk/drift) | no | M7 |
+| Graphic diagrams | [diagram-design](https://github.com/cathrynlavery/diagram-design) | no | M9 |
+| Queryable code graph, interview practice | graphify, wondelai | no | not planned |
 
 ### M1. Foundation
 
@@ -132,9 +172,51 @@ Done when: per-dimension scores, agreement, and gate failures are published in `
 Examples of real answers in the repository, a short terminal demo, and directory listings. Listings
 and public posts are the owner's actions.
 
+### M6. Architecture map and stale check
+
+For the moment "I opened a backend I do not know". The skill writes a map into the repository, only
+when asked: components and connections, each citing files and lines. A later check reports cited code
+that changed or disappeared, and new code the map does not cover.
+
+Rules:
+
+- The map stores paths, line numbers, and hashes, never code text, so it cannot copy a secret into a
+  committed file.
+- The check reads only files inside the repository, refuses paths that lead outside it, and runs
+  nothing it finds there.
+- It starts as a mode inside `archwright`, not as a second skill.
+- Without Python the agent reads the cited lines itself and says that it checked them that way.
+
+Before any code, the experiment in `evals/map-kill-test.md` runs. If a plain agent already does the
+job, this milestone is dropped.
+
+Done when: the experiment says build, G6 is met on planted changes, runs with and without the skill
+are recorded, and skill loading (G3) is measured again.
+
+### M7. Change check
+
+For the moment "I am about to merge this". It reports which parts of the map a change touches, what
+risk the change adds, and what to update. The user runs it on request; the stale part also runs in CI
+without a model. It also compares the change with the decisions the skill recorded.
+
+Done when: G7 is met, an example workflow runs on a test repository, and it is safe on pull requests
+from forks (read-only token, no code from the change is run).
+
+### M8. Onboarding guide and threat model
+
+Explain answers add entry points, conventions, and where to start. A threat model file lists trust
+boundaries, assets, abuse paths, and controls. Both cite the map.
+
+Done when: each beats a run without the skill on its own fixture.
+
+### M9. Graphic export
+
+Export the map's diagram as an image file, with no new dependency. Mermaid text already works.
+
+Done when: an eval shows that readers need more than the text and Mermaid diagrams.
+
 ### Candidates, not yet scheduled
 
-- Compare code with the decision records the skill wrote, and report where they have drifted apart.
 - Evaluation on Gemini CLI, Cursor, and Antigravity (needs access).
 - First live runs for scenarios S-25 to S-35.
 
@@ -164,7 +246,7 @@ From `findings-register.md`, checked on 2026-12-26.
 | Plugin packaging | [Claude Code plugin marketplaces](https://code.claude.com/docs/en/plugins/create-marketplace) | Manifest and marketplace files | `claude plugin validate` |
 | Evaluation | `evals/rubric-v2.md`, `evals/scoring-protocol.md` | Measure without the skill first, then with it; report one run as one run | `tools/eval_manifest.py` |
 
-Links were checked on 2026-12-26.
+Links in this section were checked on 2026-12-26, and links in section 5 on 2026-12-27.
 
 ## 7. Definition of done
 
@@ -198,6 +280,9 @@ A change is done when all of these are true:
 | Answers are too long to read | Good findings are missed | M3 |
 | Agent tools and models change | Tests or installs break without notice | Record tool and model per run; re-check before each release |
 | A review invents evidence | A user fixes the wrong thing | Mechanical citation check (M2) |
+| The stale check misses changes or raises false ones | Users stop trusting the map | Measure both (G6); flag new files, not only changed citations |
+| A committed map leaks a secret | Credentials end up in history | Store hashes and line numbers, never code text |
+| More features make the skill heavy and hard to load | It loads less and costs more | One milestone at a time, each with an eval; watch G3 and the `SKILL.md` limit |
 
 ## 10. Open decisions for the owner
 
@@ -212,3 +297,9 @@ A change is done when all of these are true:
    - Low: cost or maintainability, with no user effect yet.
 4. **Targets.** Confirm or change the "proposed" targets in section 3.
 5. **Scorers.** Who are the two people for M4?
+6. **First moment.** "Opening an unfamiliar backend" was chosen on 2026-12-27 because no preference
+   was given. The others are "planning something new" and "checking a change before it merges".
+7. **One skill or several.** Planned as modes inside `archwright`, because M1 requires that a clean
+   install shows exactly one skill and separate skills cannot rely on each other's scripts.
+8. **How CI gets the check (M7).** The script lives in the agent's skill folder, not in the user's
+   repository. Copying it into the repository with a version, or publishing an action, are the options.
