@@ -37,7 +37,8 @@ class OpenedSkillTest(unittest.TestCase):
         self.assertFalse(M.opened_skill("codex", codex("I used archwright/SKILL.md", kind="agent_message")))
 
     def test_noise_lines_do_not_count(self):
-        for line in ("", "not json", "[]", '{"type": "turn.started"}', '{"message": {"content": "text"}}'):
+        for line in ("", "not json", "[]", '{"type": "turn.started"}', '{"message": {"content": "text"}}',
+                     '{"type": "error", "message": "rate limited"}', '{"item": "text"}'):
             self.assertFalse(M.opened_skill("claude", line), line)
             self.assertFalse(M.opened_skill("codex", line), line)
 

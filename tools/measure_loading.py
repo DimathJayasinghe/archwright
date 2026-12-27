@@ -40,9 +40,11 @@ def opened_skill(agent: str, line: str) -> bool:
     if not isinstance(event, dict):
         return False
     if agent == "codex":
-        item = event.get("item") or {}
-        return item.get("type") == "command_execution" and SKILL_FILE in str(item.get("command", ""))
-    content = (event.get("message") or {}).get("content")
+        item = event.get("item")
+        return (isinstance(item, dict) and item.get("type") == "command_execution"
+                and SKILL_FILE in str(item.get("command", "")))
+    message = event.get("message")
+    content = message.get("content") if isinstance(message, dict) else None
     for part in content if isinstance(content, list) else []:
         if not isinstance(part, dict) or part.get("type") != "tool_use":
             continue
