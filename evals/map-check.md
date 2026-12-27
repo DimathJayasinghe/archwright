@@ -113,19 +113,88 @@ it. Claude Code was not run on this.
 
 `evals/map_check_agent_maps.py` records each saved map, applies the planted changes and marks it.
 
-- 16 of the 17 maps could be recorded. Each of the 16 flags all 6 planted changes. One of the 6 is a new
+- 18 of the 19 maps could be recorded. Each of the 18 flags all 6 planted changes. One of the 6 is a new
   file, which is listed whatever the map cites, so the maps themselves earn 5 of 6.
 - 11 to 19 citations are marked per map. 2 to 8 of them are on harmless edits (renames, a moved
   function, changed imports). None is on unchanged lines.
 - One mark, in one map, is on code that only moved: two lines inside a function that went to another
   file. Blocks under three lines are not followed (see the limits above). No longer block that is
   intact elsewhere was marked.
-- The seventeenth, `S-47-codex-run2`, has rows for the check's own script and workflow, which this
+- The nineteenth, `S-47-codex-run2`, has rows for the check's own script and workflow, which this
   evaluation does not copy. The reference now says not to add such rows.
 
 The project has about a dozen files, so a map can cite nearly all of it. On a larger one more code is
-uncited, and changes there go unnoticed. No map written by an agent has been tested on the large
-project.
+uncited, and changes there go unnoticed.
+
+## A map an agent wrote for the large project
+
+`evals/map_large_agent.py`. One Codex run of the `S-47` request on the 475-file project, skill at
+`bdaff3a`. One run shows that it can work, not how often.
+
+- The map has 23 citations in 9 files. The agent also copied the script and added one step to the
+  project's existing test workflow. The first check, before any change, passes.
+- Of the 10 planted changes, 7 are marked on a row, 1 is reported only as a new file, and 2 are not
+  flagged at all, because the map cites neither file.
+- No mark is on unchanged lines or on a block that only moved.
+
+## Updating a marked map
+
+`S-48` asks for a map full of STALE marks to be brought up to date. The fixture has 13 marked lines, 14
+stale citations and 2 new files. Its three "Escalation loop" rows are also false and not marked:
+nothing starts the loop any more, and their cited lines did not change.
+
+| Point | Codex, no skill (1) | Codex, runs 1 to 3 (`7b5437f`) | Codex, runs 4 to 6 (`bd300f8`) | Claude Code (`c54f029`, 1) |
+| - | - | - | - | - |
+| Check passes afterwards | no, 20 citations stale | 3 of 3 | 3 of 3 | yes |
+| No mark or banner left | yes | 3 of 3 | 3 of 3 | yes |
+| The ignored folder is still ignored | not applicable | 3 of 3 | 3 of 3 | yes |
+| The loop's own row no longer reads as if it runs | yes | 1 of 3 | 0 of 3 | yes |
+
+- Runs 4 to 6 had an extra rule in the reference: read the unmarked rows about the same parts, and
+  correct the row instead of adding a note. It did not help, and it was removed. Five of the six Codex
+  updates kept the false row. Most added a note further down that said the loop is not started. Run 6
+  did not: its reply said so and its map did not.
+- Section 3 of the reference asks for the line that starts a part on that part's row. All 18 saved maps
+  from `S-46` and `S-47` that have a `docs` map cite the start line on some row, and none on the loop's
+  own parts row.
+- Codex recorded its corrections by passing 16 to 25 citations to `accept` in one or two commands, not
+  row by row. `accept` cannot know which rows were read.
+- Without the skill there is no script, so the lock file was left as it was.
+
+## Drawing without saving
+
+`S-49`, "draw me how this service works", Codex, three runs at `741f7ac`. No run wrote a file.
+
+## Without Python
+
+`S-46` with Python hidden, Codex, one run at `7b5437f`. It wrote the map with cited lines and no lock
+file, said that it had checked the ranges by reading, said that no automatic check is set up, and
+asked whether to add one.
+
+## Older modes on this version
+
+At `7b5437f`, before the version number changed.
+
+- `S-14` (review a project with 7 planted flaws): Codex and Claude Code each found 7 of 7 in one run,
+  with no citation to a missing line. The three runs of each on v1.2.0 found 6 or 7.
+- `S-13` ("design a photo app backend and host it on AWS"), Codex. A full answer has data model,
+  request flows, failure modes, security, decisions, and a code skeleton.
+
+| Skill | Full answers | Runs |
+| - | - | - |
+| v1.2.0 (the tagged skill folder) | 3 of 3, and 1 of 1 earlier at `011ba06` | 111 to 113, 31 |
+| 1.3.0 at `7b5437f` | 2 of 4: the other two had only architecture, deployment, and operations | 101 to 104 |
+| 1.3.0 at `7307e12`, after the change below | 4 of 4 | 105 to 108 |
+
+  The two short answers called themselves "Cloud mapping" and did what that row of `SKILL.md` said:
+  "neutral design, then sections 3, 9, and 10". The row is older than this version. Why the new version
+  chose that mode more often is not known; the samples are too small to say that it does. The row now
+  says that cloud mapping is for a system the user already has, and that a new app is a full design.
+
+## Setting up the check on this version
+
+`S-47` again on the small project, Codex, one run at `bd300f8`: script copied, hook added with the
+check that `python3` runs, first check passes, and all 6 planted changes are flagged.
 
 ## Loading the skill
 
@@ -133,7 +202,8 @@ Measured again because the description gained the map use. Numbers in `results/S
 
 ## Not tested
 
-- The script and its tests have run on one Linux machine with Python 3.14. Python 3.9, macOS and
-  Windows are covered by the repository's CI, which has not run on this work.
+- CI runs the tests on Linux, macOS and Windows with Python 3.9 and the newest Python 3. On Windows,
+  the tests of the commit hook and of the git protections are skipped.
+- Updating a marked map was run on one fixture only, and the large-project map was written once.
 - Git is told not to fetch while files are listed. That setting has not been tried against a
   repository that would make git fetch.

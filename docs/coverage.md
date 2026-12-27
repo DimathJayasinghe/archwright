@@ -68,6 +68,7 @@ Cross-cutting references added after v0.1.0 (checked 2026-12-02, extended 2026-1
 | Single point of failure pass and review checks | `design-review-checklist.md`, `napkin.py chain` |
 | Diagram types | `diagram-types.md` |
 | Design documents as files | `design-docs.md`, `scripts/scaffold_docs.py` |
+| Architecture map saved in the repository and its stale check (added 2026-12-27) | `architecture-map.md`, `scripts/map_check.py` |
 | Structured calculation checks (`napkin.py check`), rate/percent/growth/convert | `estimation.md`, `scripts/napkin.py` |
 
 A23 real-time and A24 redundancy are now also covered by `system-blueprint.md` and

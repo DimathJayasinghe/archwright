@@ -2,20 +2,37 @@
 
 All notable changes to the archwright skill. Dates are ISO 8601.
 
-## Unreleased
+## v1.3.0 (2026-12-27), keep a map of your codebase
 
 Added:
-- Architecture map saved in your repository: parts and connections, each citing files and lines.
+- Map mode: an architecture map saved in your repository, with parts and connections that cite files
+  and lines.
 - `map_check.py` marks the rows whose cited code changed, lists new source files, and follows code
-  that only moved. A CI step fails when the marks are out of date; an optional commit hook writes them.
-  It stores hashes, not code, and needs only Python 3.9 or later.
+  that only moved. A CI step fails when the marks are out of date. An optional commit hook writes
+  them, and lets the commit through where `python3` does not run. It stores hashes, not code, and
+  needs Python 3.9 or later.
+- Updating a marked map: the agent corrects the marked rows and records them again with `accept`. In
+  tests it recorded them in batches, not one by one.
+
+Changed:
+- The skill description covers maps, so requests to save or check one load the skill.
+- A request to design a new app on a named cloud is a full design. Cloud mapping now means mapping a
+  system you already have. In tests of one such request, 2 of 4 answers had only the architecture,
+  deployment, and operations sections before this change, and 4 of 4 were full designs after it.
 
 Known limitations (details in `evals/map-check.md`):
-- A change in lines that no row cites is not noticed, and an unmarked row is not verified.
+- After an update, a row can stay false when its cited lines did not change. In tests, 5 of 6 Codex
+  updates kept a row saying a loop runs after nothing started it, mostly with a note further down.
+  Read an updated map before relying on it.
+- A change in lines that no row cites is not noticed, and an unmarked row is not verified. On a
+  475-file backend, an agent's map cited 9 files, and 8 of 10 planted changes reached the reader.
 - With the CI step and no hook, a change that touches cited lines or adds a source file fails the
   check until someone runs `mark` and commits the map.
-- The 29 of 30 loading figure under v1.2.0 was measured on the prompts used to tune the description.
-  On untuned prompts, Codex CLI loaded v1.2.0 22 of 30 times and this version 25 of 30.
+- CI runs the tests on Linux, macOS, and Windows. The commit hook and git protections are not tested
+  on Windows.
+- On short requests that did not name the skill, Codex CLI loaded it 25 of 30 times. The 29 of 30
+  figure under v1.2.0 was measured on the prompts used to tune the description; on the other prompts
+  v1.2.0 loaded 22 of 30.
 
 ## v1.2.0 (2026-12-27), review a backend you already have
 

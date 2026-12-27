@@ -1,6 +1,6 @@
 # Roadmap
 
-Last updated: 2026-12-27. Current release: v1.2.0. Status: draft for the repository owner to confirm.
+Last updated: 2026-12-27. Current release: v1.3.0. Status: draft for the repository owner to confirm.
 
 ## Contents
 
@@ -40,9 +40,9 @@ From v1.1.0 on, this roadmap replaces that guide's milestones (section 13) and i
 | Review mode | Released in v1.2.0, with review rules in the checker | `references/review-mode.md`, `evals/results/SUMMARY.md` |
 | Measured quality | 27% of rubric items without the skill, 84% with it, on the first seven scenarios, one reader, not blind | `evals/results/SUMMARY.md` |
 | Answer length | 402 lines for a production plan, 467 for a greenfield design, one Claude Code run each | `evals/results/S-22-claude-run2.md`, `S-10-claude-run1.md` |
-| Skill loading | On untuned rushed prompts: Claude Code 9 of 10, Codex CLI 22 of 30 with v1.2.0 and 25 of 30 with the next description. The goal is 9 in 10 | `evals/results/SUMMARY.md` |
+| Skill loading | On untuned rushed prompts: Claude Code 9 of 10, Codex CLI 22 of 30 with v1.2.0 and 25 of 30 with v1.3.0. The goal is 9 in 10 | `evals/results/SUMMARY.md` |
 | Automated checks on push | Tests and validator on Linux, macOS, and Windows; release build on Linux | `.github/workflows/ci.yml` |
-| Architecture map and change check | The map and stale check are built, not released. The change check is not built | M6 and M7 below, `evals/map-check.md` |
+| Architecture map and change check | The map and stale check are released in v1.3.0. The change check is not built | M6 and M7 below, `evals/map-check.md` |
 
 `references/` paths in this file are inside `skills/archwright/`.
 
@@ -83,7 +83,7 @@ Each milestone is done only when every "done when" line is true. Numbers are nam
 | Order | Work | Waits for |
 | - | - | - |
 | 1 | M6 experiment: does a plain agent already notice a stale map? | done on 2026-12-27: build |
-| 2 | M6 build: map and stale check | built and measured on 2026-12-27; release is the owner's decision |
+| 2 | M6 build: map and stale check | released in v1.3.0 |
 | 3 | M7: change check | M6 |
 | 4 | M8: onboarding guide and threat model on the map | M6 |
 | 5 | M9: graphic export | M6 to M8 |
@@ -172,7 +172,7 @@ Done when: per-dimension scores, agreement, and gate failures are published in `
 Examples of real answers in the repository, a short terminal demo, and directory listings. Listings
 and public posts are the owner's actions.
 
-### M6. Architecture map and stale check
+### M6. Architecture map and stale check (released in v1.3.0)
 
 For the moment "I opened a backend I do not know". The skill writes a map into the repository, only
 when asked: components and connections, each citing files and lines. A check marks the rows whose
@@ -224,6 +224,10 @@ State on 2026-12-27, with details in `evals/map-check.md`:
 | G6 on planted changes | met on both projects |
 | Runs with and without the skill, Codex and Claude Code | recorded |
 | Loading measured again | measured. Claude Code 9 of 10. Codex 25 of 30, below the goal, as is v1.2.0 (22 of 30) |
+
+Open after v1.3.0: show in the map template that a part's row cites the line that starts it. Section 3
+of the reference asks for this and no test map did it, so a loop that is no longer started keeps an
+unmarked row of its own.
 
 ### M7. Change check
 
@@ -334,7 +338,8 @@ A change is done when all of these are true:
    install shows exactly one skill and separate skills cannot rely on each other's scripts.
 8. **How CI and commit hooks get the check (M6).** Built as: copy the script, which carries its version
    and license, into the user's repository. Publishing an action instead is still open, and is the
-   owner's call.
+   owner's call. The owner kept the copy for v1.3.0 (2026-12-27).
 9. **When the CI step fails (M6).** Built as: `check` fails when the marks in the map are out of date.
    Without the commit hook, a change that touches cited lines or adds a source file fails until someone
    runs `mark` and commits the map. Printing a warning and passing is the other option. Owner's call.
+   The owner kept the failing step for v1.3.0 (2026-12-27).

@@ -3,7 +3,7 @@
 > An agent skill that turns a vague product idea into a durable, reliable, industry-ready backend
 > architecture, and shows its reasoning in the terminal.
 
-**Status: v1.2.0, public.** Installable with one command, helper scripts tested
+**Status: v1.3.0, public.** Installable with one command, helper scripts tested
 (`python3 -m unittest discover -s tools/tests`), and evaluated on seven scenarios with and without
 the skill (`evals/results/SUMMARY.md`): 27% of the rubric without the skill, 84% with it, scored by
 one reader without blinding, against a 90% target that is not met yet. Those scores are from the
@@ -14,10 +14,15 @@ Review mode, new in v1.2.0, was tested on three small projects with planted flaw
 Codex CLI found about the same flaws with or without the skill. With it, they drew the system as it
 is, and overall they more often pointed to the line or section to open.
 
+Map mode, new in v1.3.0, was tested on a project of about a dozen files and once on one of 475 files.
+There the agent's map cited 9 files, and 8 of 10 planted changes reached the reader: 7 on a marked
+row and 1 as a new file. Without the skill, both agents built a check when asked for one, but none of
+those checks marked the map.
+
 | Agent | Status (checked 2026-12-27) |
 | - | - |
-| Claude Code | v1.2.0: reviews, production plan, design with sizing. v1.1.0: hurried greenfield, conflicting limits, scale-up |
-| Codex CLI | v1.2.0: reviews, production plan, design with sizing. v1.1.0: conflicting limits |
+| Claude Code | v1.3.0: maps, review. v1.2.0: reviews, production plan, design with sizing. v1.1.0: hurried greenfield, conflicting limits, scale-up |
+| Codex CLI | v1.3.0: maps, review, design. v1.2.0: reviews, production plan, design with sizing. v1.1.0: conflicting limits |
 | opencode | Last tested on v1.0.0: greenfield, production plan, feature design |
 | Gemini CLI, Cursor, Antigravity | Expected to work (they read the same Agent Skills format); not yet evaluated |
 
@@ -29,8 +34,11 @@ Known limitations:
 - A review is not exhaustive. Read it as a strong first pass, not as proof that nothing else is wrong.
 - Codex CLI often skips the bundled scripts, and it did not run the answer checker in any test run.
 - Without Python the agent adds score totals by hand, and can get one wrong.
-- On short requests that did not name the skill, Codex CLI loaded v1.2.0 22 of 30 times. Name the
-  skill if it does not load.
+- A map check notices changes only in cited lines and new files. An unmarked row is not verified,
+  and after an update a row can still be false. Read the updated map.
+- The map's commit hook and git protections are not tested on Windows.
+- On short requests that did not name the skill, Codex CLI loaded it 25 of 30 times. Name the skill
+  if it does not load.
 
 See `docs/roadmap.md` and `docs/findings-register.md` for what else remains open.
 
@@ -68,11 +76,10 @@ Given a requirement, a scope, or an existing codebase, an agent with this skill 
 10. **Write the design as files** when asked: overview, diagrams (context, container, sequence,
     activity, state, data model, deployment, timeline), decision records, production plan, edge
     cases, runbooks, and one file per feature.
-
-Not in v1.2.0, planned for the next release: **keep a map of the codebase** in the repository, each
-part citing files and lines, with a script that marks the rows whose cited code has changed. It does
-not notice changes in lines that no row cites. Ask, for example, "save an architecture map of this
-repo".
+11. **Keep a map of your codebase** in the repository: parts and connections, each citing files and
+    lines. A script marks the rows whose cited code has changed and lists new files. It runs from your
+    CI or a commit hook, which the skill adds only if you ask for a map that stays current or agree
+    when it offers. Ask, for example, "save an architecture map of this repo".
 
 It covers the mainstream architecture styles (modular monolith, microservices, event-driven,
 serverless, CQRS, cell-based, data pipelines, and more) and says when each is the wrong tool.
