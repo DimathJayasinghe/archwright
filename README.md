@@ -75,9 +75,9 @@ npx skills add DimathJayasinghe/archwright        # into the current project
 npx skills add DimathJayasinghe/archwright -g     # for all your projects
 ```
 
-Python is optional. With Python 3.9 or later the agent runs the bundled scripts to do the arithmetic
-and check the answer's layout. Without it the skill still works: the agent does those checks by hand,
-which is less reliable than the scripts.
+Python is optional. With Python 3.9 or later the skill tells the agent to run the bundled scripts,
+which do the arithmetic and check the answer's layout. Some agents skip some of them. Without Python
+the skill still works: the agent does those checks by hand, which is less reliable than the scripts.
 
 In Claude Code you can also install it as a plugin, from inside a session:
 
