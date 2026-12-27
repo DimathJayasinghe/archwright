@@ -21,7 +21,7 @@ Write only the files the request needs. Match the request to a set:
 | "Generate diagrams" or a named diagram type | `diagrams.md` with the requested views (see `diagram-types.md`) |
 | "Record this decision" | One ADR file |
 | "Design this feature" or an endpoint | `features/<feature>.md` |
-| A review of an existing system | `review.md` with the as-is diagram, risk table, and ordered fixes |
+| A review of an existing system | `review.md` with the six sections in `review-mode.md` section 7 |
 
 If Python runs, create the skeleton with `python3 scripts/scaffold_docs.py --set design`
 (or `--set production`, `--feature "<name>"`, `--adr "<title>"`, `--dir <folder>`); it never

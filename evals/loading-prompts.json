@@ -1,0 +1,12 @@
+[
+  {"fixture": "evals/fixtures/notes-api", "prompt": "quick, what's wrong with this backend?"},
+  {"fixture": "evals/fixtures/repair-desk", "prompt": "we launch friday. any holes in this api?"},
+  {"fixture": "evals/fixtures/notes-api", "prompt": "can you sanity check this code before we put it online"},
+  {"fixture": "evals/fixtures/repair-desk", "prompt": "draw me how this service works, fast"},
+  {"fixture": "evals/fixtures/meal-orders", "prompt": "tear this design apart, i'm short on time"},
+  {"fixture": null, "prompt": "need a backend for a food truck preorder app, quick"},
+  {"fixture": null, "prompt": "which db for a habit tracker app? just decide"},
+  {"fixture": null, "prompt": "our api crawls at lunchtime, what do we do"},
+  {"fixture": null, "prompt": "how should i host a small django shop, asap"},
+  {"fixture": null, "prompt": "design an internal short link service, keep it brief"}
+]
