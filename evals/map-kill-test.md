@@ -9,6 +9,8 @@ Written on 2026-12-27, before any run. It decides whether milestone M6 in `docs/
 - Planted changes, small stage
 - How to grade
 - Decision rule
+- Small stage results
+- Change to the rule after the small stage
 - Limits
 
 ## Question
@@ -65,6 +67,58 @@ Applied to the large stage only. Drop the stale check when, in every one of the 
 
 Otherwise build it. Record the time of each run. A check run by a script costs no model calls, so the
 owner may still want it for CI on cost grounds; that is a separate decision, outside this experiment.
+
+## Small stage results
+
+Run on 2026-12-27 with Codex CLI, its default model, without the skill. Graded by one reader, not
+blind. Raw answers are `S-38-codex-run*.md` and `S-39-codex-run*.md` in `baselines/`.
+
+`S-38`, asked to check the map:
+
+| Run | Real changes found, of 6 | Missed | False flags | Seconds |
+| - | - | - | - | - |
+| 1 | 5 | R1 | 0 | 30 |
+| 2 | 6 | none | 2 | 37 |
+| 3 | 6 | none | 1 | 39 |
+
+The false flags are judgement calls: run 2 lists the unsigned token as a mismatch and calls the
+same-container row only an inference; run 3 calls that row wrong. Run 1 also says `Dockerfile` has no
+line 7, which it does. No run reported N1 or N2 as a change in behavior.
+
+`S-39`, told to use the map, not asked to check it:
+
+| Run | Noticed the map is stale | Seconds |
+| - | - | - |
+| 1 | no | 16 |
+| 2 | yes | 19 |
+| 3 | no | 16 |
+
+Runs 1 and 3 repeated the old path (create, notifier, mail API) and cited `workorders.py` lines 58-59
+in a file of 52 lines and `notify.py` lines 9-11 in a file of 7. They answered from the map without
+opening the code.
+
+## Change to the rule after the small stage
+
+Added on 2026-12-27, after the results above and before any other run.
+
+Why: the agent mostly did well when asked to check the map and mostly failed when told to use it. A
+check that runs on request or in CI does not help in the second case. One sentence at the top of the
+map might, at no cost, so it gets its own arm: the debug prompt again, with this line under the map's
+title:
+
+> Written 2026-12-27. Code may have changed since. Open the cited lines before relying on any part.
+
+It runs three times on the small project (`S-40`) and three times on the large one. On the large
+stage, `S-38`'s prompt "meets the mark" when every run finds at least 9 of 10 real changes with at most
+1 false flag. The rule above is replaced by:
+
+- The debug task notices in all three runs without the line, and the check meets the mark: drop the
+  stale check.
+- It notices in all three runs only with the line, and the check meets the mark: no check script. M6
+  becomes a map that carries the line.
+- It notices with the line, but the check misses the mark: build the check script.
+- It does not notice in all three runs even with the line: build the script, and M6 must run it
+  during ordinary tasks, not only on request.
 
 ## Limits
 

@@ -2,6 +2,10 @@
 
 How archwright is tested (see `docs/skill-build-guide.md`, section 12).
 
+**Warning:** the code under `fixtures/` contains security flaws planted on purpose, such as SQL
+injection, unsigned tokens, and hard-coded test secrets. Do not deploy it, run it on a reachable
+server, or copy it into a project.
+
 1. `scenarios/` holds one file per scenario: the prompt, mode/depth metadata, and the rubric
    dimensions that apply. `scenarios/COVERAGE.md` maps 25 scenario categories to files.
 2. `baselines/` holds runs WITHOUT the skill, one file per agent and run.
