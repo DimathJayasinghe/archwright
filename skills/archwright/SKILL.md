@@ -39,7 +39,7 @@ Name the mode in the first line of the answer. Read `references/workflow.md` for
 | Help with a slow, costly, or failing system, or a move to the cloud | Scale-up or migration |
 | One choice made (database, queue, style) | Decide: a short decision block, no full design |
 | A plan to go live: where to host, which services fit, launch | Production plan (`references/production-planning.md`, `service-selection.md`, `edge-cases.md`) |
-| Hosting or cloud setup | Cloud mapping (`references/hosting-models.md`, `cloud-mapping.md`, `cloud-foundations.md`) |
+| Hosting or cloud setup for a system already designed or built. A new app on a named cloud is Greenfield design | Cloud mapping (`references/hosting-models.md`, `cloud-mapping.md`, `cloud-foundations.md`) |
 | A cloud bill explained | Cost review (`references/cloud-foundations.md`) |
 
 Depth: quick, standard (default), or deep, as the user asks. Quick is shorter, never skipped.
@@ -100,7 +100,7 @@ complete quick answer (with a requested technology); copy its shape. Fill every 
 | Explain | `references/review-mode.md` section 8: inspected, as-is diagram, request flows, why it is built this way |
 | Map | The file in `references/architecture-map.md` section 2. The reply names the files written, what the map does not cover, and whether the automatic check is set up |
 | Cost review | Cost drivers ranked, savings with risk, verify list |
-| Cloud mapping | Neutral design, then sections 3, 9, and 10 in full |
+| Cloud mapping | Sections 3, 9, and 10 in full, for a system the user already has or has designed. A new app is Greenfield design, with every section |
 | Feature design | Requirements served, feature sheet, state and sequence diagrams, endpoint and job cards, edge cases, decisions, tests (`references/system-blueprint.md` section 7) |
 | Production plan | The parts in section 9 of `references/production-planning.md`: requirements with numbers, how the hosting model runs this app, scored service table per role, deployment diagram, single point of failure table, failure table and edge cases, data protection table (RPO, RTO), readiness gates, go-live and cutover with rollback, operations, decision blocks |
 
