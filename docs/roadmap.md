@@ -42,7 +42,7 @@ From v1.1.0 on, this roadmap replaces that guide's milestones (section 13) and i
 | Answer length | 402 lines for a production plan, 467 for a greenfield design, one Claude Code run each | `evals/results/S-22-claude-run2.md`, `S-10-claude-run1.md` |
 | Skill loading | On rushed prompts, Claude Code and Codex CLI load the skill at least 9 times in 10 (v1.1.1: Codex 19 in 30) | `evals/results/SUMMARY.md` |
 | Automated checks on push | Tests and validator on Linux, macOS, and Windows; release build on Linux | `.github/workflows/ci.yml` |
-| Architecture map and change check | Not built | M6 and M7 below |
+| Architecture map and change check | Not built. An experiment on 2026-12-27 says to build the check | M6 and M7 below, `evals/map-kill-test.md` |
 
 `references/` paths in this file are inside `skills/archwright/`.
 
@@ -57,7 +57,7 @@ Targets marked "proposed" are suggestions until the owner confirms them.
 | G3 | The skill loads when it should | Runs that load it across 10 rushed phrasings, per tested agent | at least 9 of 10 (proposed) |
 | G4 | Quality claims are defensible | Rubric v2 with two independent blind scorers | every dimension 3 or higher out of 4 and no failed hard gate, three runs in a row (proposed; replaces the 90% target of the older checklist) |
 | G5 | Changes do not break users | Tests and validator on every push, on Linux, macOS, and Windows | always green on `main` |
-| G6 | The map tells the truth | On planted changes: changed and removed connections and new components flagged; moved or reformatted code not reported as a change | at least 9 of 10 real changes flagged, at most 1 false flag per run (proposed) |
+| G6 | A reader can see what on the map is out of date | On planted changes: rows whose cited code changed are marked, new source files are listed, moved or re-indented code is not marked | every changed cited block marked and every new source file listed, no mark for a move (proposed) |
 | G7 | A change is checked before it merges | Planted risky changes flagged with file and line | at least 9 of 10 (proposed) |
 
 G1 changed on 2026-12-26, after the first runs. Agents without the skill already found nearly every
@@ -82,8 +82,8 @@ Each milestone is done only when every "done when" line is true. Numbers are nam
 
 | Order | Work | Waits for |
 | - | - | - |
-| 1 | M6 experiment: does a plain agent already notice a stale map? | a large public backend to test on |
-| 2 | M6 build: map and stale check | the experiment saying build |
+| 1 | M6 experiment: does a plain agent already notice a stale map? | done on 2026-12-27: build |
+| 2 | M6 build: map and stale check | the owner's approval of the design below |
 | 3 | M7: change check | M6 |
 | 4 | M8: onboarding guide and threat model on the map | M6 |
 | 5 | M9: graphic export | M6 to M8 |
@@ -175,29 +175,46 @@ and public posts are the owner's actions.
 ### M6. Architecture map and stale check
 
 For the moment "I opened a backend I do not know". The skill writes a map into the repository, only
-when asked: components and connections, each citing files and lines. A later check reports cited code
-that changed or disappeared, and new code the map does not cover.
+when asked: components and connections, each citing files and lines. A check marks the rows whose
+cited code changed and lists new files that the map does not cover.
+
+What the experiment showed (`evals/map-kill-test.md`; Codex CLI only, three runs per arm, one grader):
+
+- Asked whether a map was still right on a 17,000-line backend, the agent found 7 of 10 planted
+  changes. It missed every added part.
+- Told to use the map for a bug, it noticed none of the changes in 3 runs, and was worse off than with
+  no map at all.
+- A one-line warning on the map was mostly ignored. Stale rows marked on the map were heeded in every
+  run.
+
+Design that follows:
+
+- The check writes its result into the map, so that any reader sees it, with or without the skill. It
+  is run automatically, by CI or a commit hook. An instruction to run a check is not enough.
+- The skill does not save a map unless the automatic check is set up with it. Setting it up changes the
+  user's repository, so the skill asks first.
+- A mark says "cited code changed, review this row". It does not say that the map is wrong.
+- Cited blocks are matched by content, not by line number, so an added import does not mark every row
+  below it.
+- New files are listed even when no cited line changed.
+- Before writing its own hashing, try `git diff` since the commit the map was written at.
 
 Rules:
 
 - The map stores paths, line numbers, and hashes, never code text, so it cannot copy a secret into a
   committed file.
 - The check reads only files inside the repository, refuses paths that lead outside it, and runs
-  nothing it finds there.
+  nothing it finds there. It writes only the map.
 - It starts as a mode inside `archwright`, not as a second skill.
 - Without Python the agent reads the cited lines itself and says that it checked them that way.
 
-Before any code, the experiment in `evals/map-kill-test.md` runs. If a plain agent already does the
-job, this milestone is dropped.
-
-Done when: the experiment says build, G6 is met on planted changes, runs with and without the skill
-are recorded, and skill loading (G3) is measured again.
+Done when: G6 is met on planted changes, runs with and without the skill are recorded on Codex and
+Claude Code, and skill loading (G3) is measured again.
 
 ### M7. Change check
 
 For the moment "I am about to merge this". It reports which parts of the map a change touches, what
-risk the change adds, and what to update. The user runs it on request; the stale part also runs in CI
-without a model. It also compares the change with the decisions the skill recorded.
+risk the change adds, and what to update. The user runs it on request. It also compares the change with the decisions the skill recorded.
 
 Done when: G7 is met, an example workflow runs on a test repository, and it is safe on pull requests
 from forks (read-only token, no code from the change is run).
@@ -301,5 +318,6 @@ A change is done when all of these are true:
    was given. The others are "planning something new" and "checking a change before it merges".
 7. **One skill or several.** Planned as modes inside `archwright`, because M1 requires that a clean
    install shows exactly one skill and separate skills cannot rely on each other's scripts.
-8. **How CI gets the check (M7).** The script lives in the agent's skill folder, not in the user's
-   repository. Copying it into the repository with a version, or publishing an action, are the options.
+8. **How CI and commit hooks get the check (M6).** The script lives in the agent's skill folder, not
+   in the user's repository. Copying it into the repository with a version, or publishing an action,
+   are the options.

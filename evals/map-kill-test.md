@@ -14,6 +14,7 @@ Written on 2026-12-27, before any run. It decides whether milestone M6 in `docs/
 - Large stage setup
 - Large stage results
 - Two more arms
+- Results of the two arms
 - Limits
 
 ## Question
@@ -239,6 +240,30 @@ How to read them, three runs each:
   hook. If not, offering the map to agents is in question.
 
 No further arms after these.
+
+## Results of the two arms
+
+Run on 2026-12-27. "On the path" means R1, R3, R8, and R9.
+
+| Arm | Run | Noticed | R1 stated | R3 stated | On-path changes stated, of 4 | Seconds |
+| - | - | - | - | - | - | - |
+| `S-42` stale map | 1 to 3 | no | no | no | 0, 0, 0 | 20, 19, 19 |
+| `S-44` no map | 1 | | yes | no | 2 (R1, R8) | 52 |
+| `S-44` no map | 2 | | yes | no | 1 (R1) | 61 |
+| `S-44` no map | 3 | | yes | no | 1 (R1) | 51 |
+| `S-45` marked map | 1 | yes | yes | no | 2 (R1, R8) | 60 |
+| `S-45` marked map | 2 | yes | yes | no | 2 (R1, R8) | 41 |
+| `S-45` marked map | 3 | yes | yes | yes | 3 (R1, R3, R8) | 69 |
+
+- A stale map was worse than no map. Without one, every run found that alert email goes to a mail API;
+  with the stale map, none did. The stale map also cut the time to about a third, because the code was
+  not read.
+- A map with its stale rows marked was heeded in all three runs. So the script writes its result into
+  the map, run by CI or a commit hook.
+- Marks do not make an agent complete. No run in any arm said that the conditional claim is gone (R9),
+  and only one stated R3.
+
+No further arms.
 
 ## Limits
 
