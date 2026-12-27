@@ -29,7 +29,8 @@ Known limitations:
 - A review is not exhaustive. Read it as a strong first pass, not as proof that nothing else is wrong.
 - Codex CLI often skips the bundled scripts, and it did not run the answer checker in any test run.
 - Without Python the agent adds score totals by hand, and can get one wrong.
-- Codex CLI loaded the skill on 25 of 30 short requests that did not name it. Name it if it does not.
+- On short requests that did not name the skill, Codex CLI loaded v1.2.0 22 of 30 times. Name the
+  skill if it does not load.
 
 See `docs/roadmap.md` and `docs/findings-register.md` for what else remains open.
 
@@ -68,7 +69,7 @@ Given a requirement, a scope, or an existing codebase, an agent with this skill 
     activity, state, data model, deployment, timeline), decision records, production plan, edge
     cases, runbooks, and one file per feature.
 
-On the main branch but not in a release yet: **keep a map of the codebase** in the repository, each
+Not in v1.2.0, planned for the next release: **keep a map of the codebase** in the repository, each
 part citing files and lines, with a script that marks the rows whose cited code has changed. It does
 not notice changes in lines that no row cites. Ask, for example, "save an architecture map of this
 repo".

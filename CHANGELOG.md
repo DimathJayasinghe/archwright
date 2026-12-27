@@ -14,6 +14,8 @@ Known limitations (details in `evals/map-check.md`):
 - A change in lines that no row cites is not noticed, and an unmarked row is not verified.
 - With the CI step and no hook, a change that touches cited lines or adds a source file fails the
   check until someone runs `mark` and commits the map.
+- The 29 of 30 loading figure under v1.2.0 was measured on the prompts used to tune the description.
+  On untuned prompts, Codex CLI loaded v1.2.0 22 of 30 times and this version 25 of 30.
 
 ## v1.2.0 (2026-12-27), review a backend you already have
 

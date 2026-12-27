@@ -462,7 +462,8 @@ runs that open it. The goal is 9 in 10.
 | 10 prompts not used for tuning | Codex, 1 round | 6 of 10 | 10 of 10 |
 | 10 prompts not used for tuning | Claude, 1 round | not run | 9 of 10 |
 
-The goal is met for both agents. The untuned prompts are in `evals/loading-prompts-holdout.json`.
+The goal was met for both agents in these runs. The later measurement below does not meet it for
+Codex. The untuned prompts are in `evals/loading-prompts-holdout.json`.
 The rushed `S-09` prompt, which `gpt-6-luna` skipped in 3 of 3 runs at v1.1.0, now loads the skill in
 3 of 3.
 

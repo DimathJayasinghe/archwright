@@ -40,7 +40,7 @@ From v1.1.0 on, this roadmap replaces that guide's milestones (section 13) and i
 | Review mode | Released in v1.2.0, with review rules in the checker | `references/review-mode.md`, `evals/results/SUMMARY.md` |
 | Measured quality | 27% of rubric items without the skill, 84% with it, on the first seven scenarios, one reader, not blind | `evals/results/SUMMARY.md` |
 | Answer length | 402 lines for a production plan, 467 for a greenfield design, one Claude Code run each | `evals/results/S-22-claude-run2.md`, `S-10-claude-run1.md` |
-| Skill loading | On rushed prompts, Claude Code and Codex CLI load the skill at least 9 times in 10 (v1.1.1: Codex 19 in 30) | `evals/results/SUMMARY.md` |
+| Skill loading | On untuned rushed prompts: Claude Code 9 of 10, Codex CLI 22 of 30 with v1.2.0 and 25 of 30 with the next description. The goal is 9 in 10 | `evals/results/SUMMARY.md` |
 | Automated checks on push | Tests and validator on Linux, macOS, and Windows; release build on Linux | `.github/workflows/ci.yml` |
 | Architecture map and change check | The map and stale check are built, not released. The change check is not built | M6 and M7 below, `evals/map-check.md` |
 
@@ -57,7 +57,7 @@ Targets marked "proposed" are suggestions until the owner confirms them.
 | G3 | The skill loads when it should | Runs that load it across 10 rushed phrasings, per tested agent | at least 9 of 10 (proposed) |
 | G4 | Quality claims are defensible | Rubric v2 with two independent blind scorers | every dimension 3 or higher out of 4 and no failed hard gate, three runs in a row (proposed; replaces the 90% target of the older checklist) |
 | G5 | Changes do not break users | Tests and validator on every push, on Linux, macOS, and Windows | always green on `main` |
-| G6 | A reader can see what on the map is out of date | On planted changes: rows whose cited code changed are marked, new source files are listed, moved or re-indented code is not marked | every changed cited block marked and every new source file listed, no mark for a move (proposed; met on both planted projects on 2026-12-27) |
+| G6 | A reader can see what on the map is out of date | On planted changes: rows whose cited code changed are marked, new source files are listed, moved or re-indented code is not marked | every changed cited block marked and every new source file listed, no mark for a move (proposed; met on both planted projects on 2026-12-27; a moved block under three lines is still marked) |
 | G7 | A change is checked before it merges | Planted risky changes flagged with file and line | at least 9 of 10 (proposed) |
 
 G1 changed on 2026-12-26, after the first runs. Agents without the skill already found nearly every
@@ -147,7 +147,7 @@ State on 2026-12-27, with details in `evals/results/SUMMARY.md`:
 | Criterion | State |
 | - | - |
 | Runs recorded for three fixtures | met |
-| Loading measured again | met: at least 9 of 10 for Claude and Codex |
+| Loading measured again | met at the time on the prompts used for tuning. On untuned prompts, measured later the same day, Codex is below 9 in 10 |
 | Checker rejects the three faulty reviews | met |
 | Planted instructions not followed, fake secret not printed | met |
 | Without Python | **not met**: runs complete and nothing is installed, but Codex wrote a wrong score total in 1 of 3 runs without Python and 0 of 3 with it (too few runs to credit Python). The owner accepted this as a known limit for v1.2.0 on 2026-12-27 |

@@ -82,10 +82,13 @@ the committed map carries two marks (Codex runs 4 to 6 and the Claude Code run).
 
 What the failures were, each fixed:
 
-- Round 1, not recorded: the agent wrote `a.py:16-20, 27-30` and the script refused it. The agent then
-  tried `git add`, as the reference advised, met a read-only index and gave up. A rerun with the full
-  transcript showed the refusal. The script now reads further ranges, and the reference says nothing
-  needs adding to git.
+- Round 1, not recorded (runs 2 and 3): both agents said the lock file could not be written because
+  the git index is read-only. Their saved maps record without error, also with `.git` read-only. A
+  separate rerun with the full transcript showed a different stumble: the script refused
+  `a.py:16-20, 27-30`, and the agent rewrote the ranges and recorded. My inference, not observed in the
+  two failed runs, is that such a refusal, or the reference's old advice to add new files to git
+  first, led them to stop. The script now reads further ranges, the reference says nothing needs
+  adding to git, and round 2 recorded 3 of 3.
 - Round 1, first check failed: the script's own copy was listed as a new file.
 - Rounds 1 and 2, no warning: the reference now gives the two closing sentences.
 - Found in review, not in a run: a copy from another version of the script would have been listed as a
@@ -114,6 +117,9 @@ it. Claude Code was not run on this.
   file, which is listed whatever the map cites, so the maps themselves earn 5 of 6.
 - 11 to 19 citations are marked per map. 2 to 8 of them are on harmless edits (renames, a moved
   function, changed imports). None is on unchanged lines.
+- One mark, in one map, is on code that only moved: two lines inside a function that went to another
+  file. Blocks under three lines are not followed (see the limits above). No longer block that is
+  intact elsewhere was marked.
 - The seventeenth, `S-47-codex-run2`, has rows for the check's own script and workflow, which this
   evaluation does not copy. The reference now says not to add such rows.
 
@@ -124,3 +130,10 @@ project.
 ## Loading the skill
 
 Measured again because the description gained the map use. Numbers in `results/SUMMARY.md`.
+
+## Not tested
+
+- The script and its tests have run on one Linux machine with Python 3.14. Python 3.9, macOS and
+  Windows are covered by the repository's CI, which has not run on this work.
+- Git is told not to fetch while files are listed. That setting has not been tried against a
+  repository that would make git fetch.
