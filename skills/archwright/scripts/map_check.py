@@ -9,8 +9,9 @@
                                                 or a new file listed in the map
 
 A citation is `path:line` or `path:first-last` in backticks, relative to --root (default: the current
-folder); several may share one pair of backticks, separated by commas. Anything that looks like a
-citation but cannot be read is reported, never skipped. Hashes and the list of known files go into MAP's name with .lock.json; no code text is kept.
+folder); several may share one pair of backticks, separated by commas, and a further range without a
+path belongs to the file before it. Anything that looks like a citation but cannot be read is
+reported, never skipped. Hashes and the list of known files go into MAP's name with .lock.json; no code text is kept.
 Exit codes: 0 nothing to do; 1 rows or files to review (mark) or marks out of date (check); 2 error.
 
 Runs no program from the project and calls git only to list tracked files. Needs Python 3.9 or later
@@ -38,6 +39,7 @@ UNCHECKED = " **UNCHECKED: not recorded yet**"
 BANNER = "> Checked by a script against the current code."
 SPAN = re.compile(r"`([^`]*)`")
 CITE = re.compile(r"([^\s:,`]+):(\d+)(?:-(\d+))?")
+RANGE = re.compile(r"\d+(?:-\d+)?")
 FENCE = re.compile(r"^\s*(```|~~~)")
 
 SOURCE_EXTENSIONS = set((
@@ -58,6 +60,7 @@ BUILD_FOLDERS = {"dist", "build", "target", "coverage", "__pycache__", "venv"}
 SAFE_NAME = re.compile(r"[\w.@+\[\]()/-]{1,160}")
 MAX_BYTES = 1_000_000
 LISTED_NEW_FILES = 20
+OWN_NAME = "map_check.py"
 # A shorter block is too common to prove that the same code now lives in another file.
 CROSS_FILE_MINIMUM = 3
 
@@ -90,14 +93,14 @@ def find_git(root: str):
     return None
 
 
-def tracked_files(root: str) -> list[str]:
+def git_files(root: str, *which: str) -> list[str]:
     git = find_git(root)
     if not git:
         return []
     # A repository's own settings can name programs that git would run: a file watcher
     # (core.fsmonitor), hooks, or a transport used to fetch a missing object. All are switched off.
     command = [git, "-C", root, "-c", "core.fsmonitor=false", "-c", f"core.hooksPath={os.devnull}",
-               "ls-files", "-z"]
+               "ls-files", "-z", *which]
     environment = dict(os.environ, GIT_OPTIONAL_LOCKS="0", GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="")
     try:
         output = subprocess.run(command, capture_output=True, check=True, env=environment).stdout
@@ -114,6 +117,15 @@ def walked_files(root: str) -> list[str]:
         found += [os.path.relpath(os.path.join(folder, name), root).replace(os.sep, "/")
                   for name in files]
     return found
+
+
+def is_own_copy(path: str) -> bool:
+    """A project keeps a copy of this script for its CI. That copy is not part of its architecture."""
+    try:
+        with open(path, "rb") as other, open(__file__, "rb") as own:
+            return other.read(MAX_BYTES) == own.read(MAX_BYTES)
+    except OSError:
+        return False
 
 
 def significant(lines: list[str], first: int, last: int) -> list[tuple[int, str]]:
@@ -164,7 +176,11 @@ def make_cite(path: str, first: int, last: int) -> str:
 class Repository:
     def __init__(self, root: str):
         self.root = os.path.realpath(root)
-        self.files = set(tracked_files(self.root) or walked_files(self.root))
+        tracked = git_files(self.root)
+        self.files = set(tracked or walked_files(self.root))
+        # Present but not committed, and not ignored: known when recording, so that the files of a
+        # setup made just before are not reported as new on the first run after the commit.
+        self.uncommitted = set(git_files(self.root, "--others", "--exclude-standard")) if tracked else set()
         self._lines = {}
 
     def problem(self, name: str):
@@ -202,16 +218,17 @@ class Repository:
             return None
         return data.decode("utf-8-sig", "replace").replace("\r\n", "\n").split("\n")
 
-    def source_files(self) -> list[str]:
+    def source_files(self, uncommitted: bool = False) -> list[str]:
         """Files worth listing on a map: code and configuration, not tests or other people's code."""
         found = []
-        for name in sorted(self.files):
+        for name in sorted(self.files | self.uncommitted if uncommitted else self.files):
             *folders, base = name.split("/")
             if set(folders) & (THIRD_PARTY | TEST_FOLDERS) or TEST_NAME.search(base) or MINIFIED.search(base):
                 continue
             if base not in SOURCE_NAMES and os.path.splitext(base)[1].lower() not in SOURCE_EXTENSIONS:
                 continue
-            if os.path.isfile(os.path.join(self.root, name)):
+            path = os.path.join(self.root, name)
+            if os.path.isfile(path) and not (base == OWN_NAME and is_own_copy(path)):
                 found.append(name)
         return found
 
@@ -271,6 +288,19 @@ def mentions(text: str) -> list[str]:
     return [match.group(0) for match in CITE.finditer(text) if looks_like_file(match.group(1))]
 
 
+def span_cites(inner: str):
+    """The full citations in one pair of backticks, or None when it cannot be read."""
+    found = []
+    for item in (part.strip() for part in inner.split(",")):
+        if CITE.fullmatch(item):
+            found.append(item)
+        elif found and RANGE.fullmatch(item):
+            found.append(f"{found[-1].rpartition(':')[0]}:{item}")
+        else:
+            return None
+    return found
+
+
 def cites_in(line: str) -> list[str]:
     """The citations on one line. One that cannot be read is returned too, as text that no lock entry
     matches, so that it is reported instead of passing as checked."""
@@ -279,11 +309,7 @@ def cites_in(line: str) -> list[str]:
         inner = match.group(1)
         if not mentions(inner):
             continue
-        items = [item.strip() for item in inner.split(",")]
-        if all(CITE.fullmatch(item) for item in items):
-            found += items
-        else:
-            found.append(inner)
+        found += span_cites(inner) or [inner]
     return found + [f"unquoted {mention}" for mention in mentions(SPAN.sub(" ", line))]
 
 
@@ -300,9 +326,12 @@ def cited_lines(lines: list[str]):
 
 
 def rewrite(line: str, moved: dict) -> str:
+    """Point citations of moved blocks at their new lines. Other citations are left as written."""
     def inside_backticks(span):
-        return "`" + re.sub(r"[^\s,]+", lambda token: moved.get(token.group(0), token.group(0)),
-                            span.group(1)) + "`"
+        cites = span_cites(span.group(1))
+        if not cites or not any(cite in moved for cite in cites):
+            return span.group(0)
+        return "`" + ", ".join(moved.get(cite, cite) for cite in cites) + "`"
     return SPAN.sub(inside_backticks, line)
 
 
@@ -499,7 +528,7 @@ def stamp(repo: Repository, document: Map, ignore: list[str]) -> int:
             problems.append(str(error))
     if problems:
         raise MapError("these citations cannot be recorded:\n  " + "\n  ".join(problems))
-    files = repo.source_files()
+    files = repo.source_files(uncommitted=True)
     ignore = [entry.replace("\\", "/").strip("/") for entry in ignore]
     lock = {"cites": entries, "files": files, "ignore": ignore}
     write_file(document.lock_path, lock_text(lock).encode("utf-8"))

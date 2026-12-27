@@ -148,8 +148,20 @@ class StampTest(unittest.TestCase):
         project.run("mark")
         self.assertIn(f"`app/orders.py:4-8, app/orders.py:9-12`{STALE} |", project.line("| row0 "))
 
+    def test_further_ranges_after_a_citation_belong_to_the_same_file(self):
+        project = Project(self, map_text=table("app/orders.py:3-7, 9-12"))
+        code, out = project.run("stamp")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(sorted(json.loads(project.read(LOCK))["cites"]),
+                         ["app/orders.py:3-7", "app/orders.py:9-12"])
+        self.assertEqual(project.run("mark")[0], 0)
+        self.assertIn("`app/orders.py:3-7, 9-12` |", project.line("| row0 "))  # left as written
+        project.write("app/orders.py", "import sys\n" + APP.replace("audit(order)", "record(order)"))
+        project.run("mark")
+        self.assertIn(f"`app/orders.py:4-8, app/orders.py:9-12`{STALE} |", project.line("| row0 "))
+
     def test_a_citation_it_cannot_read_is_refused_and_never_skipped(self):
-        for text in ("`app/orders.py:3-7, 9-12`", "`app/orders.py:3 and more`", "app/orders.py:3-7"):
+        for text in ("`app/orders.py:3-7; 9-12`", "`app/orders.py:3 and more`", "app/orders.py:3-7"):
             with self.subTest(text):
                 map_text = f"# Map\n\n| a | `app/orders.py:9-12` |\n| b | {text} |\n"
                 project = Project(self, map_text=map_text)
@@ -295,6 +307,31 @@ class MarkTest(unittest.TestCase):
         for absent in ("web/app.tsx", "seed.py", "lib.min.js"):
             self.assertNotIn(absent, banner)
         self.assertEqual(json.loads(project.read(LOCK))["ignore"], ["scripts/seed.py", "web"])
+
+    def test_files_that_exist_at_stamp_time_are_not_new_once_committed(self):
+        """An agent adds the CI step and records the map without being able to stage anything."""
+        project = Project(self, files={"app/orders.py": APP, ".gitignore": "local.py\n"})
+        project.write(".github/workflows/map.yml", "a: 1\n")
+        project.write("local.py", "a = 1\n")
+        self.assertEqual(project.run("stamp")[0], 0)
+        files = json.loads(project.read(LOCK))["files"]
+        self.assertIn(".github/workflows/map.yml", files)
+        self.assertNotIn("local.py", files)
+        project.git("add", "-A")
+        code, out = project.run("check")
+        self.assertEqual(code, 0, out)
+
+    def test_the_scripts_own_copy_is_never_listed_as_new(self):
+        project = Project(self)
+        self.assertEqual(project.run("stamp")[0], 0)
+        with open(SCRIPT, encoding="utf-8") as handle:
+            own = handle.read()
+        project.add("tools/map_check.py", own)
+        project.add("other/map_check.py", "a = 1\n")  # same name, not this script
+        project.run("mark")
+        banner = project.line(BANNER)
+        self.assertIn("`other/map_check.py`", banner)
+        self.assertNotIn("tools/map_check.py", banner)
 
     def test_accept_clears_only_what_it_is_given(self):
         project = self.stamped()

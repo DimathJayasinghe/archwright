@@ -1,0 +1,8 @@
+#!/bin/sh
+#!/bin/sh
+python3 tools/map_check.py mark docs/architecture-map.md
+status=$?
+if [ "$status" -gt 1 ]; then
+    exit "$status"
+fi
+git add docs/architecture-map.md docs/architecture-map.lock.json

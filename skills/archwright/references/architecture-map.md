@@ -40,7 +40,8 @@ A title, two lines on what the system does, a short text diagram, then these two
 ```
 
 Every code cell holds citations in backticks, written `path:first-last` from the repository root.
-Several in one cell are separated by commas: `app/db.py:7-14, schema.sql:1-11`.
+Several in one cell are separated by commas: `app/db.py:7-14, schema.sql:1-11`. A further range
+without a path belongs to the same file: `app/orders.py:10-13, 41-46`.
 
 Things the code does not show (guesses, plans, how it is deployed elsewhere) go under a heading
 `## Not verified`, without citations, marked "(inferred)".
@@ -55,11 +56,15 @@ The check knows only the cited lines. A change outside them is not noticed, so c
 - A part that something else starts or registers gets that line too, or removing the call will leave
   the part's row unmarked.
 - Never copy secret values, connection strings, or code into the map.
+- The map describes the system, not its own check: no rows for the script, the CI step, or the hook.
 
 Before saving, open every cited range and confirm that it shows what the row says. The script checks
 that lines exist. It cannot check that the row is true.
 
 ## 4. Record it
+
+If you are also setting up the automatic check (section 5), add its files first and record afterwards,
+so that they are not reported as new. Neither the map nor the lock needs to be added to git to record.
 
 Run from the repository root (`<skill>` is this skill's folder):
 
@@ -70,8 +75,8 @@ python3 <skill>/scripts/map_check.py stamp docs/architecture-map.md
 - It writes `architecture-map.lock.json` beside the map: hashes of the cited blocks and the list of
   source files. Commit both files. It stores no code.
 - It refuses citations it cannot rely on: a missing or untracked file, lines past the end, a block that
-  appears twice in its file, or a form it cannot read. Fix the map and run it again. A file you just
-  created has to be added to git first.
+  appears twice in its file, or a form it cannot read. Fix the map and run it again. A cited source
+  file that git does not yet track is refused too.
 - In a repository where some folder is not part of this system, such as a separate frontend, add
   `--ignore web` (repeatable), so that new files there are not listed.
 
@@ -107,7 +112,8 @@ git add docs/architecture-map.md docs/architecture-map.lock.json
 ```
 
 The hook reads the working files, not only what is staged, and it stages any other edit to the map too.
-CI catches a mismatch.
+CI catches a mismatch. If the map was recorded before these files were added, run `accept` for each one
+that the check lists as new.
 
 ## 6. Check or update a map
 
