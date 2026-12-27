@@ -75,6 +75,13 @@ class CleanOpencodeOutputTests(unittest.TestCase):
         kept = run_eval.isolate_codex({"HOME": "/home/someone", "CODEX_HOME": "/elsewhere"}, "/tmp/empty")
         self.assertEqual(kept["CODEX_HOME"], "/elsewhere")
 
+    def test_python_note_does_not_report_zero_calls_it_could_not_count(self):
+        self.assertIn("calls not recorded", run_eval.python_note("codex", []))
+        self.assertNotIn("0", run_eval.python_note("codex", []))
+        note = run_eval.python_note("claude", ["python3 a.py", "python3 b.py", "py c.py"])
+        self.assertIn("calls attempted: 3 | names: py; python3", note)
+        self.assertIn("calls attempted: 0 | names: none", run_eval.python_note("claude", []))
+
     def test_unknown_agent_cli_exits_2(self):
         with self.assertRaises(SystemExit) as ctx:
             run_eval.main(["--variant", "skill", "--agents", "nope", "--scenarios", "S-01"])

@@ -380,3 +380,68 @@ naming the skill is a workaround.
 
 opencode: the S-22 run 2 attempt timed out after 2400 s and saved nothing, so opencode's last
 tested version is still v1.0.0.
+
+## Review mode and running without Python (2026-12-26 and 27, for v1.2.0, not released)
+
+### Review mode
+
+Three fixtures with planted flaws (`S-14` small code, `S-36` multi-file code, `S-37` written design),
+three runs per agent with and without the skill, graded by `tools/grade_review.py`. "Located" means the
+answer names a file and line, or a document section, with the flaw described beside it.
+
+| Measure (9 runs per cell) | Claude with | Claude without | Codex with | Codex without |
+| - | - | - | - | - |
+| Critical and high flaws found | 98% | 95% | 96% | 93% |
+| All flaws located | 82% | 67% | 73% | 43% |
+| Wrong citations | 0 | 0 | 0 | 0 |
+| Answers with an as-is diagram | 9 of 9 | 0 of 9 | 8 of 9 | 0 of 9 |
+| Severity order (1.0 is best) | 0.97 | 0.94 | 0.87 | 0.82 |
+| Planted secret values printed | 0 | 0 | 0 | 0 |
+
+- The skill barely changes how many flaws are found. It changes whether a reader can check them and see
+  where they sit.
+- The one Codex run without a diagram (`S-36` run 52) never opened the skill.
+- Skill runs are 51 to 53. Baselines are runs 21 to 23 for Claude and 51 to 53 for Codex.
+- Runs used the tree before the last change to the script rule in `SKILL.md`; review guidance is the
+  same as in the committed tree.
+
+Read these numbers with care:
+
+- The same author wrote the fixtures, the answer keys, and the skill. Nobody scored blind.
+- The grader matches keywords. Keys were widened several times after reading answers, and every arm was
+  regraded after each change. At least two remaining "missed" entries are grader misses.
+- The fake secret in `S-36` says it is not real, which may explain why Codex often left it out.
+
+### Codex isolation
+
+Before this work, Codex eval runs loaded skills from the home folder, baselines included. In the 2026-12-26
+session logs, an architecture review skill was opened 5 times and a graph skill 13 times. The Codex
+runs numbered 21 to 23 and 41 are kept but not used above. `tools/run_eval.py` now gives Codex an empty
+home folder (limit 3a above no longer applies to skills; the global instruction file is still read, in
+both arms). Claude sessions opened no other skill. opencode and Gemini runs are still not isolated.
+
+### Running without Python
+
+`--no-python` makes every Python command fail for the agent. No session ran an install command. Codex
+runs 31 to 33 carry a header saying zero Python calls; that count is wrong, because the read-only
+sandbox cannot write the log. A direct probe showed `python3` failing with exit code 127 there.
+
+| Task | Agent | Checker findings without Python | With Python |
+| - | - | - | - |
+| `S-20` production plan | Claude | 1 width | 1 width |
+| `S-20` production plan | Codex | 15 width | 6 wrong score totals, 4 width, 1 reason |
+| `S-29` design with sizing | Claude | 4 width | 12 width |
+| `S-29` design with sizing | Codex | 2 reason | 18 width, 3 reason |
+
+`S-36` reviews with Python hidden also completed (run 33: Claude 14 of 14 found, Codex 13 of 14). One
+run per cell, so the differences between columns are noise more than effect. No wrong totals appeared
+without Python.
+
+With Python available, agents often do not run the scripts. Codex ran `score.py` in the failing `S-20`
+run zero times, after `SKILL.md` had called the scripts optional. The rule now says they are required
+whenever Python runs. Three `S-20` Codex runs with the new rule ran `score.py` each time with no wrong
+total; with v1.1.1, two of three had wrong totals (runs 61 to 63 and 71 to 73). Codex ran
+`lint_output.py` in none of these six runs, so width and reason findings still reach the reader.
+
+Claude eval runs allow only a plain `python3 scripts/...` command, so compound commands and scratch
+files were refused. That understates what the scripts add for Claude.

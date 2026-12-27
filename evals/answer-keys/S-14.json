@@ -28,7 +28,8 @@
       "to": "row = db.execute(f",
       "keywords": [
         [
-          "injection"
+          "injection",
+          "untrusted input"
         ]
       ]
     },

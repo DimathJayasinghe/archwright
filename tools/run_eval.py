@@ -210,6 +210,14 @@ def isolate_codex(env: dict, empty_home: str) -> dict:
     return dict(env, HOME=empty_home, CODEX_HOME=codex_home)
 
 
+def python_note(agent: str, calls: list[str]) -> str:
+    """Header line for a run with Python hidden. Codex runs read-only, so its calls cannot be logged."""
+    if agent == "codex":
+        return "<!-- python hidden | calls not recorded: the sandbox is read-only -->\n"
+    tried = "; ".join(sorted({call.split()[0] for call in calls})) or "none"
+    return f"<!-- python hidden | calls attempted: {len(calls)} | names: {tried} -->\n"
+
+
 def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int,
             skill_src: str = SKILL_SRC, no_python: bool = False) -> str:
     prompt = load_prompt(scenario)
@@ -268,8 +276,7 @@ def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int,
     metadata = build_metadata(scenario, agent, variant, run, prompt, code, elapsed, model, skill_src)
     header = build_header(metadata, prompt)
     if no_python:
-        tried = "; ".join(sorted({call.split()[0] for call in calls})) or "none"
-        header += f"<!-- python hidden | calls attempted: {len(calls)} | names: {tried} -->\n"
+        header += python_note(agent, calls)
     with open(out_path, "w", encoding="utf-8") as handle:
         handle.write(header + answer.strip() + "\n")
     return f"{os.path.relpath(out_path, ROOT)} (exit {code}, {elapsed:.0f}s, {len(answer)} chars)"
