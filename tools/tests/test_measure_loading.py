@@ -45,12 +45,18 @@ class OpenedSkillTest(unittest.TestCase):
 
 class PromptSetTest(unittest.TestCase):
     def test_ten_prompts_with_real_fixtures_that_never_name_the_skill(self):
-        cases = M.load_cases()
-        self.assertEqual(len(cases), 10)
-        for case in cases:
-            self.assertNotIn("archwright", case["prompt"].lower())
-            if case["fixture"]:
-                self.assertTrue(os.path.isdir(os.path.join(ROOT, case["fixture"])), case["fixture"])
+        for name in ("loading-prompts.json", "loading-prompts-holdout.json"):
+            cases = M.load_cases(os.path.join(ROOT, "evals", name))
+            self.assertEqual(len(cases), 10, name)
+            for case in cases:
+                self.assertNotIn("archwright", case["prompt"].lower())
+                if case["fixture"]:
+                    self.assertTrue(os.path.isdir(os.path.join(ROOT, case["fixture"])), case["fixture"])
+
+    def test_the_holdout_repeats_no_prompt(self):
+        first = {c["prompt"] for c in M.load_cases()}
+        holdout = M.load_cases(os.path.join(ROOT, "evals", "loading-prompts-holdout.json"))
+        self.assertEqual(first & {c["prompt"] for c in holdout}, set())
 
 
 if __name__ == "__main__":

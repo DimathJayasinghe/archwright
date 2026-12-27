@@ -2,7 +2,8 @@
 """Count how often an agent opens the skill for short, rushed requests.
 
 Usage:
-    python3 tools/measure_loading.py --agent claude|codex [--skill-src DIR] [--jobs 3] [--timeout 300]
+    python3 tools/measure_loading.py --agent claude|codex [--skill-src DIR] [--prompts FILE] [--jobs 3]
+        [--timeout 300]
 
 Each prompt in evals/loading-prompts.json runs once in a temporary copy of its fixture with the skill
 installed. A run is stopped as soon as the agent opens the skill, so loaded runs cost very little.
@@ -26,8 +27,11 @@ import run_eval
 SKILL_FILE = "archwright/SKILL.md"
 
 
-def load_cases() -> list[dict]:
-    with open(os.path.join(run_eval.ROOT, "evals", "loading-prompts.json"), encoding="utf-8") as handle:
+DEFAULT_PROMPTS = os.path.join(run_eval.ROOT, "evals", "loading-prompts.json")
+
+
+def load_cases(path: str = DEFAULT_PROMPTS) -> list[dict]:
+    with open(path, encoding="utf-8") as handle:
         return json.load(handle)
 
 
@@ -110,10 +114,11 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--agent", choices=["claude", "codex"], required=True)
     parser.add_argument("--skill-src", default=run_eval.SKILL_SRC)
+    parser.add_argument("--prompts", default=DEFAULT_PROMPTS)
     parser.add_argument("--jobs", type=int, default=3)
     parser.add_argument("--timeout", type=int, default=300)
     args = parser.parse_args(argv)
-    cases = load_cases()
+    cases = load_cases(args.prompts)
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         results = list(pool.map(lambda c: run_case(args.agent, c, args.skill_src, args.timeout), cases))
     for case, result in zip(cases, results):

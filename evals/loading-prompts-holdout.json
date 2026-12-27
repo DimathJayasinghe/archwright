@@ -1,0 +1,12 @@
+[
+  {"fixture": "evals/fixtures/notes-api", "prompt": "is this safe to ship? be brief"},
+  {"fixture": "evals/fixtures/repair-desk", "prompt": "something feels off in this service, take a look"},
+  {"fixture": "evals/fixtures/repair-desk", "prompt": "give me the picture of how requests move through this"},
+  {"fixture": "evals/fixtures/meal-orders", "prompt": "poke holes in our lunch ordering plan, quickly"},
+  {"fixture": "evals/fixtures/notes-api", "prompt": "new dev here, walk me through this repo's moving parts"},
+  {"fixture": null, "prompt": "we need to store user uploads, where should they go"},
+  {"fixture": null, "prompt": "queue or cron for sending reminders? pick one"},
+  {"fixture": null, "prompt": "our postgres is maxed out, help"},
+  {"fixture": null, "prompt": "sketch a backend for a gym check-in app"},
+  {"fixture": "evals/fixtures/repair-desk", "prompt": "what breaks if we get 100x the users next month?"}
+]
