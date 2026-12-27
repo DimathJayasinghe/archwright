@@ -36,7 +36,7 @@ VERSION = "1.2.0"
 
 STALE = " **STALE: cited code changed**"
 UNCHECKED = " **UNCHECKED: not recorded yet**"
-BANNER = "> Checked by a script against the current code."
+BANNER = "> Marked by a script."
 SPAN = re.compile(r"`([^`]*)`")
 CITE = re.compile(r"([^\s:,`]+):(\d+)(?:-(\d+))?")
 RANGE = re.compile(r"\d+(?:-\d+)?")
@@ -379,7 +379,7 @@ def set_banner(lines: list[str], banner: str) -> list[str]:
 def banner_text(stale: int, unchecked: int, new_files: list[str]) -> str:
     if not (stale or unchecked or new_files):
         return ""
-    text = f"{BANNER} Rows marked STALE cite code that changed since this map was written."
+    text = f"{BANNER} Rows marked STALE cite code that changed after they were recorded."
     if unchecked:
         text += " Rows marked UNCHECKED have not been recorded."
     if new_files:
@@ -426,7 +426,11 @@ class Map:
             raise MapError(f"no lock file at {shown(self.lock_path)}; run stamp first")
         try:
             lock = json.loads(text)
-            if lock["version"] != 1 or not isinstance(lock["cites"], dict) \
+            version = lock["version"]
+            if isinstance(version, int) and version > 1:
+                raise MapError(f"{shown(self.lock_path)} was written by a newer version of map_check.py; "
+                               "replace this copy of the script with that one")
+            if version != 1 or not isinstance(lock["cites"], dict) \
                     or not isinstance(lock["files"], list) \
                     or not all(isinstance(name, str) for name in lock["files"] + lock.get("ignore", [])):
                 raise ValueError("unknown format")

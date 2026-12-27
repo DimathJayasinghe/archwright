@@ -59,7 +59,7 @@ def main(source: str) -> int:
         # A row is found by any part of its old citation list, since unchanged parts may move.
         missed = [cites for cites in expected
                   if not any(part in row for part in cites.split(", ") for row in rows)]
-        banner = next((line for line in lines if line.startswith("> Checked by a script")), "")
+        banner = next((line for line in lines if line.startswith("> Marked by a script")), "")
         unlisted = [name for name in mk.NEW_FILES if f"`{name}`" not in banner]
         followed = any(f"`{MOVED}:" in line and "**STALE" not in line for line in lines)
         print(f"\nrows marked: {len(rows)}, expected: {len(expected)}, expected but not found: {missed}")

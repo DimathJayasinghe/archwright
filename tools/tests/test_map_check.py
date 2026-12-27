@@ -14,7 +14,7 @@ MAP = "docs/architecture-map.md"
 LOCK = "docs/architecture-map.lock.json"
 STALE = " **STALE: cited code changed**"
 UNCHECKED = " **UNCHECKED: not recorded yet**"
-BANNER = "> Checked by a script against the current code."
+BANNER = "> Marked by a script."
 
 APP = """import os
 
@@ -346,6 +346,23 @@ class MarkTest(unittest.TestCase):
         result = subprocess.run([sys.executable, "-I", older_copy, "check", MAP], cwd=project.root,
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_the_banner_claims_nothing_about_the_code_as_it_is_now(self):
+        """It stays in the file after the run that wrote it, when nothing may be checking any more."""
+        project = self.stamped()
+        project.write("app/orders.py", APP.replace("notify(order)", "log(order)"))
+        project.run("mark")
+        banner = project.line(BANNER)
+        self.assertNotIn("current code", banner)
+        self.assertIn("changed after they were recorded", banner)
+
+    def test_a_lock_from_a_newer_script_asks_for_a_newer_script(self):
+        project = self.stamped()
+        project.write(LOCK, project.read(LOCK).replace('"version": 1', '"version": 2'))
+        code, out = project.run("check")
+        self.assertEqual(code, 2, out)
+        self.assertIn("newer version of map_check.py", out)
+        self.assertNotIn("restore", out)
 
     def test_accept_clears_only_what_it_is_given(self):
         project = self.stamped()
