@@ -1,4 +1,5 @@
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -151,6 +152,34 @@ class WritingScenarioTest(unittest.TestCase):
             put(".git/index", "g")
             put(".last-message.txt", "x")
             self.assertEqual(run_eval.changed_files(tmp, before), ["app.py", "docs/map.md"])
+
+    def test_the_answer_file_is_kept_where_a_writing_agent_cannot_reach(self):
+        folder = run_eval.private_folder()
+        self.addCleanup(shutil.rmtree, folder, ignore_errors=True)
+        self.assertNotEqual(os.path.commonpath([os.path.realpath(folder), os.path.realpath(tempfile.gettempdir())]),
+                            os.path.realpath(tempfile.gettempdir()))
+
+    def test_only_a_regular_file_is_read_back(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            secret, link = os.path.join(tmp, "secret"), os.path.join(tmp, "answer")
+            with open(secret, "w", encoding="utf-8") as handle:
+                handle.write("token")
+            self.assertEqual(run_eval.read_regular_file(secret), "token")
+            try:
+                os.symlink(secret, link)
+            except (OSError, NotImplementedError):
+                self.skipTest("symbolic links are not available")
+            self.assertEqual(run_eval.read_regular_file(link), "")
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "no named pipes here")
+    def test_a_pipe_or_a_huge_file_cannot_stall_the_snapshot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            os.mkfifo(os.path.join(tmp, "pipe"))
+            with open(os.path.join(tmp, "big"), "wb") as handle:
+                handle.truncate(run_eval.MAX_SAVED_BYTES + 1)
+            found = run_eval.snapshot(tmp)
+            self.assertNotIn("pipe", found)
+            self.assertEqual(found["big"], f"size:{run_eval.MAX_SAVED_BYTES + 1}")
 
 
 if __name__ == "__main__":

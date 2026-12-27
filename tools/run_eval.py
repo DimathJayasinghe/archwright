@@ -21,6 +21,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -60,6 +61,34 @@ RUN_FILES = {".last-message.txt", "opencode.json"}
 MAX_SAVED_BYTES = 200_000
 
 
+def private_folder() -> str:
+    """A folder a writing agent cannot reach: its sandbox may write to the work folder and to /tmp."""
+    base = os.environ.get("XDG_CACHE_HOME") or os.path.join(os.path.expanduser("~"), ".cache")
+    base = os.path.join(base, "archwright-eval")
+    os.makedirs(base, mode=0o700, exist_ok=True)
+    return tempfile.mkdtemp(prefix="run-", dir=base)
+
+
+def is_regular(path: str) -> bool:
+    try:
+        return stat.S_ISREG(os.lstat(path).st_mode)
+    except OSError:
+        return False
+
+
+def read_regular_file(path: str) -> str:
+    """The text of a plain file. Nothing for a link, a pipe, or a missing file, so that an agent
+    cannot make the runner copy some other file into a committed result."""
+    if not is_regular(path):
+        return ""
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    try:
+        with os.fdopen(os.open(path, flags), encoding="utf-8", errors="replace") as handle:
+            return handle.read()
+    except OSError:
+        return ""
+
+
 def snapshot(workdir: str) -> dict:
     """Relative path to content hash for every file the agent could have written."""
     found = {}
@@ -68,9 +97,10 @@ def snapshot(workdir: str) -> dict:
         for name in files:
             path = os.path.join(folder, name)
             relative = os.path.relpath(path, workdir).replace(os.sep, "/")
-            if relative in RUN_FILES or os.path.islink(path):
+            if relative in RUN_FILES or not is_regular(path):
                 continue
-            found[relative] = em.sha256_file(path)
+            size = os.lstat(path).st_size
+            found[relative] = f"size:{size}" if size > MAX_SAVED_BYTES else em.sha256_file(path)
     return found
 
 
@@ -82,7 +112,7 @@ def save_changed(workdir: str, names: list, destination: str) -> None:
     shutil.rmtree(destination, ignore_errors=True)
     for name in names:
         source = os.path.join(workdir, name)
-        if os.path.getsize(source) > MAX_SAVED_BYTES:
+        if not is_regular(source) or os.lstat(source).st_size > MAX_SAVED_BYTES:
             continue
         target = os.path.join(destination, name)
         os.makedirs(os.path.dirname(target), exist_ok=True)
@@ -287,7 +317,8 @@ def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int,
                 dest = os.path.join(workdir, folder, "archwright")
                 shutil.copytree(skill_src, dest, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         prepare_workdir(agent, workdir)
-        last_file = os.path.join(workdir, ".last-message.txt")
+        private = private_folder()
+        last_file = os.path.join(private, "last-message.txt")
         env = dict(os.environ, GEMINI_CLI_TRUST_WORKSPACE="true")
         empty_home = None
         if agent == "codex":
@@ -314,8 +345,8 @@ def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int,
         elif agent in ("cursor", "antigravity", "claude"):
             answer = ANSI_RE.sub("", stdout)
         if agent == "codex" and os.path.exists(last_file):
-            with open(last_file, encoding="utf-8") as handle:
-                answer = handle.read()
+            answer = read_regular_file(last_file)
+        shutil.rmtree(private, ignore_errors=True)
         elapsed = time.time() - started
         written = changed_files(workdir, before) if writes else []
         if writes and code == 0:
@@ -324,9 +355,7 @@ def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int,
             shutil.rmtree(empty_home, ignore_errors=True)
         calls = []
         if python_log:
-            if os.path.exists(python_log):
-                with open(python_log, encoding="utf-8") as handle:
-                    calls = handle.read().splitlines()
+            calls = read_regular_file(python_log).splitlines()
             shutil.rmtree(os.path.dirname(python_log), ignore_errors=True)
     if code != 0 or not answer.strip():
         raise RuntimeError(f"{agent} failed for {scenario} (exit {code}); nothing saved. "
