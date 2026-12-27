@@ -40,10 +40,14 @@ DEFAULT_WEIGHTS = (Decimal("3"), Decimal("2"), Decimal("2"), Decimal("1.5"), Dec
 WEIGHT_SUM = Decimal("10")
 TOTAL_PLACES = Decimal("0.1")
 TOTAL_TOLERANCE = Decimal("0.05") + Decimal("0.000000001")
+# Some tables show the sum before the total ("15 + 8 + ... 41.5" or "5x3 + 4x2 + ... = 41.5").
+_TERM = r"\d+(?:\.\d+)?(?:\s*[x*\u00d7]\s*\d+(?:\.\d+)?)?"
+_WORKING = r"(?:" + _TERM + r"(?:\s*\+\s*" + _TERM + r")+(?:\s*=\s*\|?\s*|\s*\|\s*|\s+))?"
 _SCORE_ROW = re.compile(
     r"(?<=[\s|])"
     + r"(?:\s*\|\s*|\s+)".join([r"([1-5])"] * 6)
-    + r"\s*\|?\s*(\d+(?:\.\d+)?)(?![\d.])"
+    + r"\s*\|?\s*" + _WORKING
+    + r"(\d+(?:\.\d+)?)(?![\d.])(?!\s*(?:[+*\u00d7]|x\s*\d))"
 )
 _WEIGHT_WORDS = ("fit", "ops", "rel", "cost", "lock", "team")
 _WEIGHT_NUMBER = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"

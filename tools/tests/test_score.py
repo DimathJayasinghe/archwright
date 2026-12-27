@@ -1,4 +1,5 @@
 import json
+import re
 import os
 import subprocess
 import sys
@@ -107,6 +108,29 @@ class ScoreTests(unittest.TestCase):
                 "Managed    5 4 4 4 4 5  41.5 chosen\n")
         issues = S.verify_text(text)
         self.assertEqual([i.code for i in issues], ["SCORE_MATH"])
+
+    def test_verify_reads_the_total_after_a_working_column(self):
+        head = "weights: fit 3, ops 2, rel 2, cost 1.5, lock 0.5, team 1\n"
+        right = ("Containers   5 4 4 3 4 4  15 + 8 + 8 + 4.5 + 2 + 4   41.5  chosen\n"
+                 "| Functions | 3 | 5 | 4 | 4 | 2 | 3 | 3x3 + 5x2 + 4x2 + 4x1.5 + 2x0.5 + 3x1 = 37.0 |\n")
+        self.assertEqual(S.verify_text(head + right), [])
+        wrong = "Containers   5 4 4 3 4 4  15 + 8 + 8 + 4.5 + 2 + 4   40.0\n"
+        self.assertEqual([i.code for i in S.verify_text(head + wrong)], ["SCORE_MATH"])
+        for unfinished in ("15 + 8 + 8", "15 + 8 + 8 + 4.5 + 2 + 10", "15 + 8 + 8 + 4.5 + 2 + 4.5"):
+            self.assertEqual(S.verify_text(head + f"Containers   5 4 4 3 4 4  {unfinished}\n"), [], unfinished)
+
+    def test_the_by_hand_table_in_the_reference_is_correct_and_checkable(self):
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                            "skills", "archwright", "references", "service-selection.md")
+        with open(path, encoding="utf-8") as handle:
+            section = handle.read().split("## 4.")[1].split("## 5.")[0]
+        table = next(b for b in re.findall(r"```text\n(.*?)```", section, re.S) if " Sum " in b)
+        rows = [line for line in table.split("\n") if re.search(r"(?:\s+[1-5]){6}\s", line)]
+        self.assertEqual(len(rows), 2)
+        for row in rows:
+            self.assertRegex(row, r"(?:\d+(?:\.\d+)? \+ ){5}\d")
+        self.assertEqual(S.verify_text(table), [])
+        self.assertEqual([i.code for i in S.verify_text(table.replace("34.5", "33.5"))], ["SCORE_MATH"])
 
     def test_verify_catches_wrong_rank_order(self):
         text = ("weights: fit 3, ops 2, rel 2, cost 1.5, lock 0.5, team 1\n"
