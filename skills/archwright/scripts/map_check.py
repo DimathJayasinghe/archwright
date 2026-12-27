@@ -8,7 +8,8 @@
                                                 or a new file listed in the map
 
 A citation is `path:line` or `path:first-last` in backticks, relative to --root (default: the current
-folder). Hashes and the list of known files go into MAP's name with .lock.json; no code text is kept.
+folder); several may share one pair of backticks, separated by commas. Anything that looks like a
+citation but cannot be read is reported, never skipped. Hashes and the list of known files go into MAP's name with .lock.json; no code text is kept.
 Exit codes: 0 nothing to do; 1 rows or files to review (mark) or marks out of date (check); 2 error.
 
 Runs no program from the project and calls git only to list tracked files. Needs Python 3.9 or later
@@ -24,7 +25,6 @@ import hashlib
 import json
 import os
 import re
-import shutil
 import stat
 import subprocess
 import sys
@@ -35,7 +35,8 @@ VERSION = "1.2.0"
 STALE = " **STALE: cited code changed**"
 UNCHECKED = " **UNCHECKED: not recorded yet**"
 BANNER = "> Checked by a script against the current code."
-CITE = re.compile(r"`([^`\s:]+):(\d+)(?:-(\d+))?`")
+SPAN = re.compile(r"`([^`]*)`")
+CITE = re.compile(r"([^\s:,`]+):(\d+)(?:-(\d+))?")
 FENCE = re.compile(r"^\s*(```|~~~)")
 
 SOURCE_EXTENSIONS = set((
@@ -43,13 +44,16 @@ SOURCE_EXTENSIONS = set((
     ".swift .ex .exs .erl .clj .c .h .cc .cpp .hpp .sql .sh .bash .ps1 .yml .yaml .toml .tf .hcl "
     ".proto .graphql .gql .prisma").split())
 SOURCE_NAMES = {"Dockerfile", "Makefile", "Procfile", "Jenkinsfile", "Caddyfile"}
+# What a citation may end in. A host and port such as `db.internal:5432` ends in none of these.
+CITED_EXTENSIONS = SOURCE_EXTENSIONS | set(
+    ".json .ini .cfg .conf .xml .html .md .txt .gradle .properties .mod .lock".split())
 THIRD_PARTY = {"node_modules", "vendor"}
 TEST_FOLDERS = {"test", "tests", "__tests__", "spec", "testdata", "fixtures"}
 TEST_NAME = re.compile(r"^test_|^tests?\.\w+$|_test\.\w+$|_spec\.\w+$|\.(test|spec)\.\w+$")
 # Only used when git cannot list the files.
 BUILD_FOLDERS = {"dist", "build", "target", "coverage", "__pycache__", "venv"}
 # File names go into a document that agents read, so names that could carry text are not printed.
-SAFE_NAME = re.compile(r"^[\w.@+\[\]()/-]{1,160}$")
+SAFE_NAME = re.compile(r"[\w.@+\[\]()/-]{1,160}")
 MAX_BYTES = 1_000_000
 LISTED_NEW_FILES = 20
 # A shorter block is too common to prove that the same code now lives in another file.
@@ -61,7 +65,7 @@ class MapError(Exception):
 
 
 def shown(name: str) -> str:
-    return name if SAFE_NAME.match(name.replace(":", "")) else ascii(name)
+    return name if SAFE_NAME.fullmatch(name.replace(":", "")) else ascii(name)
 
 
 def inside(path: str, root: str) -> bool:
@@ -71,16 +75,30 @@ def inside(path: str, root: str) -> bool:
         return False
 
 
+def find_git(root: str):
+    """git from an absolute PATH entry, never one that sits in the project or the current folder."""
+    avoid = (root, os.path.realpath(os.getcwd()))
+    names = ("git.exe", "git") if os.name == "nt" else ("git",)
+    for folder in os.environ.get("PATH", "").split(os.pathsep):
+        for name in names if os.path.isabs(folder) else ():
+            candidate = os.path.join(folder, name)
+            if os.path.isfile(candidate) and os.access(candidate, os.X_OK) \
+                    and not any(inside(os.path.realpath(candidate), base) for base in avoid):
+                return candidate
+    return None
+
+
 def tracked_files(root: str) -> list[str]:
-    git = shutil.which("git")
-    # On Windows a program in the current folder can shadow the real one.
-    if not git or inside(os.path.realpath(git), root):
+    git = find_git(root)
+    if not git:
         return []
-    # core.fsmonitor names a program in the repository's own settings that listing would run.
-    command = [git, "-C", root, "-c", "core.fsmonitor=false", "ls-files", "-z"]
+    # A repository's own settings can name programs that git would run: a file watcher
+    # (core.fsmonitor), hooks, or a transport used to fetch a missing object. All are switched off.
+    command = [git, "-C", root, "-c", "core.fsmonitor=false", "-c", f"core.hooksPath={os.devnull}",
+               "ls-files", "-z"]
+    environment = dict(os.environ, GIT_OPTIONAL_LOCKS="0", GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="")
     try:
-        output = subprocess.run(command, capture_output=True, check=True,
-                                env=dict(os.environ, GIT_OPTIONAL_LOCKS="0")).stdout
+        output = subprocess.run(command, capture_output=True, check=True, env=environment).stdout
     except (OSError, subprocess.CalledProcessError):
         return []
     return [name.decode("utf-8", "surrogateescape") for name in output.split(b"\0") if name]
@@ -197,6 +215,9 @@ class Repository:
 
     def record(self, cite: str) -> dict:
         """The lock entry for a citation as the code is now. Raises when it cannot be relied on."""
+        if not CITE.fullmatch(cite):
+            raise MapError(f"{ascii(cite)}: write each citation as `path:first-last` in backticks, "
+                           "separated by commas")
         path, first, last = split_cite(cite)
         problem = self.problem(path)
         if problem:
@@ -228,11 +249,40 @@ class Repository:
             if found:
                 return ("moved", make_cite(path, *found[0])) if len(found) == 1 else ("stale", cite)
         if entry["lines"] >= CROSS_FILE_MINIMUM and not entry.get("twin"):
-            hits = [(other, place) for other in self.source_files() if other != path
+            # The new path is written into the map, so only a plain file name is followed.
+            hits = [(other, place) for other in self.source_files()
+                    if other != path and SAFE_NAME.fullmatch(other)
                     for place in places(self.lines(other) or [], entry)]
             if len(hits) == 1:
                 return "moved", make_cite(hits[0][0], *hits[0][1])
         return "stale", cite
+
+
+def looks_like_file(path: str) -> bool:
+    """Tell `app/a.py:3` from an address such as `redis:6379`."""
+    base = path.rsplit("/", 1)[-1]
+    return "/" in path or base in SOURCE_NAMES or base.startswith(".") \
+        or os.path.splitext(base)[1].lower() in CITED_EXTENSIONS
+
+
+def mentions(text: str) -> list[str]:
+    return [match.group(0) for match in CITE.finditer(text) if looks_like_file(match.group(1))]
+
+
+def cites_in(line: str) -> list[str]:
+    """The citations on one line. One that cannot be read is returned too, as text that no lock entry
+    matches, so that it is reported instead of passing as checked."""
+    found = []
+    for match in SPAN.finditer(line):
+        inner = match.group(1)
+        if not mentions(inner):
+            continue
+        items = [item.strip() for item in inner.split(",")]
+        if all(CITE.fullmatch(item) for item in items):
+            found += items
+        else:
+            found.append(inner)
+    return found + [f"unquoted {mention}" for mention in mentions(SPAN.sub(" ", line))]
 
 
 def cited_lines(lines: list[str]):
@@ -242,17 +292,16 @@ def cited_lines(lines: list[str]):
         if FENCE.match(line):
             fenced = not fenced
         elif not fenced and not line.startswith(BANNER):
-            cites = [match.group(0)[1:-1] for match in CITE.finditer(line)
-                     if looks_like_file(match.group(1))]
+            cites = cites_in(line)
             if cites:
                 yield index, cites
 
 
-def looks_like_file(path: str) -> bool:
-    """Tell `app/a.py:3` from an address such as `redis:6379`."""
-    base = path.rsplit("/", 1)[-1]
-    return "/" in path or base in SOURCE_NAMES or os.path.splitext(base)[1] != "" \
-        or base.startswith(".")
+def rewrite(line: str, moved: dict) -> str:
+    def inside_backticks(span):
+        return "`" + re.sub(r"[^\s,]+", lambda token: moved.get(token.group(0), token.group(0)),
+                            span.group(1)) + "`"
+    return SPAN.sub(inside_backticks, line)
 
 
 def all_cites(lines: list[str]) -> list[str]:
@@ -298,7 +347,7 @@ def banner_text(stale: int, unchecked: int, new_files: list[str]) -> str:
     if unchecked:
         text += " Rows marked UNCHECKED have not been recorded."
     if new_files:
-        safe = [name for name in new_files if SAFE_NAME.match(name)]
+        safe = [name for name in new_files if SAFE_NAME.fullmatch(name)]
         listed = [f"`{name}`" for name in safe[:LISTED_NEW_FILES]]
         if len(safe) > LISTED_NEW_FILES:
             listed.append(f"{len(safe) - LISTED_NEW_FILES} more")
@@ -396,8 +445,7 @@ class Review:
         self.unchecked = [cite for cite in cites if results[cite][0] == "unchecked"]
         self.moved = {cite: new for cite, (status, new) in results.items() if status == "moved"}
         for index, found in list(cited_lines(plain)):
-            line = CITE.sub(lambda m: f"`{self.moved.get(m.group(0)[1:-1], m.group(0)[1:-1])}`",
-                            plain[index])
+            line = rewrite(plain[index], self.moved)
             states = {results[cite][0] for cite in found}
             if "stale" in states:
                 line = add_mark(line, STALE)

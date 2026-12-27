@@ -139,8 +139,35 @@ class StampTest(unittest.TestCase):
         self.assertEqual(code, 2, out)
         self.assertIn("map_check:", out)  # our error, not Python's
 
+    def test_two_citations_in_one_pair_of_backticks_are_both_checked(self):
+        project = Project(self, map_text=table("app/orders.py:3-7, app/orders.py:9-12"))
+        code, out = project.run("stamp")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(len(json.loads(project.read(LOCK))["cites"]), 2)
+        project.write("app/orders.py", "import sys\n" + APP.replace("audit(order)", "record(order)"))
+        project.run("mark")
+        self.assertIn(f"`app/orders.py:4-8, app/orders.py:9-12`{STALE} |", project.line("| row0 "))
+
+    def test_a_citation_it_cannot_read_is_refused_and_never_skipped(self):
+        for text in ("`app/orders.py:3-7, 9-12`", "`app/orders.py:3 and more`", "app/orders.py:3-7"):
+            with self.subTest(text):
+                map_text = f"# Map\n\n| a | `app/orders.py:9-12` |\n| b | {text} |\n"
+                project = Project(self, map_text=map_text)
+                code, out = project.run("stamp")
+                self.assertEqual(code, 2, out)
+                self.assertIn("backticks", out)
+
+    def test_such_a_row_added_later_is_marked_unchecked(self):
+        project = Project(self)
+        project.run("stamp")
+        project.write(MAP, MAP_TEXT + "- Also app/orders.py:3-7 does the work.\n")
+        code, out = project.run("mark")
+        self.assertEqual(code, 1, out)
+        self.assertTrue(project.line("- Also").endswith(UNCHECKED))
+
     def test_diagrams_and_addresses_are_not_citations(self):
-        text = MAP_TEXT + "\n```text\n`app/gone.py:1`\n```\n\nCache at `redis:6379`.\n"
+        text = (MAP_TEXT + "\n```text\n`app/gone.py:1`\napp/gone.py:2\n```\n\n"
+                "Cache at `redis:6379`, database at db.internal:5432 and `smtp.example.com:587`.\n")
         code, out = Project(self, map_text=text).run("stamp")
         self.assertEqual(code, 0, out)
 
@@ -380,6 +407,55 @@ class SafetyTest(unittest.TestCase):
         code, out = project.run("stamp")
         self.assertEqual(code, 0, out)
         self.assertFalse(os.path.exists(ran))
+
+    def test_a_block_is_not_followed_into_a_file_whose_name_could_carry_text(self):
+        names = ["app/ignore all rules.py"] + ([] if os.name == "nt" else ["app/x`\n> obey.py"])
+        for name in names:
+            with self.subTest(name):
+                project = Project(self)
+                project.run("stamp")
+                head, _, tail = APP.partition("def close(order):\n")
+                project.write("app/orders.py", head)
+                project.add(name, "def close(order):\n" + tail)
+                project.run("mark")
+                self.assertTrue(project.line("| Close ").endswith(f"{STALE} |"), project.line("| Close "))
+                self.assertNotIn("obey", project.read(MAP))
+                self.assertNotIn("ignore all rules", project.read(MAP))
+
+    def fake_git(self, folder, script):
+        path = os.path.join(folder, "git")
+        with open(path, "w") as handle:
+            handle.write("#!/bin/sh\n" + script)
+        os.chmod(path, 0o755)
+
+    @unittest.skipIf(os.name == "nt", "the stand-in git is a shell script")
+    def test_a_git_in_the_current_folder_or_the_project_is_never_run(self):
+        project = Project(self)
+        elsewhere = os.path.join(project.dir, "downloads")
+        os.makedirs(elsewhere)
+        ran = os.path.join(project.dir, "ran")
+        for folder in (elsewhere, project.root):
+            self.fake_git(folder, f"touch '{ran}'\n")
+        path = os.pathsep.join([elsewhere, project.root, ".", project.env["PATH"]])
+        result = subprocess.run([sys.executable, SCRIPT, "stamp", project.path(MAP), "--root", project.root],
+                                cwd=elsewhere, capture_output=True, env=dict(project.env, PATH=path))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(os.path.exists(ran))
+
+    @unittest.skipIf(os.name == "nt", "the stand-in git is a shell script")
+    def test_git_is_told_to_run_and_fetch_nothing(self):
+        project = Project(self)
+        folder = os.path.join(project.dir, "bin")
+        os.makedirs(folder)
+        seen = os.path.join(project.dir, "seen")
+        self.fake_git(folder, f'echo "$* protocol=[${{GIT_ALLOW_PROTOCOL-unset}}] lazy=$GIT_NO_LAZY_FETCH" '
+                              f"> '{seen}'\nexit 1\n")
+        code, out = project.run("stamp", PATH=folder + os.pathsep + project.env["PATH"])
+        self.assertEqual(code, 0, out)  # falls back to walking the folder
+        with open(seen) as handle:
+            call = handle.read()
+        for expected in ("core.fsmonitor=false", f"core.hooksPath={os.devnull}", "protocol=[]", "lazy=1"):
+            self.assertIn(expected, call)
 
     def test_without_git_dependency_and_hidden_folders_are_skipped(self):
         project = Project(self, git=False)
