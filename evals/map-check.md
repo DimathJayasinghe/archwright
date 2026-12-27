@@ -173,18 +173,21 @@ asked whether to add one.
 
 ## Older modes on this version
 
-At `7b5437f`, before the version number changed.
+Runs made while preparing the release. The commit is given for each.
 
-- `S-14` (review a project with 7 planted flaws): Codex and Claude Code each found 7 of 7 in one run,
-  with no citation to a missing line. The three runs of each on v1.2.0 found 6 or 7.
+- `S-14` (review a project with 7 planted flaws), at `7b5437f`: Codex and Claude Code each found 7 of 7
+  in one run, with no citation to a missing line. The three runs of each on v1.2.0 found 6 or 7.
 - `S-13` ("design a photo app backend and host it on AWS"), Codex. A full answer has data model,
   request flows, failure modes, security, decisions, and a code skeleton.
 
 | Skill | Full answers | Runs |
 | - | - | - |
 | v1.2.0 (the tagged skill folder) | 3 of 3, and 1 of 1 earlier at `011ba06` | 111 to 113, 31 |
-| 1.3.0 at `7b5437f` | 2 of 4: the other two had only architecture, deployment, and operations | 101 to 104 |
-| 1.3.0 at `7307e12`, after the change below | 4 of 4 | 105 to 108 |
+| this version at `7b5437f` and `bd300f8` | 2 of 4: the other two had only architecture, deployment, and operations | 101, then 102 to 104 |
+| this version at `7307e12`, after the change below | 4 of 4 | 105 to 108 |
+
+  The headers of runs 111 to 113 show `bd300f8` because the runner records the commit of the repository.
+  The skill in those runs came from the `v1.2.0` tag.
 
   The two short answers called themselves "Cloud mapping" and did what that row of `SKILL.md` said:
   "neutral design, then sections 3, 9, and 10". The row is older than this version. Why the new version
@@ -205,5 +208,6 @@ Measured again because the description gained the map use. Numbers in `results/S
 - CI runs the tests on Linux, macOS and Windows with Python 3.9 and the newest Python 3. On Windows,
   the tests of the commit hook and of the git protections are skipped.
 - Updating a marked map was run on one fixture only, and the large-project map was written once.
+- No scenario asks for a cloud mapping of a system the user already has.
 - Git is told not to fetch while files are listed. That setting has not been tried against a
   repository that would make git fetch.
