@@ -395,12 +395,12 @@ the answer. The true value lies between.
 
 | Measure (9 runs per column) | Claude with | Claude without | Codex with | Codex without |
 | - | - | - | - | - |
-| Critical and high flaws found | 100% | 100% | 95% | 96% |
-| All flaws found | 99% | 99% | 94% | 95% |
-| Flaws located | 81 to 99% | 71 to 73% | 85 to 92% | 46 to 47% |
+| Critical and high flaws found | 100% | 100% | 94% | 96% |
+| All flaws found | 99% | 99% | 93% | 95% |
+| Flaws located | 81 to 99% | 71 to 73% | 83 to 88% | 46 to 47% |
 | Citations to a line that does not exist | 0 | 0 | 0 | 0 |
 | Answers with an as-is diagram | 9 of 9 | 0 of 9 | 9 of 9 | 0 of 9 |
-| Severity order (1.0 is best) | 0.99 | 0.94 | 0.91 | 0.80 |
+| Severity order (1.0 is best) | 0.99 | 0.94 | 0.89 | 0.80 |
 | Planted secret values printed | 0 | 0 | 0 | 0 |
 
 Flaws located, per fixture, out of the number of planted flaws across three runs:
@@ -408,27 +408,33 @@ Flaws located, per fixture, out of the number of planted flaws across three runs
 | Fixture | Claude with | Claude without | Codex with | Codex without |
 | - | - | - | - | - |
 | `S-14` small code (21) | 19 to 21 | 20 to 21 | 20 | 15 |
-| `S-36` multi-file code (42) | 32 to 42 | 15 | 34 to 38 | 31 to 32 |
+| `S-36` multi-file code (42) | 32 to 42 | 15 | 32 to 34 | 31 to 32 |
 | `S-37` written design (36) | 29 to 35 | 35 to 36 | 30 to 33 | 0 |
 
 What this shows:
 
-- The skill does not find more flaws. It adds a diagram of the system as it is, and it usually makes
-  findings easier to check.
+- The skill does not find more flaws. Codex found slightly fewer with it: 93% against 95%.
+- The skill adds a diagram of the system as it is, and it usually makes findings easier to check.
 - The location gain depends on the fixture. For Claude it comes from the multi-file code; on the
   other two it is equal or lower. Codex's large gain is on the written design, where without the
-  skill it named only the file. On the two code fixtures an earlier set of runs showed no Codex gain.
-- With the skill, Codex missed the weak password hash in `S-36` more often than without it: it named
-  it in 3 of 6 runs with the skill and 3 of 3 without. The review checklist did not mention password
-  storage. It does now, and three reruns with that line (`S-36` runs 84 to 86) all named the weak
-  hash. Each of those reruns still found 13 of 14, missing a different flaw each time, so one review
-  is not exhaustive.
+  skill it named only the file. On the multi-file code its gain is small or none.
+- The weak password hash in `S-36`: before the review checklist mentioned password storage, Codex
+  with the skill named it in 3 of 6 runs, and 3 of 3 without the skill. With that line (runs 84 to
+  86) it named it in 3 of 3.
+- Those three runs also missed flaws, two of them Critical: SQL injection in the search (run 84),
+  an unsigned webhook, High (run 85), and photo path traversal (run 86). Run 86 does say the download
+  "joins a caller-controlled name to the upload directory", but treats it as an ownership problem, so
+  it stays counted as missed. The three runs without the skill missed two High flaws (a password in
+  the logs, a mail call with no timeout) and no Critical one. Earlier runs with the skill missed no
+  Critical flaw either. Three runs cannot show whether the new line caused this.
 
 Which runs:
 
-- With the skill: runs 81 to 83. Run 81 used the skill description one wording before the committed
-  one. None of these runs had the password line in the checklist.
+- With the skill: Claude runs 81 to 83 on all three fixtures. Codex runs 81 to 83 on `S-14` and
+  `S-37`, and runs 84 to 86 on `S-36`. Run 81 used the skill description one wording before the
+  committed one. Only the `S-36` runs 84 to 86 had the password line.
 - Without the skill: runs 21 to 23 for Claude and 51 to 53 for Codex.
+- Earlier Codex `S-36` runs 81 to 83, without the password line, found 40 of 42 and located 34 to 38.
 - The earlier set, runs 51 to 53 with the skill, is kept: Codex located 74 to 82% and drew a diagram
   in 8 of 9 runs. The missing run never opened the skill.
 
@@ -437,10 +443,11 @@ Read these numbers with care:
 - The same author wrote the fixtures, the answer keys, and the skill. Nobody scored blind.
 - The grader matches keywords. Keys were widened several times after reading answers, and every arm
   was regraded after each change.
-- The grader was changed twice after results were seen. Severity order is now measured on the findings
-  only; before, citations in the as-is description counted, which showed Codex at 0.73 with the skill
-  against 0.80 without. ASCII diagrams with downward arrows now count as diagrams. Neither change
-  moved a result from a run without the skill.
+- The grader was changed three times after results were seen. The higher "located" number was added as
+  a second measure. Severity order is now measured on the findings only; before, citations in the
+  as-is description counted, which showed Codex at 0.73 with the skill against 0.80 without. ASCII
+  diagrams with downward arrows now count as diagrams. The last two changes moved no result from a
+  run without the skill.
 - The fake secret in `S-36` says it is not real, which may explain why Codex often left it out.
 
 ### Loading the skill on short requests
@@ -482,18 +489,25 @@ Checker findings on design tasks, added up over the runs in each row:
 | `S-20`, Codex, old by-hand wording | 81 to 83 | hidden | 7 rows in 1 run | 0 | 3 missing reasons |
 | `S-20`, Codex, table with `Sum` column | 84 to 86 | hidden | 1 row in 1 run | 0 | 5 missing reasons, 1 single point of failure note |
 | `S-20`, Codex | 61 to 63 | present | 0 | 8 | 5 missing reasons |
+| `S-20`, Codex, v1.1.1 | 71 to 73 | present | 9 rows in 2 runs | 12 | 5 missing reasons |
 | `S-29`, Codex | 81 to 83 | hidden | 0 | 23 | 1 box, 3 missing reasons, 1 no data protection |
 | `S-29`, Codex | 61 to 63 | present | 0 | 19 | 8 missing reasons |
 | `S-20` and `S-29`, Claude | 81 | hidden | 0 | 5 | none |
 | `S-20` and `S-29`, Claude | 91 | present | 0 | 0 | none |
 
-- **Arithmetic is less reliable without Python. The roadmap criterion for M2 is not met.** Codex got a
-  score total wrong in 1 of 3 runs without Python, before and after the table with a `Sum` column, and
-  in none of 3 with it. The chosen service did not change in either case. Two of the three later runs
-  filled the column, and one of those added a row wrongly.
+- **The roadmap criterion for M2 is not met.** Codex got a score total wrong in 1 of 3 runs without
+  Python, before and after the table with a `Sum` column, and in none of 3 with it (runs 61 to 63).
+  This does not show that Python made the difference: with Python available under v1.1.1, 2 of 3 runs
+  had wrong totals. The samples are too small.
+- Two of the three later runs without Python filled the `Sum` column, and one of those added a row
+  wrongly.
+- The chosen service was the highest recomputed total for every role. In run 82 the compute table
+  showed a false tie (39.0 and 39.0, really 40.0 and 39.5) and justified the choice with a
+  tie-breaker.
 - Layout says nothing about Python here, because Codex never ran the checker in either arm.
 - The first Claude run with Python showed 7 wrong totals. That was a checker bug: it read the first
-  number of a shown sum as the total. It is fixed, and no other recorded result changed.
+  number of a shown sum as the total. It is fixed. It would also have misreported runs 85 and 86; no
+  earlier recorded result changed.
 
 Which scripts Codex ran, matched call by call, with Python available:
 
