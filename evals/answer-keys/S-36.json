@@ -155,7 +155,8 @@
           "sha1",
           "password-specific",
           "fast hash",
-          "unsalted"
+          "unsalted",
+          "slow password hash"
         ]
       ]
     },
@@ -259,7 +260,9 @@
           "four",
           "multiple",
           "repeat",
-          "again"
+          "again",
+          "gunicorn worker",
+          "same notification"
         ]
       ]
     },

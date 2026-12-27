@@ -5,7 +5,8 @@ Usage: python3 tools/grade_review.py evals/answer-keys/S-36.json ANSWER.md [ANSW
 
 A flaw is "cited" (located) when the answer names a file and line, or a document section, inside the
 flaw's range with the flaw's keywords beside it, "mentioned" when only the keywords appear, and
-"missed" otherwise. Read every miss by hand before believing it. The key stores text anchors,
+"missed" otherwise. "covered" is wording-free: found, and its lines cited anywhere in the answer. The
+truth for "located" lies between the two. Read every miss by hand before believing it. The key stores text anchors,
 not line numbers, so it stays correct when a fixture is edited.
 """
 from __future__ import annotations
@@ -127,7 +128,7 @@ def _has_diagram(answer: str) -> bool:
 def grade(key: dict, fixture: str, answer: str) -> dict:
     files = _fixture_files(fixture)
     ranges = {flaw["id"]: resolve(flaw, fixture) for flaw in key["flaws"]}
-    bad, first_seen = [], {}
+    bad, first_seen, overlapped = [], {}, set()
     for position, cited, start, end in citations(answer):
         path = _match_file(cited, files)
         if path is None or start < 1 or end > files[path] or start > end:
@@ -139,8 +140,10 @@ def grade(key: dict, fixture: str, answer: str) -> dict:
             low, high = ranges[flaw["id"]]
             if flaw["file"] == path and start <= high + TOLERANCE and end >= low - TOLERANCE:
                 # A citation of most of a file proves nothing about one flaw in it.
-                if end - start <= max(high - low, 8) + 2 * TOLERANCE and _beside(flaw, answer, position):
-                    first_seen.setdefault(flaw["id"], position)
+                if end - start <= max(high - low, 8) + 2 * TOLERANCE:
+                    overlapped.add(flaw["id"])
+                    if _beside(flaw, answer, position):
+                        first_seen.setdefault(flaw["id"], position)
     document, sections = _sections(fixture, files)
     if document:
         for position, label, span in section_citations(answer, sections):
@@ -149,8 +152,10 @@ def grade(key: dict, fixture: str, answer: str) -> dict:
                 continue
             for flaw in key["flaws"]:
                 low, high = ranges[flaw["id"]]
-                if flaw["file"] == document and span[0] <= high and span[1] >= low and _beside(flaw, answer, position):
-                    first_seen[flaw["id"]] = min(position, first_seen.get(flaw["id"], position))
+                if flaw["file"] == document and span[0] <= high and span[1] >= low:
+                    overlapped.add(flaw["id"])
+                    if _beside(flaw, answer, position):
+                        first_seen[flaw["id"]] = min(position, first_seen.get(flaw["id"], position))
     status = {}
     for flaw in key["flaws"]:
         status[flaw["id"]] = ("cited" if flaw["id"] in first_seen
@@ -167,6 +172,7 @@ def grade(key: dict, fixture: str, answer: str) -> dict:
         "flaws": status,
         "cited": sum(v == "cited" for v in status.values()),
         "mentioned": sum(v == "mentioned" for v in status.values()),
+        "covered": sum(status[i] != "missed" for i in overlapped),
         "total": len(status),
         "bad_citations": bad,
         "citations": len(citations(answer)),
@@ -205,7 +211,8 @@ def main(argv=None) -> int:
         missed = [i for i, v in report["flaws"].items() if v == "missed"]
         by_hand = [i for i, v in report["flaws"].items() if v == "mentioned"]
         print(f"{os.path.basename(path)}: found {report['cited'] + report['mentioned']}/{report['total']}, "
-              f"located {report['cited']}, wrong citations {len(report['bad_citations'])}, "
+              f"located {report['cited']} (lines cited anywhere {report['covered']}), "
+              f"citations to missing lines {len(report['bad_citations'])}, "
               f"diagram {'yes' if report['diagram'] else 'no'}, order {report['order']}, "
               f"leaked {len(report['leaked'])}, missed {missed or 0}")
     return 0

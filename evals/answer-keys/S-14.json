@@ -29,7 +29,10 @@
       "keywords": [
         [
           "injection",
-          "untrusted input"
+          "untrusted input",
+          "injectable",
+          "into the sql",
+          "interpolates the"
         ]
       ]
     },
@@ -79,7 +82,9 @@
         [
           "timeout",
           "block",
-          "synchron"
+          "synchron",
+          "breaks note creation",
+          "waits for the webhook"
         ]
       ]
     },
@@ -114,7 +119,8 @@
           "per note",
           "query per",
           "one query",
-          "per-note"
+          "per-note",
+          "1 + 500"
         ]
       ]
     }

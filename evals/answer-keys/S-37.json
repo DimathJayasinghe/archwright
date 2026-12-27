@@ -67,7 +67,8 @@
       "keywords": [
         [
           "shared",
-          "one password"
+          "one password",
+          "password printed"
         ],
         [
           "admin",
@@ -93,7 +94,11 @@
           "inside the request",
           "out of the order request",
           "hold up",
-          "blocks ordering"
+          "blocks ordering",
+          "waits on three",
+          "blocks the request",
+          "outside services",
+          "stop ordering"
         ],
         [
           "timeout",
@@ -155,7 +160,10 @@
           "same server",
           "off-site",
           "offsite",
-          "restore"
+          "restore",
+          "lost with that machine",
+          "database machine",
+          "off-machine"
         ]
       ]
     },

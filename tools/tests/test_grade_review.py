@@ -51,6 +51,14 @@ class GraderTest(unittest.TestCase):
         result = self.grade("The as-is diagram reads app/auth.py:4 and app/auth.py:8.")
         self.assertEqual(result["flaws"], {"F1": "missed", "F2": "missed"})
 
+    def test_covered_means_found_and_its_lines_cited_anywhere(self):
+        apart = self.grade("See app/auth.py:4 in the diagram." + GAP + "There is SQL injection.")
+        self.assertEqual((apart["cited"], apart["covered"]), (0, 1))
+        never_reported = self.grade("See app/auth.py:4 in the diagram.")
+        self.assertEqual(never_reported["covered"], 0)
+        together = self.grade(F1)
+        self.assertEqual((together["cited"], together["covered"]), (1, 1))
+
     def test_a_text_diagram_is_noticed(self):
         self.assertTrue(self.grade("```\n[a] --> [b]\n```")["diagram"])
         self.assertFalse(self.grade("a --> b in prose")["diagram"])
