@@ -122,5 +122,36 @@ class PrepareWorkdirTests(unittest.TestCase):
             self.assertEqual(os.listdir(d), [])
 
 
+class WritingScenarioTest(unittest.TestCase):
+    """Scenarios marked `Writes: yes` may change the throwaway copy of the fixture."""
+
+    def test_only_a_writing_scenario_gets_a_writable_codex_sandbox(self):
+        read_only = run_eval.build_command("codex", "p", "/w", "/w/last")
+        writable = run_eval.build_command("codex", "p", "/w", "/w/last", writes=True)
+        self.assertEqual(read_only[read_only.index("--sandbox") + 1], "read-only")
+        self.assertEqual(writable[writable.index("--sandbox") + 1], "workspace-write")
+
+    def test_the_flag_is_read_from_the_scenario_file(self):
+        self.assertTrue(run_eval.writes_flag("# S\n\nWrites: yes\n"))
+        self.assertFalse(run_eval.writes_flag("# S\n\nDepth: quick\n"))
+
+    def test_changed_files_reports_new_and_edited_files_but_not_tool_folders(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            def put(name, text):
+                path = os.path.join(tmp, name)
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "w", encoding="utf-8") as handle:
+                    handle.write(text)
+            put("app.py", "a")
+            put("kept.py", "k")
+            before = run_eval.snapshot(tmp)
+            put("app.py", "b")
+            put("docs/map.md", "m")
+            put(".agents/skills/archwright/SKILL.md", "s")
+            put(".git/index", "g")
+            put(".last-message.txt", "x")
+            self.assertEqual(run_eval.changed_files(tmp, before), ["app.py", "docs/map.md"])
+
+
 if __name__ == "__main__":
     unittest.main()

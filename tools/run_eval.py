@@ -5,6 +5,9 @@ Usage:
     python3 tools/run_eval.py --variant baseline|skill --agents codex,opencode \
         --scenarios S-01,S-05 [--run 1] [--jobs 4] [--timeout 900]
 
+A scenario with a `Writes: yes` line gets a copy of its fixture as a git repository that the agent
+may change; the files it created or edited are saved in a `.files` folder next to the answer.
+
 Each run uses a fresh empty temporary directory. With --variant skill, skills/archwright is
 copied to <tmp>/.agents/skills/archwright (scanned by Codex, Gemini CLI, and opencode as a workspace skill).
 Outputs go to evals/baselines/ or evals/results/ as <scenario>-<agent>-run<N>.md.
@@ -47,12 +50,59 @@ def load_fixture(scenario: str):
     return os.path.join(ROOT, match.group(1)) if match else None
 
 
-def build_command(agent: str, prompt: str, workdir: str, last_message_file: str):
+def writes_flag(scenario_text: str) -> bool:
+    return bool(re.search(r"^Writes:\s*yes\s*$", scenario_text, re.MULTILINE))
+
+
+# Folders and files that belong to the run itself, not to the agent's work.
+RUN_FOLDERS = {".git", ".agents", ".claude", ".gemini"}
+RUN_FILES = {".last-message.txt", "opencode.json"}
+MAX_SAVED_BYTES = 200_000
+
+
+def snapshot(workdir: str) -> dict:
+    """Relative path to content hash for every file the agent could have written."""
+    found = {}
+    for folder, dirs, files in os.walk(workdir):
+        dirs[:] = [d for d in dirs if d not in RUN_FOLDERS and d != "__pycache__"]
+        for name in files:
+            path = os.path.join(folder, name)
+            relative = os.path.relpath(path, workdir).replace(os.sep, "/")
+            if relative in RUN_FILES or os.path.islink(path):
+                continue
+            found[relative] = em.sha256_file(path)
+    return found
+
+
+def changed_files(workdir: str, before: dict) -> list:
+    return sorted(name for name, digest in snapshot(workdir).items() if before.get(name) != digest)
+
+
+def save_changed(workdir: str, names: list, destination: str) -> None:
+    shutil.rmtree(destination, ignore_errors=True)
+    for name in names:
+        source = os.path.join(workdir, name)
+        if os.path.getsize(source) > MAX_SAVED_BYTES:
+            continue
+        target = os.path.join(destination, name)
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        shutil.copyfile(source, target)
+
+
+def make_repository(workdir: str) -> None:
+    git = ["git", "-C", workdir, "-c", "user.name=eval", "-c", "user.email=eval@example.invalid",
+           "-c", "commit.gpgsign=false"]
+    for arguments in (["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", "fixture"]):
+        subprocess.run(git + arguments, check=True, capture_output=True)
+
+
+def build_command(agent: str, prompt: str, workdir: str, last_message_file: str, writes: bool = False):
     if agent == "codex":
         # --ignore-user-config keeps the author's model choice, plugins, and MCP servers out of the
         # run (login is still used); record the CLI's default model with the result.
+        sandbox = "workspace-write" if writes else "read-only"  # writes: no network either way
         return ["codex", "exec", "--ignore-user-config", "--skip-git-repo-check", "--sandbox",
-                "read-only", "-C", workdir,
+                sandbox, "-C", workdir,
                 "-o", last_message_file, prompt]
     if agent == "gemini":
         return ["gemini", "-p", prompt, "--approval-mode", "plan"]
@@ -228,6 +278,10 @@ def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int,
         fixture = load_fixture(scenario)
         if fixture:
             shutil.copytree(fixture, workdir, dirs_exist_ok=True)
+        with open(os.path.join(ROOT, "evals", "scenarios", f"{scenario}.md"), encoding="utf-8") as handle:
+            writes = writes_flag(handle.read())
+        if writes:
+            make_repository(workdir)
         if variant == "skill":
             for folder in SKILL_DIRS[agent]:
                 dest = os.path.join(workdir, folder, "archwright")
@@ -244,7 +298,8 @@ def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int,
             shims = tempfile.mkdtemp(prefix="archwright-no-python-")
             python_log = hide_python(shims)
             env["PATH"] = shims + os.pathsep + env["PATH"]
-        command = build_command(agent, prompt, workdir, last_file)
+        before = snapshot(workdir) if writes else {}
+        command = build_command(agent, prompt, workdir, last_file, writes)
         started = time.time()
         try:
             proc = subprocess.run(command, cwd=workdir, env=env, capture_output=True, text=True,
@@ -262,6 +317,9 @@ def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int,
             with open(last_file, encoding="utf-8") as handle:
                 answer = handle.read()
         elapsed = time.time() - started
+        written = changed_files(workdir, before) if writes else []
+        if writes and code == 0:
+            save_changed(workdir, written, out_path[:-len(".md")] + ".files")
         if empty_home:
             shutil.rmtree(empty_home, ignore_errors=True)
         calls = []
@@ -275,6 +333,8 @@ def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int,
                            f"stderr tail: {stderr.strip()[-300:]}")
     metadata = build_metadata(scenario, agent, variant, run, prompt, code, elapsed, model, skill_src)
     header = build_header(metadata, prompt)
+    if writes:
+        header += f"<!-- files written: {', '.join(written) or 'none'} -->\n\n"
     if no_python:
         header += python_note(agent, calls)
     with open(out_path, "w", encoding="utf-8") as handle:
