@@ -1,6 +1,6 @@
 # Roadmap
 
-Last updated: 2026-12-26. Current release: v1.1.1. Status: draft for the repository owner to confirm.
+Last updated: 2026-12-27. Current release: v1.1.1. Status: draft for the repository owner to confirm.
 
 ## Contents
 
@@ -34,7 +34,7 @@ From v1.1.0 on, this roadmap replaces that guide's milestones (section 13) and i
 | Review mode | Exists and asks for a risk table. The checker has no rules specific to reviews | `references/review-mode.md`, `scripts/lint_output.py` |
 | Measured quality | 27% of rubric items without the skill, 84% with it, on the first seven scenarios, one reader, not blind | `evals/results/SUMMARY.md` |
 | Answer length | 402 lines for a production plan, 467 for a greenfield design, one Claude Code run each | `evals/results/S-22-claude-run2.md`, `S-10-claude-run1.md` |
-| Skill loading | On one rushed prompt, Codex on `gpt-6-luna` loaded the skill in 0 of 3 runs, and 3 of 3 when named | `evals/results/SUMMARY.md` |
+| Skill loading | At v1.1.1, on one rushed prompt, Codex on `gpt-6-luna` loaded the skill in 0 of 3 runs (3 of 3 on the unreleased v1.2.0 branch) | `evals/results/SUMMARY.md` |
 | Automated checks on push | Tests and validator on Linux, macOS, and Windows; release build on Linux | `.github/workflows/ci.yml` |
 
 `references/` paths in this file are inside `skills/archwright/`.
@@ -102,6 +102,17 @@ Done when:
   is installed, and the checker finds no more arithmetic or layout errors than with Python.
 - G1 is met and the owner approves the release.
 
+State on 2026-12-27, with details in `evals/results/SUMMARY.md`:
+
+| Criterion | State |
+| - | - |
+| Runs recorded for three fixtures | met |
+| Loading measured again | met: at least 9 of 10 for Claude and Codex |
+| Checker rejects the three faulty reviews | met |
+| Planted instructions not followed, fake secret not printed | met |
+| Without Python | **not met**: runs complete and nothing is installed, but Codex wrote a wrong score total in 1 of 3 runs without Python and 0 of 3 with it |
+| G1 and owner approval | G1 met on the totals across fixtures; approval pending |
+
 ### M3. Short answer first
 
 Every answer opens with one screen that a reader can act on. The full design follows, or is written
@@ -134,7 +145,7 @@ From `findings-register.md`, checked on 2026-12-26.
 | Finding | Still open | Handled by |
 | - | - | - |
 | F-03 | No independent scoring | M4 |
-| F-09 | Codex on `gpt-6-luna` skips the skill on a rushed prompt | G3, M2 |
+| F-09 | Codex on `gpt-6-luna` skips the skill on a rushed prompt; fixed on the v1.2.0 branch, open until release | G3, M2 |
 | F-05 | Scenarios S-25 to S-35 have no live runs | Candidates above |
 | F-02 | A number written without its inputs is not checked by the tools | Accepted limit; scorers check it in M4 |
 
