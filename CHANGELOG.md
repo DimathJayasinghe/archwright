@@ -12,7 +12,7 @@ Added:
   them, and lets the commit through where `python3` does not run. It stores hashes, not code, and
   needs Python 3.9 or later.
 - Updating a marked map: the agent corrects the marked rows and records them again with `accept`. In
-  tests it recorded them in batches, not one by one.
+  Codex tests it recorded them in batches, not one by one.
 
 Changed:
 - The skill description covers maps, so requests to save or check one load the skill.
