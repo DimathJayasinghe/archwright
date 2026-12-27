@@ -76,8 +76,9 @@ What to look for:
 - Data risks: no backups or untested restores, no migration discipline, missing constraints, hot keys,
   unbounded tables, queries without indexes.
 - Scaling risks: shared state in memory, synchronous chains of calls, N+1 queries, unbounded queues.
-- Security risks: missing authorization checks per object, secrets in code, passwords, tokens or
-  personal data written to logs, no rate limits, unvalidated input, public data stores.
+- Security risks: missing authorization checks per object, passwords stored with a fast or unsalted
+  hash, secrets in code, passwords, tokens or personal data written to logs, no rate limits,
+  unvalidated input, public data stores.
 - Operations risks: no SLOs, no alerts on symptoms, no runbooks, deploys without rollback, no staging.
 - Cost risks: idle resources, chatty cross-zone traffic, uncontrolled logging.
 
