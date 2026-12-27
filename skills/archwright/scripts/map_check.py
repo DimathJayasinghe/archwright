@@ -32,7 +32,7 @@ import subprocess
 import sys
 import tempfile
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 
 STALE = " **STALE: cited code changed**"
 UNCHECKED = " **UNCHECKED: not recorded yet**"

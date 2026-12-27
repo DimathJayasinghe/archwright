@@ -6,7 +6,7 @@
     {
       "name": "archwright",
       "source": "./",
-      "description": "Backend architecture design and review, with numbers, trade-offs and terminal diagrams."
+      "description": "Backend architecture design, review, and codebase maps, with numbers, trade-offs and terminal diagrams."
     }
   ]
 }
