@@ -1,0 +1,4 @@
+# lines added to .github/workflows/tests.yml; lines removed: 0
+            - name: Check architecture map
+              if: matrix.db == 'sqlite' && matrix.python-version == '3.12'
+              run: python3 tools/map_check.py check docs/architecture-map.md
