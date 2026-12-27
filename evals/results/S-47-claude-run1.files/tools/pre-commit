@@ -1,0 +1,8 @@
+#!/bin/sh
+# Marks rows of docs/architecture-map.md as STALE when the code they cite changes.
+# Git does not install hooks on clone. Install once per clone, from the repository root:
+#   cp tools/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+python3 tools/map_check.py mark docs/architecture-map.md
+status=$?
+[ "$status" -le 1 ] || exit "$status"
+git add docs/architecture-map.md docs/architecture-map.lock.json

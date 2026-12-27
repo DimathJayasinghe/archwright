@@ -333,6 +333,20 @@ class MarkTest(unittest.TestCase):
         self.assertIn("`other/map_check.py`", banner)
         self.assertNotIn("tools/map_check.py", banner)
 
+    def test_a_copy_from_another_version_is_not_new_either(self):
+        """A project keeps last release's copy; the agent runs the next one."""
+        project = Project(self)
+        with open(SCRIPT, encoding="utf-8") as handle:
+            older = handle.read().replace('VERSION = "', 'VERSION = "0.')
+        older_copy = os.path.join(project.root, "tools", "map_check.py")
+        self.assertEqual(project.run("stamp")[0], 0)
+        project.add("tools/map_check.py", older)
+        code, out = project.run("mark")
+        self.assertNotIn("tools/map_check.py", project.read(MAP), out)
+        result = subprocess.run([sys.executable, "-I", older_copy, "check", MAP], cwd=project.root,
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_accept_clears_only_what_it_is_given(self):
         project = self.stamped()
         project.write("app/orders.py", APP.replace("notify(order)", "log(order)")

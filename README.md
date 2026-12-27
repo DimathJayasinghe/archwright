@@ -29,6 +29,7 @@ Known limitations:
 - A review is not exhaustive. Read it as a strong first pass, not as proof that nothing else is wrong.
 - Codex CLI often skips the bundled scripts, and it did not run the answer checker in any test run.
 - Without Python the agent adds score totals by hand, and can get one wrong.
+- Codex CLI loaded the skill on 25 of 30 short requests that did not name it. Name it if it does not.
 
 See `docs/roadmap.md` and `docs/findings-register.md` for what else remains open.
 
@@ -66,6 +67,11 @@ Given a requirement, a scope, or an existing codebase, an agent with this skill 
 10. **Write the design as files** when asked: overview, diagrams (context, container, sequence,
     activity, state, data model, deployment, timeline), decision records, production plan, edge
     cases, runbooks, and one file per feature.
+
+On the main branch but not in a release yet: **keep a map of the codebase** in the repository, each
+part citing files and lines, with a script that marks the rows whose cited code has changed. It does
+not notice changes in lines that no row cites. Ask, for example, "save an architecture map of this
+repo".
 
 It covers the mainstream architecture styles (modular monolith, microservices, event-driven,
 serverless, CQRS, cell-based, data pipelines, and more) and says when each is the wrong tool.

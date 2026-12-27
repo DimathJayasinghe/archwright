@@ -83,7 +83,7 @@ Each milestone is done only when every "done when" line is true. Numbers are nam
 | Order | Work | Waits for |
 | - | - | - |
 | 1 | M6 experiment: does a plain agent already notice a stale map? | done on 2026-12-27: build |
-| 2 | M6 build: map and stale check | approved on 2026-12-27; built, runs with the skill to record |
+| 2 | M6 build: map and stale check | built and measured on 2026-12-27; release is the owner's decision |
 | 3 | M7: change check | M6 |
 | 4 | M8: onboarding guide and threat model on the map | M6 |
 | 5 | M9: graphic export | M6 to M8 |
@@ -209,11 +209,21 @@ Rules:
   copy a secret into a committed file.
 - The check reads only files inside the repository, refuses paths that lead outside it, and runs
   nothing it finds there. It writes only the map and its lock file.
+- The agent runs the script that ships with the skill, never a copy inside the project, which could
+  hold anything. Before this was written down, Codex ran the project's copy in 3 of 3 test runs.
 - It starts as a mode inside `archwright`, not as a second skill.
 - Without Python the agent reads the cited lines itself and says that it checked them that way.
 
 Done when: G6 is met on planted changes, runs with and without the skill are recorded on Codex and
 Claude Code, and skill loading (G3) is measured again.
+
+State on 2026-12-27, with details in `evals/map-check.md`:
+
+| Criterion | State |
+| - | - |
+| G6 on planted changes | met on both projects |
+| Runs with and without the skill, Codex and Claude Code | recorded |
+| Loading measured again | measured. Claude Code 9 of 10. Codex 25 of 30, below the goal, as is v1.2.0 (22 of 30) |
 
 ### M7. Change check
 
@@ -325,3 +335,6 @@ A change is done when all of these are true:
 8. **How CI and commit hooks get the check (M6).** Built as: copy the script, which carries its version
    and license, into the user's repository. Publishing an action instead is still open, and is the
    owner's call.
+9. **When the CI step fails (M6).** Built as: `check` fails when the marks in the map are out of date.
+   Without the commit hook, a change that touches cited lines or adds a source file fails until someone
+   runs `mark` and commits the map. Printing a warning and passing is the other option. Owner's call.

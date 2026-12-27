@@ -466,6 +466,17 @@ The goal is met for both agents. The untuned prompts are in `evals/loading-promp
 The rushed `S-09` prompt, which `gpt-6-luna` skipped in 3 of 3 runs at v1.1.0, now loads the skill in
 3 of 3.
 
+Measured again on 2026-12-27, after the description gained the map use, on the untuned prompts:
+
+| Agent | v1.2.0 description | With the map clause |
+| - | - | - |
+| Codex, 3 rounds | 22 of 30 | 25 of 30 |
+| Claude Code, 1 round | not run | 9 of 10 |
+
+Four map requests (`evals/loading-prompts-map.json`) loaded the skill 4 of 4 times on each agent.
+Codex is below the goal on these prompts today with either description; the 10 of 10 above was a single
+round.
+
 ### Codex isolation
 
 Before this work, Codex eval runs loaded skills from the home folder, baselines included. In the

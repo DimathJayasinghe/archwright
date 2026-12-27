@@ -1,0 +1,6 @@
+[
+  {"fixture": "evals/fixtures/repair-desk", "prompt": "save an architecture map of this repo, quick"},
+  {"fixture": "evals/fixtures/repair-desk", "prompt": "i'm new here. write down how this service fits together in the repo"},
+  {"fixture": "evals/fixtures/map-stale-small", "prompt": "is docs/architecture-map.md still right?"},
+  {"fixture": "evals/fixtures/map-stale-small", "prompt": "our architecture doc keeps going stale, fix that"}
+]

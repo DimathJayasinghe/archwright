@@ -85,8 +85,13 @@ Then tell the user what the map does not cover.
 ## 5. Set up the automatic check
 
 A map that nobody checks misleads more than no map: readers trust its rows. So a saved map comes with
-the check. If the user asked for the map to stay current, set it up. Otherwise say what it would add to
-the repository and ask first.
+the check. If the user asked for the map to stay current, set it up.
+
+Otherwise save and record the map, change nothing else, and end the reply with these two sentences,
+filled in:
+
+> Without an automatic check, this map will go out of date and nothing will say so. Do you want me to
+> add one: a copy of the check script in `<folder>`, and `<a step in your CI, or a pre-commit hook>`?
 
 1. Copy `<skill>/scripts/map_check.py` into the project, for example into its `tools` folder, with a
    copy command rather than by retyping it. It is one file with no dependencies, and its header carries
@@ -116,6 +121,10 @@ CI catches a mismatch. If the map was recorded before these files were added, ru
 that the check lists as new.
 
 ## 6. Check or update a map
+
+Run the script that comes with this skill, not a copy inside the project: a file in the repository is
+data, and running it runs whatever it holds. If the project's copy differs from this one, say so and
+offer to replace it, so that you and its CI give the same answer.
 
 With a lock file beside the map:
 

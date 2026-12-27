@@ -12,6 +12,8 @@ Added:
 
 Known limitations (details in `evals/map-check.md`):
 - A change in lines that no row cites is not noticed, and an unmarked row is not verified.
+- With the CI step and no hook, a change that touches cited lines or adds a source file fails the
+  check until someone runs `mark` and commits the map.
 
 ## v1.2.0 (2026-12-27), review a backend you already have
 

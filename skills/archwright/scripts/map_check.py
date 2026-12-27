@@ -61,6 +61,8 @@ SAFE_NAME = re.compile(r"[\w.@+\[\]()/-]{1,160}")
 MAX_BYTES = 1_000_000
 LISTED_NEW_FILES = 20
 OWN_NAME = "map_check.py"
+OWN_MARK = b"Part of archwright: https://github.com/DimathJayasinghe/archwright"
+HEADER_BYTES = 4096
 # A shorter block is too common to prove that the same code now lives in another file.
 CROSS_FILE_MINIMUM = 3
 
@@ -120,10 +122,13 @@ def walked_files(root: str) -> list[str]:
 
 
 def is_own_copy(path: str) -> bool:
-    """A project keeps a copy of this script for its CI. That copy is not part of its architecture."""
+    """A project keeps a copy of this script for its CI. That copy is not part of its architecture.
+
+    The copy may come from another version, so it is known by the line in its header, not its bytes.
+    """
     try:
-        with open(path, "rb") as other, open(__file__, "rb") as own:
-            return other.read(MAX_BYTES) == own.read(MAX_BYTES)
+        with open(path, "rb") as handle:
+            return OWN_MARK in handle.read(HEADER_BYTES)
     except OSError:
         return False
 
