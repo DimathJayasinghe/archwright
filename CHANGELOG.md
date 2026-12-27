@@ -2,6 +2,17 @@
 
 All notable changes to the archwright skill. Dates are ISO 8601.
 
+## Unreleased
+
+Added:
+- Architecture map saved in your repository: parts and connections, each citing files and lines.
+- `map_check.py` marks the rows whose cited code changed, lists new source files, and follows code
+  that only moved. A CI step fails when the marks are out of date; an optional commit hook writes them.
+  It stores hashes, not code, and needs only Python 3.9 or later.
+
+Known limitations (details in `evals/map-check.md`):
+- A change in lines that no row cites is not noticed, and an unmarked row is not verified.
+
 ## v1.2.0 (2026-12-27), review a backend you already have
 
 Added:

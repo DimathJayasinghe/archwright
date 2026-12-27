@@ -42,7 +42,7 @@ From v1.1.0 on, this roadmap replaces that guide's milestones (section 13) and i
 | Answer length | 402 lines for a production plan, 467 for a greenfield design, one Claude Code run each | `evals/results/S-22-claude-run2.md`, `S-10-claude-run1.md` |
 | Skill loading | On rushed prompts, Claude Code and Codex CLI load the skill at least 9 times in 10 (v1.1.1: Codex 19 in 30) | `evals/results/SUMMARY.md` |
 | Automated checks on push | Tests and validator on Linux, macOS, and Windows; release build on Linux | `.github/workflows/ci.yml` |
-| Architecture map and change check | Not built. An experiment on 2026-12-27 says to build the check | M6 and M7 below, `evals/map-kill-test.md` |
+| Architecture map and change check | The map and stale check are built, not released. The change check is not built | M6 and M7 below, `evals/map-check.md` |
 
 `references/` paths in this file are inside `skills/archwright/`.
 
@@ -57,7 +57,7 @@ Targets marked "proposed" are suggestions until the owner confirms them.
 | G3 | The skill loads when it should | Runs that load it across 10 rushed phrasings, per tested agent | at least 9 of 10 (proposed) |
 | G4 | Quality claims are defensible | Rubric v2 with two independent blind scorers | every dimension 3 or higher out of 4 and no failed hard gate, three runs in a row (proposed; replaces the 90% target of the older checklist) |
 | G5 | Changes do not break users | Tests and validator on every push, on Linux, macOS, and Windows | always green on `main` |
-| G6 | A reader can see what on the map is out of date | On planted changes: rows whose cited code changed are marked, new source files are listed, moved or re-indented code is not marked | every changed cited block marked and every new source file listed, no mark for a move (proposed) |
+| G6 | A reader can see what on the map is out of date | On planted changes: rows whose cited code changed are marked, new source files are listed, moved or re-indented code is not marked | every changed cited block marked and every new source file listed, no mark for a move (proposed; met on both planted projects on 2026-12-27) |
 | G7 | A change is checked before it merges | Planted risky changes flagged with file and line | at least 9 of 10 (proposed) |
 
 G1 changed on 2026-12-26, after the first runs. Agents without the skill already found nearly every
@@ -83,7 +83,7 @@ Each milestone is done only when every "done when" line is true. Numbers are nam
 | Order | Work | Waits for |
 | - | - | - |
 | 1 | M6 experiment: does a plain agent already notice a stale map? | done on 2026-12-27: build |
-| 2 | M6 build: map and stale check | the owner's approval of the design below |
+| 2 | M6 build: map and stale check | approved on 2026-12-27; built, runs with the skill to record |
 | 3 | M7: change check | M6 |
 | 4 | M8: onboarding guide and threat model on the map | M6 |
 | 5 | M9: graphic export | M6 to M8 |
@@ -191,20 +191,24 @@ Design that follows:
 
 - The check writes its result into the map, so that any reader sees it, with or without the skill. It
   is run automatically, by CI or a commit hook. An instruction to run a check is not enough.
-- The skill does not save a map unless the automatic check is set up with it. Setting it up changes the
-  user's repository, so the skill asks first.
+- A saved map comes with the check. The script is copied into the user's repository and added to the
+  CI they have; that changes their repository, so the skill asks first unless they asked for the map
+  to stay current. Changed while building: a map the user asked for is saved and recorded even if they
+  decline the CI step, and the skill says it will then go out of date unnoticed.
 - A mark says "cited code changed, review this row". It does not say that the map is wrong.
 - Cited blocks are matched by content, not by line number, so an added import does not mark every row
   below it.
 - New files are listed even when no cited line changed.
-- Before writing its own hashing, try `git diff` since the commit the map was written at.
+- Hashes are kept in a lock file beside the map, not read from git history: shallow CI checkouts and
+  squash merges lose the commit the map was written at. Git is used only to list tracked files, with
+  the repository settings that can run programs switched off.
 
 Rules:
 
-- The map stores paths, line numbers, and hashes, never code text, so it cannot copy a secret into a
-  committed file.
+- The map and its lock file store paths, line numbers, and hashes, never code text, so the check cannot
+  copy a secret into a committed file.
 - The check reads only files inside the repository, refuses paths that lead outside it, and runs
-  nothing it finds there. It writes only the map.
+  nothing it finds there. It writes only the map and its lock file.
 - It starts as a mode inside `archwright`, not as a second skill.
 - Without Python the agent reads the cited lines itself and says that it checked them that way.
 
@@ -318,6 +322,6 @@ A change is done when all of these are true:
    was given. The others are "planning something new" and "checking a change before it merges".
 7. **One skill or several.** Planned as modes inside `archwright`, because M1 requires that a clean
    install shows exactly one skill and separate skills cannot rely on each other's scripts.
-8. **How CI and commit hooks get the check (M6).** The script lives in the agent's skill folder, not
-   in the user's repository. Copying it into the repository with a version, or publishing an action,
-   are the options.
+8. **How CI and commit hooks get the check (M6).** Built as: copy the script, which carries its version
+   and license, into the user's repository. Publishing an action instead is still open, and is the
+   owner's call.
