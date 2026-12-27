@@ -145,9 +145,6 @@ With a lock file beside the map:
   your answer relies on.
 - To review a marked row: read the code, correct the row and its line numbers, delete its mark, then
   `accept` the citation as now written. Accept only what you have read.
-- After the marked rows, read the unmarked rows about the same parts. A row can be false while its
-  cited lines are the same, for example when nothing calls that code any more. Correct the row itself;
-  a note further down leaves the row saying the wrong thing.
 - Never delete the lock file and stamp again to clear marks. That approves every row unread.
 
 Without a lock file, the map has never been checked. Do not run `stamp` to check it: that would record
