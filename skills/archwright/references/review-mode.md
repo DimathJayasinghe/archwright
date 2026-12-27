@@ -153,3 +153,7 @@ Whether scans are stored encrypted, and whether any backup has been restored.
 For "explain" or "draw" requests, with no judgement asked: what was inspected, the as-is diagram, the
 main request flows end to end, and why it is probably built this way, with guesses marked
 "inferred". Name serious risks you noticed in a short closing list.
+
+If the user wants this saved in the repository and checked as the code changes, follow
+`architecture-map.md`. If such a map already exists, its rows marked STALE are out of date, and unmarked
+rows are still unverified: open the cited lines before relying on them.

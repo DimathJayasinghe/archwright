@@ -283,6 +283,19 @@ class MarkTest(unittest.TestCase):
             self.assertNotIn(absent, banner)
         self.assertIn("1 with an unusual name", banner)
 
+    def test_folders_named_at_stamp_time_are_not_listed_and_neither_are_minified_files(self):
+        project = Project(self)
+        code, out = project.run("stamp", "--ignore", "web", "--ignore", "scripts/seed.py")
+        self.assertEqual(code, 0, out)
+        for name in ("web/app.tsx", "scripts/seed.py", "static/lib.min.js", "webhooks/new.py"):
+            project.add(name, "a = 1\n")
+        project.run("mark")
+        banner = project.line(BANNER)
+        self.assertIn("`webhooks/new.py`", banner)
+        for absent in ("web/app.tsx", "seed.py", "lib.min.js"):
+            self.assertNotIn(absent, banner)
+        self.assertEqual(json.loads(project.read(LOCK))["ignore"], ["scripts/seed.py", "web"])
+
     def test_accept_clears_only_what_it_is_given(self):
         project = self.stamped()
         project.write("app/orders.py", APP.replace("notify(order)", "log(order)")
@@ -344,6 +357,32 @@ class VersionTest(unittest.TestCase):
             version = re.search(r'^  version: "(.+)"$', handle.read(), re.MULTILINE).group(1)
         result = subprocess.run([sys.executable, SCRIPT, "--version"], capture_output=True, text=True)
         self.assertEqual(result.stdout.strip(), version)
+
+
+class HookTest(unittest.TestCase):
+    """The pre-commit hook printed in the skill's reference file must work as written."""
+
+    @unittest.skipIf(os.name == "nt", "the hook is a shell script")
+    def test_the_documented_hook_writes_and_stages_the_marks_and_stops_on_an_error(self):
+        reference = os.path.join(ROOT, "skills", "archwright", "references", "architecture-map.md")
+        with open(reference, encoding="utf-8") as handle:
+            hook = re.search(r"```sh\n(#!/bin/sh\n.*?)```", handle.read(), re.DOTALL).group(1)
+        project = Project(self)
+        with open(SCRIPT, encoding="utf-8") as handle:
+            project.add("tools/map_check.py", handle.read())
+        self.assertEqual(project.run("stamp")[0], 0)
+        project.git("add", "-A")
+        project.add("app/orders.py", APP.replace("notify(order)", "log(order)"))
+
+        def run_hook():
+            return subprocess.run(["sh", "-c", hook], cwd=project.root, env=project.env, capture_output=True)
+
+        self.assertEqual(run_hook().returncode, 0)
+        staged = subprocess.run(["git", "-C", project.root, "show", f":{MAP}"], capture_output=True,
+                                env=project.env).stdout.decode("utf-8")
+        self.assertIn(STALE, staged)
+        project.write(LOCK, "not json")
+        self.assertEqual(run_hook().returncode, 2)
 
 
 class SafetyTest(unittest.TestCase):

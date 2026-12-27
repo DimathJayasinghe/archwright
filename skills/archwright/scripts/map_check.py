@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Mark the rows of an architecture map whose cited code has changed.
 
-    python3 map_check.py stamp MAP              record what the map cites; runs once
+    python3 map_check.py stamp MAP              record what the map cites; runs once.
+                                                --ignore PATH (repeatable) never lists new files there
     python3 map_check.py mark MAP               write STALE marks and new files into the map
     python3 map_check.py check MAP              write nothing; fail if the marks are out of date
     python3 map_check.py accept MAP TARGET...   after review: a citation like src/a.py:10-20,
@@ -50,6 +51,7 @@ CITED_EXTENSIONS = SOURCE_EXTENSIONS | set(
 THIRD_PARTY = {"node_modules", "vendor"}
 TEST_FOLDERS = {"test", "tests", "__tests__", "spec", "testdata", "fixtures"}
 TEST_NAME = re.compile(r"^test_|^tests?\.\w+$|_test\.\w+$|_spec\.\w+$|\.(test|spec)\.\w+$")
+MINIFIED = re.compile(r"\.min\.\w+$")
 # Only used when git cannot list the files.
 BUILD_FOLDERS = {"dist", "build", "target", "coverage", "__pycache__", "venv"}
 # File names go into a document that agents read, so names that could carry text are not printed.
@@ -205,7 +207,7 @@ class Repository:
         found = []
         for name in sorted(self.files):
             *folders, base = name.split("/")
-            if set(folders) & (THIRD_PARTY | TEST_FOLDERS) or TEST_NAME.search(base):
+            if set(folders) & (THIRD_PARTY | TEST_FOLDERS) or TEST_NAME.search(base) or MINIFIED.search(base):
                 continue
             if base not in SOURCE_NAMES and os.path.splitext(base)[1].lower() not in SOURCE_EXTENSIONS:
                 continue
@@ -392,7 +394,7 @@ class Map:
             lock = json.loads(text)
             if lock["version"] != 1 or not isinstance(lock["cites"], dict) \
                     or not isinstance(lock["files"], list) \
-                    or not all(isinstance(name, str) for name in lock["files"]):
+                    or not all(isinstance(name, str) for name in lock["files"] + lock.get("ignore", [])):
                 raise ValueError("unknown format")
             for entry in lock["cites"].values():
                 if not (isinstance(entry["head"], str) and isinstance(entry["hash"], str)
@@ -411,8 +413,8 @@ def lock_text(lock: dict) -> str:
     cites = ",\n".join(f"  {json.dumps(cite)}: {json.dumps(lock['cites'][cite], sort_keys=True)}"
                        for cite in sorted(lock["cites"]))
     files = ",\n".join(f"  {json.dumps(name)}" for name in sorted(set(lock["files"])))
-    return (f'{{\n "version": 1,\n "cites": {{\n{cites}\n }},\n'
-            f' "files": [\n{files}\n ]\n}}\n')
+    return (f'{{\n "version": 1,\n "ignore": {json.dumps(sorted(set(lock.get("ignore", []))))},\n'
+            f' "cites": {{\n{cites}\n }},\n "files": [\n{files}\n ]\n}}\n')
 
 
 def write_file(path: str, data: bytes) -> None:
@@ -453,13 +455,15 @@ class Review:
                 line = add_mark(line, UNCHECKED)
             plain[index] = line
         known = set(lock["files"])
-        self.new_files = [name for name in repo.source_files() if name not in known]
+        ignored = lock.get("ignore", [])
+        self.new_files = [name for name in repo.source_files() if name not in known
+                          and not any(name == entry or name.startswith(entry + "/") for entry in ignored)]
         banner = banner_text(len(self.stale), len(self.unchecked), self.new_files)
         self.map_text = document.render(set_banner(plain, banner))
         self.lock_text = lock_text({
             "cites": {self.moved.get(cite, cite): lock["cites"][cite]
                       for cite in cites if cite in lock["cites"]},
-            "files": lock["files"]})
+            "files": lock["files"], "ignore": lock.get("ignore", [])})
 
     def outstanding(self) -> int:
         return len(self.stale) + len(self.unchecked) + len(self.new_files)
@@ -480,7 +484,7 @@ def save(document: Map, review: Review) -> None:
         write_file(document.lock_path, review.lock_text.encode("utf-8"))
 
 
-def stamp(repo: Repository, document: Map) -> int:
+def stamp(repo: Repository, document: Map, ignore: list[str]) -> int:
     if os.path.lexists(document.lock_path):
         raise MapError(f"{shown(document.lock_path)} exists and stamp runs once, so that it cannot "
                        "wipe marks nobody reviewed. After reviewing a row, use accept.")
@@ -496,7 +500,9 @@ def stamp(repo: Repository, document: Map) -> int:
     if problems:
         raise MapError("these citations cannot be recorded:\n  " + "\n  ".join(problems))
     files = repo.source_files()
-    write_file(document.lock_path, lock_text({"cites": entries, "files": files}).encode("utf-8"))
+    ignore = [entry.replace("\\", "/").strip("/") for entry in ignore]
+    lock = {"cites": entries, "files": files, "ignore": ignore}
+    write_file(document.lock_path, lock_text(lock).encode("utf-8"))
     print(f"recorded {len(entries)} citations and {len(files)} source files in "
           f"{shown(document.lock_path)}")
     return 0
@@ -530,16 +536,20 @@ def main(argv=None) -> int:
     parser.add_argument("map", help="the architecture map, a markdown file")
     parser.add_argument("targets", nargs="*", help="for accept")
     parser.add_argument("--root", help="repository root (default: the current folder)")
+    parser.add_argument("--ignore", action="append", default=[], metavar="PATH",
+                        help="for stamp: a folder or file whose additions are never listed")
     parser.add_argument("--version", action="version", version=VERSION)
     args = parser.parse_args(argv)
     if (args.command == "accept") != bool(args.targets):
         parser.error("accept needs at least one target; the other commands take none")
+    if args.ignore and args.command != "stamp":
+        parser.error("--ignore is recorded by stamp; edit the lock file to change it later")
     try:
         root = args.root or "."
         document = Map(root, args.map)
         repo = Repository(root)
         if args.command == "stamp":
-            return stamp(repo, document)
+            return stamp(repo, document, args.ignore)
         if args.command == "accept":
             return accept(repo, document, args.targets)
         review = Review(repo, document, document.lock())

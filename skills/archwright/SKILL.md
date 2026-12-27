@@ -4,7 +4,8 @@ description: >-
   Use when asked to review, audit, check, or critique an existing backend, API, data pipeline,
   codebase, or written design, or to find its flaws and risks, however short or rushed the request
   ("what is wrong with this", "is this ready to launch"); to draw, diagram, or explain how an existing
-  service or codebase works; to design, scale, migrate, or cost-check a backend; to do system design,
+  service or codebase works; to save an architecture map of a codebase in its repository, keep it
+  current, or check whether it still matches the code; to design, scale, migrate, or cost-check a backend; to do system design,
   high-level design, or capacity planning; or to choose a database, cache, queue, consistency model,
   architecture style, hosting model, or an AWS, Azure, or Google Cloud setup. Produces
   terminal-readable architecture: text diagrams, decision records, failure modes, and a code skeleton.
@@ -34,6 +35,7 @@ Name the mode in the first line of the answer. Read `references/workflow.md` for
 | One feature, flow, or endpoint designed in detail | Feature design (`references/system-blueprint.md`) |
 | An existing repo or architecture judged | Review (`references/review-mode.md`) |
 | An existing codebase explained or visualized | Explain (`references/review-mode.md`) |
+| An architecture map saved in the repository, kept current, or checked | Map (`references/architecture-map.md`) |
 | Help with a slow, costly, or failing system, or a move to the cloud | Scale-up or migration |
 | One choice made (database, queue, style) | Decide: a short decision block, no full design |
 | A plan to go live: where to host, which services fit, launch | Production plan (`references/production-planning.md`, `service-selection.md`, `edge-cases.md`) |
@@ -96,6 +98,7 @@ complete quick answer (with a requested technology); copy its shape. Fill every 
 | Decide | Context, numbers that matter, one decision block, revisit trigger. Nothing else. |
 | Review | The six sections in `references/review-mode.md` section 7: inspected, as-is diagram, findings by severity with `path:line`, keep, fix plan, verify |
 | Explain | `references/review-mode.md` section 8: inspected, as-is diagram, request flows, why it is built this way |
+| Map | The file in `references/architecture-map.md` section 2. The reply names the files written, what the map does not cover, and whether the automatic check is set up |
 | Cost review | Cost drivers ranked, savings with risk, verify list |
 | Cloud mapping | Neutral design, then sections 3, 9, and 10 in full |
 | Feature design | Requirements served, feature sheet, state and sequence diagrams, endpoint and job cards, edge cases, decisions, tests (`references/system-blueprint.md` section 7) |
@@ -219,6 +222,7 @@ facts about an existing system "(inferred)".
 | Edge cases: concurrency, time, input, money, dependencies, operations | `references/edge-cases.md` |
 | Writing the design as files: overview, diagrams, ADRs, plan, runbooks | `references/design-docs.md` |
 | Inspecting or explaining a repo | `references/review-mode.md` |
+| Saving or checking an architecture map in the repository | `references/architecture-map.md` |
 | Monolith, microservices, event-driven, serverless, CQRS, cells | `references/architecture-styles.md` |
 | Where it runs: PaaS, serverless, containers, VMs, hybrid | `references/hosting-models.md` |
 | AWS, Azure, Google Cloud, or self-run services | `references/cloud-mapping.md` |
@@ -270,7 +274,8 @@ When Python runs:
    Run `python3 scripts/score.py --verify ANSWER.md` on the finished file to recompute every row,
    stated ranking, and "chosen" row before presenting.
 3. `python3 scripts/diagram.py stack` for aligned boxes, `python3 scripts/scaffold_docs.py` to create
-   design doc files.
+   design doc files, `python3 scripts/map_check.py` to record and check a saved architecture map.
+   A map-mode reply is a short report and is not linted.
 4. Write the draft to a scratch file and run `python3 scripts/lint_output.py <file>` (where you
    cannot write files, pipe the draft to the script). Add
    `--depth quick` for quick depth and
