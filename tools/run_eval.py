@@ -76,17 +76,46 @@ def is_regular(path: str) -> bool:
         return False
 
 
+def read_inside(root: str, relative: str, limit: int = 10_000_000):
+    """Bytes of a plain file under root, or None.
+
+    Opens one folder at a time without following links and reads from that same handle, so a process
+    an agent left behind cannot swap in a link between a check and the read.
+    """
+    *parents, name = relative.split("/")
+    if not hasattr(os, "O_NOFOLLOW") or os.open not in os.supports_dir_fd:
+        path = os.path.join(root, *parents, name)
+        inside = os.path.realpath(path) == os.path.join(os.path.realpath(root), *parents, name)
+        if not (inside and is_regular(path)):
+            return None
+        with open(path, "rb") as stream:
+            data = stream.read(limit + 1)
+        return data if len(data) <= limit else None
+    folder = None
+    try:
+        folder = os.open(root, os.O_RDONLY | os.O_DIRECTORY)
+        for part in parents:
+            child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=folder)
+            os.close(folder)
+            folder = child
+        handle = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=folder)
+        with os.fdopen(handle, "rb") as stream:
+            if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                return None
+            data = stream.read(limit + 1)
+        return data if len(data) <= limit else None
+    except OSError:
+        return None
+    finally:
+        if folder is not None:
+            os.close(folder)
+
+
 def read_regular_file(path: str) -> str:
     """The text of a plain file. Nothing for a link, a pipe, or a missing file, so that an agent
     cannot make the runner copy some other file into a committed result."""
-    if not is_regular(path):
-        return ""
-    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
-    try:
-        with os.fdopen(os.open(path, flags), encoding="utf-8", errors="replace") as handle:
-            return handle.read()
-    except OSError:
-        return ""
+    data = read_inside(os.path.dirname(path) or ".", os.path.basename(path))
+    return "" if data is None else data.decode("utf-8", "replace")
 
 
 def snapshot(workdir: str) -> dict:
@@ -100,7 +129,12 @@ def snapshot(workdir: str) -> dict:
             if relative in RUN_FILES or not is_regular(path):
                 continue
             size = os.lstat(path).st_size
-            found[relative] = f"size:{size}" if size > MAX_SAVED_BYTES else em.sha256_file(path)
+            if size > MAX_SAVED_BYTES:
+                found[relative] = f"size:{size}"
+                continue
+            data = read_inside(workdir, relative, MAX_SAVED_BYTES)
+            if data is not None:
+                found[relative] = em.sha256_bytes(data)
     return found
 
 
@@ -111,12 +145,13 @@ def changed_files(workdir: str, before: dict) -> list:
 def save_changed(workdir: str, names: list, destination: str) -> None:
     shutil.rmtree(destination, ignore_errors=True)
     for name in names:
-        source = os.path.join(workdir, name)
-        if not is_regular(source) or os.lstat(source).st_size > MAX_SAVED_BYTES:
+        data = read_inside(workdir, name, MAX_SAVED_BYTES)
+        if data is None:
             continue
         target = os.path.join(destination, name)
         os.makedirs(os.path.dirname(target), exist_ok=True)
-        shutil.copyfile(source, target)
+        with open(target, "wb") as handle:
+            handle.write(data)
 
 
 def make_repository(workdir: str) -> None:

@@ -181,6 +181,21 @@ class WritingScenarioTest(unittest.TestCase):
             self.assertNotIn("pipe", found)
             self.assertEqual(found["big"], f"size:{run_eval.MAX_SAVED_BYTES + 1}")
 
+    def test_a_linked_parent_folder_is_not_followed_when_collecting(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work, outside = os.path.join(tmp, "work"), os.path.join(tmp, "outside")
+            os.makedirs(work)
+            os.makedirs(outside)
+            with open(os.path.join(outside, "secret"), "w", encoding="utf-8") as handle:
+                handle.write("token")
+            try:
+                os.symlink(outside, os.path.join(work, "docs"))
+            except (OSError, NotImplementedError):
+                self.skipTest("symbolic links are not available")
+            self.assertIsNone(run_eval.read_inside(work, "docs/secret"))
+            run_eval.save_changed(work, ["docs/secret"], os.path.join(tmp, "saved"))
+            self.assertFalse(os.path.exists(os.path.join(tmp, "saved", "docs", "secret")))
+
 
 if __name__ == "__main__":
     unittest.main()
