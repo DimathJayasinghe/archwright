@@ -101,6 +101,13 @@ class GraderTest(unittest.TestCase):
         self.assertEqual((good["order"], bad["order"]), (1.0, 0.0))
         self.assertIsNone(self.grade(F1)["order"])
 
+    def test_citations_in_the_description_of_the_system_do_not_set_the_order(self):
+        as_is = "## 2. AS-IS ARCHITECTURE\n\n```text\n# not a heading\n```\n\n" + F2 + GAP
+        findings = "\n\n## 3. FINDINGS\n\n" + F1 + GAP + F2
+        result = self.grade(as_is + findings)
+        self.assertEqual((result["order"], result["cited"]), (1.0, 2))
+        self.assertIsNone(self.grade(as_is + "\n\n## 3. FINDINGS\n\n" + F1)["order"])
+
     def test_recall_counts_only_cited_flaws(self):
         result = self.grade(F1 + GAP + "The delete route has no owner check.")
         self.assertEqual((result["cited"], result["mentioned"], result["total"]), (1, 1, 2))

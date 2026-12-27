@@ -127,10 +127,39 @@ def _has_diagram(answer: str) -> bool:
     return any(_DIAGRAM.search(block) for block in re.findall(r"^\s*```[^\n]*\n(.*?)^\s*```", answer, re.M | re.S))
 
 
+# Sections that describe the system, as opposed to ranking what is wrong with it.
+_DESCRIPTION = re.compile(r"\b(AS[- ]IS|INSPECTED)\b", re.I)
+
+
+def _description_spans(answer: str) -> list[tuple[int, int]]:
+    spans, start, level, fenced, offset = [], None, 0, False, 0
+    for line in answer.splitlines(keepends=True):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+        heading = None if fenced else re.match(r"(#+) ", line)
+        if heading:
+            if start is not None and len(heading.group(1)) <= level:
+                spans.append((start, offset))
+                start = None
+            if start is None and _DESCRIPTION.search(line):
+                start, level = offset, len(heading.group(1))
+        offset += len(line)
+    if start is not None:
+        spans.append((start, len(answer)))
+    return spans
+
+
 def grade(key: dict, fixture: str, answer: str) -> dict:
     files = _fixture_files(fixture)
     ranges = {flaw["id"]: resolve(flaw, fixture) for flaw in key["flaws"]}
-    bad, first_seen, overlapped = [], {}, set()
+    bad, first_seen, overlapped, ranked_at = [], {}, set(), {}
+    described = _description_spans(answer)
+
+    def note(flaw_id: str, position: int) -> None:
+        first_seen[flaw_id] = min(position, first_seen.get(flaw_id, position))
+        if not any(start <= position < end for start, end in described):
+            ranked_at[flaw_id] = min(position, ranked_at.get(flaw_id, position))
+
     for position, cited, start, end in citations(answer):
         path = _match_file(cited, files)
         if path is None or start < 1 or end > files[path] or start > end:
@@ -145,7 +174,7 @@ def grade(key: dict, fixture: str, answer: str) -> dict:
                 if end - start <= max(high - low, 8) + 2 * TOLERANCE:
                     overlapped.add(flaw["id"])
                     if _beside(flaw, answer, position):
-                        first_seen.setdefault(flaw["id"], position)
+                        note(flaw["id"], position)
     document, sections = _sections(fixture, files)
     if document:
         for position, label, span in section_citations(answer, sections):
@@ -157,7 +186,7 @@ def grade(key: dict, fixture: str, answer: str) -> dict:
                 if flaw["file"] == document and span[0] <= high and span[1] >= low:
                     overlapped.add(flaw["id"])
                     if _beside(flaw, answer, position):
-                        first_seen[flaw["id"]] = min(position, first_seen.get(flaw["id"], position))
+                        note(flaw["id"], position)
     status = {}
     for flaw in key["flaws"]:
         status[flaw["id"]] = ("cited" if flaw["id"] in first_seen
@@ -166,10 +195,10 @@ def grade(key: dict, fixture: str, answer: str) -> dict:
     for one in key["flaws"]:
         for two in key["flaws"]:
             if (SEVERITY[one["severity"]] > SEVERITY[two["severity"]]
-                    and one["id"] in first_seen and two["id"] in first_seen
-                    and first_seen[one["id"]] != first_seen[two["id"]]):
+                    and one["id"] in ranked_at and two["id"] in ranked_at
+                    and ranked_at[one["id"]] != ranked_at[two["id"]]):
                 pairs += 1
-                right += first_seen[one["id"]] < first_seen[two["id"]]
+                right += ranked_at[one["id"]] < ranked_at[two["id"]]
     return {
         "flaws": status,
         "cited": sum(v == "cited" for v in status.values()),
