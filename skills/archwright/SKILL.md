@@ -249,9 +249,10 @@ Run `references/design-review-checklist.md` first: the single point of failure (
 required for standard and deep designs and production plans, and its table goes in section 7.
 Fix every failed check or state it as an accepted risk.
 
-**The scripts are optional.** They need Python 3.9 or later: try `python3`, then `python`, then
-`py -3`. If none of them runs, carry on and check by hand as described here and in each reference.
-Do not install Python or ask the user to, and never say a script checked something it did not.
+**Run the scripts whenever Python can.** They need Python 3.9 or later: try `python3`, then
+`python`, then `py -3`. When one of them runs, the steps below are required. Only when none runs,
+check by hand as described here and in each reference. Do not install Python or ask the user to,
+and never say a script checked something it did not.
 
 When Python runs:
 1. `python3 scripts/napkin.py` for the arithmetic (`avail`, `rps`, `storage`, `egress`, `servers`,
@@ -267,7 +268,8 @@ When Python runs:
    stated ranking, and "chosen" row before presenting.
 3. `python3 scripts/diagram.py stack` for aligned boxes, `python3 scripts/scaffold_docs.py` to create
    design doc files.
-4. Write the draft to a scratch file and run `python3 scripts/lint_output.py <file>`. Add
+4. Write the draft to a scratch file and run `python3 scripts/lint_output.py <file>` (where you
+   cannot write files, pipe the draft to the script). Add
    `--depth quick` for quick depth and
    `--mode scaleup|decide|review|explain|cost|cloud|production|feature` for answers that are not a
    greenfield design; for a review add `--repo <root>` so cited lines are checked. Fix every finding. The lint script's deterministic
