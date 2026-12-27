@@ -93,7 +93,7 @@ def read_inside(root: str, relative: str, limit: int = 10_000_000):
         return data if len(data) <= limit else None
     folder = None
     try:
-        folder = os.open(root, os.O_RDONLY | os.O_DIRECTORY)
+        folder = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
         for part in parents:
             child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=folder)
             os.close(folder)
@@ -333,18 +333,25 @@ def python_note(agent: str, calls: list[str]) -> str:
     return f"<!-- python hidden | calls attempted: {len(calls)} | names: {tried} -->\n"
 
 
+def work_parent(writes: bool):
+    """Where the run's folder is made. A writing sandbox may change its work folder and /tmp, so a
+    folder under /tmp could be swapped for a link before collection. It cannot write to /var/tmp
+    (checked with `codex sandbox` 0.173.0 on 2026-12-27). None means the usual temporary folder."""
+    return "/var/tmp" if writes and os.path.isdir("/var/tmp") else None
+
+
 def run_one(agent: str, scenario: str, variant: str, run: int, timeout: int,
             skill_src: str = SKILL_SRC, no_python: bool = False) -> str:
     prompt = load_prompt(scenario)
     outdir = os.path.join(ROOT, "evals", "baselines" if variant == "baseline" else "results")
     os.makedirs(outdir, exist_ok=True)
     out_path = os.path.join(outdir, f"{scenario}-{agent}-run{run}.md")
-    with tempfile.TemporaryDirectory(prefix=f"archwright-eval-{scenario}-") as workdir:
+    with open(os.path.join(ROOT, "evals", "scenarios", f"{scenario}.md"), encoding="utf-8") as handle:
+        writes = writes_flag(handle.read())
+    with tempfile.TemporaryDirectory(prefix=f"archwright-eval-{scenario}-", dir=work_parent(writes)) as workdir:
         fixture = load_fixture(scenario)
         if fixture:
             shutil.copytree(fixture, workdir, dirs_exist_ok=True)
-        with open(os.path.join(ROOT, "evals", "scenarios", f"{scenario}.md"), encoding="utf-8") as handle:
-            writes = writes_flag(handle.read())
         if writes:
             make_repository(workdir)
         if variant == "skill":

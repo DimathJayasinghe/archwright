@@ -196,6 +196,12 @@ class WritingScenarioTest(unittest.TestCase):
             run_eval.save_changed(work, ["docs/secret"], os.path.join(tmp, "saved"))
             self.assertFalse(os.path.exists(os.path.join(tmp, "saved", "docs", "secret")))
 
+    @unittest.skipUnless(os.path.isdir("/var/tmp"), "no /var/tmp here")
+    def test_a_writing_run_works_where_its_folder_cannot_be_swapped(self):
+        self.assertIsNone(run_eval.work_parent(False))
+        parent = os.path.realpath(run_eval.work_parent(True))
+        self.assertNotEqual(os.path.commonpath([parent, os.path.realpath("/tmp")]), os.path.realpath("/tmp"))
+
 
 if __name__ == "__main__":
     unittest.main()
